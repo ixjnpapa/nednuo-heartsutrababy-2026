@@ -17,8 +17,7 @@ for (const b of D.blocks) {
   if (b.t === 'text') {
     nb++; const id = 'b' + nb;
     toc.push([id, `本文${NUM[nb-1] || nb}`]);
-    html += `<section class="ben seg" id="${id}" data-i="${n}" tabindex="0"><div class="ben-h">本文 <span>${esc(range(b.ref))}</span></div>${b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('')}</section>`;
-    W.push(b.w); n++;
+    html += `<section class="ben" id="${id}"><div class="ben-h">本文 <span>${esc(range(b.ref))}</span></div>${b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('')}</section>`;
     continue;
   }
   const segs = b.segs.map(s => { W.push(s.length + (s.match(/（……）/g) || []).length * 12); return `<span class="seg" data-i="${n++}" tabindex="0">${fn(s)}</span>`; }).join('');
@@ -41,7 +40,7 @@ const N = segs.length;
 const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 
 /* ---------- timing ---------- */
-const KEY = 'xj-sync-' + D.video;
+const KEY = 'xj-sync-' + D.video + (D.segVer ? '-v' + D.segVer : '');
 let anchors = Object.assign({}, D.sync || {});
 try { const s = JSON.parse(store.get(KEY) || 'null'); if (s && s.a) anchors = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v])); } catch(e) {}
 let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];

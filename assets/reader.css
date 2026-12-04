@@ -57,7 +57,7 @@ button{font:inherit;color:inherit}
 .est{margin:14px 0 4px;padding:10px 14px;border-radius:10px;background:var(--tint);font-size:15px;line-height:1.5;color:var(--mute)}
 .est[hidden]{display:none}
 .txt section,.txt .qa0{scroll-margin-top:calc(var(--stick) + 12px)}
-.ben{margin:28px 0 18px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint);cursor:pointer}
+.ben{margin:28px 0 18px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
 .ben-h{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--acc);font-weight:700;margin-bottom:4px}
 .ben-h span{color:var(--mute);font-weight:400}
 .ben p{margin:0;font-size:.92em;line-height:1.75}
@@ -78,7 +78,6 @@ span.seg.cur,.ben.cur{background:var(--hl)}
 .notes p{margin:0 0 8px}
 body.calmode .seg::before{content:attr(data-t);display:inline-block;font:13px/1 ui-monospace,Menlo,monospace;color:var(--mute);border:1px dashed var(--line);border-radius:5px;padding:3px 5px;margin-inline-end:4px;vertical-align:.2em}
 body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px solid var(--acc)}
-body.calmode .ben::before{display:block;width:max-content;margin-bottom:6px}
 .back{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--band);color:var(--bandink);font-size:16px;box-shadow:0 4px 14px rgb(0 0 0 / .25);cursor:pointer}
 .back[hidden]{display:none}
 .ft{max-width:740px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute)}
