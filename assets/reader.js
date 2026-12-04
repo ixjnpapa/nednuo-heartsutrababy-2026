@@ -42,7 +42,24 @@ const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 /* ---------- timing ---------- */
 const KEY = 'xj-sync-' + D.video + (D.segVer ? '-v' + D.segVer : '');
 let anchors = Object.assign({}, D.sync || {});
-try { const s = JSON.parse(store.get(KEY) || 'null'); if (s && s.a) anchors = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v])); } catch(e) {}
+const BASE = JSON.stringify(D.sync || {});
+try {
+  const s = JSON.parse(store.get(KEY) || 'null');
+  if (s && s.a) {
+    const loc = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v]));
+    if (s.base === BASE) anchors = loc;
+    else {
+      /* 網站已更新校對點：以網站版為準，只保留不衝突的個人校對 */
+      const baked = Object.fromEntries(Object.entries(D.sync || {}).map(([k,v]) => [+k, +v]));
+      const bk = Object.keys(baked).map(Number);
+      anchors = Object.assign({}, baked);
+      for (const [k, v] of Object.entries(loc)) {
+        const i = +k; if (i in baked) continue;
+        if (bk.every(j => (j < i && baked[j] < v) || (j > i && baked[j] > v))) anchors[i] = v;
+      }
+    }
+  }
+} catch(e) {}
 let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
 const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
@@ -74,7 +91,7 @@ function compute() {
   $('est').textContent = D.auto ? '時間是依錄音的說話節奏自動推估，反白可能稍早或稍晚；對不上時可按「校對時間」修正。' : '時間尚未校對：目前反白位置是依字數推估，可能稍有前後。';
   $('cnt').textContent = `已校對 ${c} / ${N} 段`;
 }
-function save() { store.set(KEY, JSON.stringify({ v: D.video, a: anchors })); }
+function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors })); }
 function setAnchor(i, t) {
   hist.push(JSON.stringify(anchors)); if (hist.length > 200) hist.shift();
   t = Math.max(0, Math.round(t * 10) / 10);
