@@ -101,3 +101,7 @@ body.calmode .seg.jn::before{display:none}
 .cut-h{display:block;font-size:14px;color:var(--mute);line-height:1.4;margin-bottom:2px}
 .cut{min-width:32px;min-height:32px;margin:0 3px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--acc);cursor:pointer;font-size:15px;vertical-align:middle}
 .cut:hover{background:var(--acc);color:var(--bg)}
+.ben.timed p.bp{margin:0 0 .6em;font-size:.95em;line-height:1.85}
+.ben.timed p.bp:last-child{margin-bottom:0}
+.tbl{white-space:pre;overflow-x:auto;font-size:.8em;line-height:1.5;margin:.4em 0 .8em;padding:6px 4px;border-radius:6px}
+div.seg.cur{background:var(--hl)}

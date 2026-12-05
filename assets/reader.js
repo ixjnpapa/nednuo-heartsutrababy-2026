@@ -2,7 +2,7 @@
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fn = s => esc(s).replace(/[①②③④⑤⑥⑦⑧⑨]/g, m => `<a class="fn" href="#n${'①②③④⑤⑥⑦⑧⑨'.indexOf(m)+1}">${m}</a>`);
+const fn = s => (D.notes && D.notes.length) ? esc(s).replace(/[①②③④⑤⑥⑦⑧⑨]/g, m => `<a class="fn" href="#n${'①②③④⑤⑥⑦⑧⑨'.indexOf(m)+1}">${m}</a>`) : esc(s);
 const fmt = t => { if (!isFinite(t)) return '--:--'; t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`; };
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,17 +10,25 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- render ---------- */
 $('disc').textContent = D.disclaimer || '';
 $('ytl').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(D.video);
-const NUM = '一二三四五六七八九十';
+const cnum = k => { const d = '〇一二三四五六七八九'; if (k <= 10) return k === 10 ? '十' : d[k]; if (k < 20) return '十' + d[k - 10]; if (k < 100) return d[Math.floor(k / 10)] + '十' + (k % 10 ? d[k % 10] : ''); return String(k); };
 const range = r => { const a = r[0].match(/(\d+)頁\s*(\d+)行/), b = r[1].match(/(\d+)頁\s*(\d+)行/); if (!a || !b) return ''; return a[1] === b[1] ? `${a[1]}頁 ${+a[2]}–${+b[2]}行` : `${a[1]}頁${+a[2]}行–${b[1]}頁${+b[2]}行`; };
+const wt = s => s.replace(/[\s─━│┃┌┐└┘├┤┬┴┼═║╔╗╚╝]/g, '').length + (s.match(/（……）/g) || []).length * 12;
 const W = []; const toc = []; let html = '', n = 0, nb = 0, qaDone = false;
+const spans = list => list.map(s => { W.push(wt(s)); return `<span class="seg" data-i="${n++}" tabindex="0">${fn(s)}</span>`; }).join('');
 for (const b of D.blocks) {
-  if (b.t === 'text') {
+  if (b.t === 'text' || b.t === 'ben') {
     nb++; const id = 'b' + nb;
-    toc.push([id, `本文${NUM[nb-1] || nb}`]);
-    html += `<section class="ben" id="${id}"><div class="ben-h">本文 <span>${esc(range(b.ref))}</span></div>${b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('')}</section>`;
+    toc.push([id, `本文${cnum(nb)}`]);
+    let inner;
+    if (b.t === 'text') inner = b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('');
+    else inner = b.items.map(it => {
+      if (it.k === 'tbl') { W.push(wt(it.text)); return `<div class="tbl seg" data-i="${n++}" tabindex="0">${esc(it.text)}</div>`; }
+      return `<p class="bp">${spans(it.segs)}</p>`;
+    }).join('');
+    html += `<section class="ben${b.t === 'ben' ? ' timed' : ''}" id="${id}"><div class="ben-h">本文 <span>${esc(range(b.ref))}</span></div>${inner}</section>`;
     continue;
   }
-  const segs = b.segs.map(s => { W.push(s.length + (s.match(/（……）/g) || []).length * 12); return `<span class="seg" data-i="${n++}" tabindex="0">${fn(s)}</span>`; }).join('');
+  const segs = spans(b.segs);
   if (b.t === 'p') html += `<p class="para">${segs}</p>`;
   else {
     let cls = b.t, id = '';
