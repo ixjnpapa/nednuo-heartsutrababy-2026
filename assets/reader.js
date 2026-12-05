@@ -149,7 +149,7 @@ function tap(el) {
   const i = head[+el.dataset.i] ?? +el.dataset.i;
   if (calOn()) {
     /* 影片播放中點一下：直接記下目前時間；暫停時只打開面板 */
-    if (ready && playing()) { setAnchor(i, nowT() - 0.4); flash(`第 ${i+1} 句記在 ${fmt1(anchors[i])}`); }
+    if (ready && playing()) applyTime(i, nowT() - 0.4, store.get('xj-shiftall') === '1');
     openEd(i); return;
   }
   if (!ready) return;
@@ -174,7 +174,7 @@ function openEd(i) {
   $('edsp').hidden = g.length < 2; $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
   $('edn').textContent = `第 ${i+1} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
-  $('edt').value = fmt1(S[i]); $('edall').checked = false; $('edd').hidden = !(i in anchors);
+  $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
   ed.hidden = false;
 }
 function closeEd() { ed.hidden = true; document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
@@ -186,10 +186,8 @@ $('edm').onclick = () => bump(-1);
 $('edp').onclick = () => bump(1);
 $('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
 $('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - 1), true); player.playVideo(); } };
-$('eds').onclick = () => {
-  const i = edI, v = parseT($('edt').value);
-  if (!isFinite(v)) return flash('時間格式看不懂，請輸入像 12:34.5');
-  if ($('edall').checked) {
+function applyTime(i, v, all) {
+  if (all) {
     const d = Math.round((v - S[i]) * 10) / 10;
     hist.push(snap());
     const next = {};
@@ -197,9 +195,14 @@ $('eds').onclick = () => {
     for (const k of Object.keys(next).map(Number)) if (k < i && next[k] >= v) delete next[k];
     next[i] = Math.round(v * 10) / 10;
     anchors = next; compute(); save(); cur = -1;
-    /* 沒有後續校對點時，後面的推估也一起平移 */
     flash(`第 ${i+1} 句改為 ${fmt1(v)}，之後全部${d >= 0 ? '延後' : '提前'} ${Math.abs(d)} 秒`);
   } else { setAnchor(i, v); flash(`第 ${i+1} 句改為 ${fmt1(v)}`); }
+}
+$('edall').onchange = () => store.set('xj-shiftall', $('edall').checked ? '1' : '0');
+$('eds').onclick = () => {
+  const v = parseT($('edt').value);
+  if (!isFinite(v)) return flash('時間格式看不懂，請輸入像 12:34.5');
+  applyTime(edI, v, $('edall').checked);
   closeEd();
 };
 $('edjp').onclick = () => {
