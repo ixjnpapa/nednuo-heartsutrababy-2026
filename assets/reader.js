@@ -147,7 +147,11 @@ $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true)
 function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
   const i = head[+el.dataset.i] ?? +el.dataset.i;
-  if (calOn()) { openEd(i); return; }
+  if (calOn()) {
+    /* 影片播放中點一下：直接記下目前時間；暫停時只打開面板 */
+    if (ready && playing()) { setAnchor(i, nowT() - 0.4); flash(`第 ${i+1} 句記在 ${fmt1(anchors[i])}`); }
+    openEd(i); return;
+  }
   if (!ready) return;
   lastUser = 0; player.seekTo(S[i], true); player.playVideo();
 }
