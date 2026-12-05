@@ -62,7 +62,7 @@ try {
     }
   }
 } catch(e) {}
-const head = []; let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
+const head = [], ord = []; let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
 const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
   const keys = Object.keys(anchors).map(Number).filter(k => k >= 0 && k < N).sort((a,b) => a - b);
@@ -89,11 +89,12 @@ function compute() {
   }
   for (let i = 0; i < N; i++) { head[i] = (i > 0 && joins.has(i)) ? head[i-1] : i; if (head[i] !== i) S[i] = S[head[i]]; }
   segs.forEach((el, i) => { el.classList.toggle('jn', head[i] !== i); });
+  { let n = 0; for (let i = 0; i < N; i++) { if (head[i] === i) n++; ord[i] = n; } }
   segs.forEach((el, i) => { el.dataset.t = fmt1(S[i]); el.classList.toggle('anc', i in anchors); });
   const c = Object.keys(anchors).length;
   $('est').hidden = c >= Math.min(20, N / 4);
   $('est').textContent = '部分段落的時間是自動推估，反白可能稍早或稍晚。';
-  $('cnt').textContent = `已校對 ${c} / ${N} 段`;
+  $('cnt').textContent = `已校對 ${c} / ${ord[N-1]} 句`;
 }
 function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b) })); }
 function snap() { return JSON.stringify({ a: anchors, j: [...joins] }); }
@@ -164,15 +165,17 @@ ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
   <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
-  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edsp">拆開</button></div>
+  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button></div>
+  <div class="ed-cut" id="edcut"></div>
 </div>`;
 document.body.appendChild(ed);
 let edI = -1;
 function openEd(i) {
   document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
   edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
-  $('edsp').hidden = g.length < 2; $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
-  $('edn').textContent = `第 ${i+1} 句` + (i in anchors ? '（已校）' : '（推估）');
+  const cut = $('edcut'); cut.hidden = g.length < 2;
+  if (g.length > 1) cut.innerHTML = '<span class="cut-h">要從哪裡拆開？點 ✂</span>' + g.map((k, n) => (n ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
+  $('edn').textContent = `第 ${ord[i]} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
   ed.hidden = false;
@@ -195,8 +198,8 @@ function applyTime(i, v, all) {
     for (const k of Object.keys(next).map(Number)) if (k < i && next[k] >= v) delete next[k];
     next[i] = Math.round(v * 10) / 10;
     anchors = next; compute(); save(); cur = -1;
-    flash(`第 ${i+1} 句改為 ${fmt1(v)}，之後全部${d >= 0 ? '延後' : '提前'} ${Math.abs(d)} 秒`);
-  } else { setAnchor(i, v); flash(`第 ${i+1} 句改為 ${fmt1(v)}`); }
+    flash(`第 ${ord[i]} 句改為 ${fmt1(v)}，之後全部${d >= 0 ? '延後' : '提前'} ${Math.abs(d)} 秒`);
+  } else { setAnchor(i, v); flash(`第 ${ord[i]} 句改為 ${fmt1(v)}`); }
 }
 $('edall').onchange = () => store.set('xj-shiftall', $('edall').checked ? '1' : '0');
 $('eds').onclick = () => {
@@ -209,19 +212,20 @@ $('edjp').onclick = () => {
   const i = edI; if (i <= 0) return;
   if (!sameP(i, i - 1)) return flash('不同段落不能合併');
   hist.push(snap()); joins.add(i); delete anchors[i];
-  afterJoin(head[i - 1], `第 ${i+1} 句已併到前一句`);
+  afterJoin(head[i - 1], `第 ${ord[i]} 句已併到前一句`);
 };
 $('edjn').onclick = () => {
   const i = edI, g = group(i), nx = g[g.length-1] + 1; if (nx >= N) return;
   if (!sameP(nx, nx - 1)) return flash('不同段落不能合併');
   hist.push(snap()); joins.add(nx); for (const k of group(nx)) delete anchors[k];
-  afterJoin(i, `後一句已併進第 ${i+1} 句`);
+  afterJoin(i, `後一句已併進第 ${ord[i]} 句`);
 };
-$('edsp').onclick = () => {
-  const i = edI; hist.push(snap()); for (const k of group(i).slice(1)) joins.delete(k);
-  afterJoin(i, `第 ${i+1} 句已拆開`);
-};
-$('edd').onclick = () => { if (edI in anchors) { hist.push(snap()); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${edI+1} 句的校對點`); } closeEd(); };
+$('edcut').addEventListener('click', e => {
+  const c = e.target.closest('.cut'); if (!c) return;
+  const k = +c.dataset.k, h = edI; hist.push(snap()); joins.delete(k);
+  afterJoin(h, `已拆開成兩句`);
+});
+$('edd').onclick = () => { if (edI in anchors) { hist.push(snap()); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${ord[edI]} 句的校對點`); } closeEd(); };
 $('body').addEventListener('click', e => { if (e.target.closest('a')) return; const el = e.target.closest('.seg'); if (el) tap(el); });
 $('body').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('seg')) { e.preventDefault(); tap(e.target); } });
 document.querySelectorAll('.toc').forEach(t => t.addEventListener('click', e => {
@@ -246,7 +250,7 @@ $('nextb').onclick = () => {
   let i = done.length ? Math.max(...done) + 1 : 0;
   while (i < N && head[i] !== i) i++;
   if (i >= N) return flash('已經是最後一段');
-  setAnchor(i, t); flash(`第 ${i+1} 段記在 ${fmt(anchors[i])}`);
+  setAnchor(i, t); flash(`第 ${ord[i]} 段記在 ${fmt(anchors[i])}`);
 };
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
