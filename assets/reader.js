@@ -277,10 +277,32 @@ $('clr').onclick = () => {
 };
 
 /* ---------- font size ---------- */
-let fs = +(store.get('xj-fs') || 20); if (!(fs >= 16 && fs <= 28)) fs = 20;
-const applyFs = () => { document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('xj-fs', fs); };
-$('fsm').onclick = () => { fs = Math.max(16, fs - 2); applyFs(); };
-$('fsp').onclick = () => { fs = Math.min(28, fs + 2); applyFs(); };
+const FS = [16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 38, 42, 46, 50];
+let fs = +(store.get('xj-fs') || 20); if (!(fs >= 16 && fs <= 50)) fs = 20;
+const fsl = document.createElement('span'); fsl.className = 'fsl'; fsl.id = 'fsl'; $('fsm').after(fsl);
+const applyFs = () => {
+  document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('xj-fs', fs);
+  const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
+  $('fsm').disabled = fs <= FS[0]; $('fsp').disabled = fs >= FS[FS.length - 1];
+};
+$('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; applyFs(); };
+$('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
+/* 全螢幕：支援的瀏覽器（電腦、Android）才顯示；已從主畫面開啟時不需要 */
+{
+  const de = document.documentElement;
+  const canFs = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const fb = document.createElement('button'); fb.className = 'btn'; fb.id = 'fsb'; fb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fb.setAttribute('aria-label', '全螢幕'); fb.title = '全螢幕'; fb.hidden = !canFs;
+  $('calb').before(fb);
+  const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  fb.onclick = () => {
+    try {
+      if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => {}); }
+    } catch (e) {}
+  };
+  const upd = () => { const on = !!isFs(); fb.innerHTML = on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fb.title = on ? '離開全螢幕' : '全螢幕'; fb.setAttribute('aria-label', fb.title); };
+  document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd);
+}
 applyFs(); compute();
 
 /* ---------- YouTube ---------- */
