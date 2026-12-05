@@ -95,3 +95,4 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .ed-chk input{width:20px;height:20px;flex:none}
 .seg.sel{outline:2px solid var(--acc);outline-offset:2px}
 .cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.4em}
+body.calmode .seg.jn::before{display:none}

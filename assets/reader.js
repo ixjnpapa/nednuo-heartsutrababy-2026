@@ -42,9 +42,11 @@ const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 /* ---------- timing ---------- */
 const KEY = 'xj-sync-' + D.video + (D.segVer ? '-v' + D.segVer : '');
 let anchors = Object.assign({}, D.sync || {});
+let joins = new Set(D.joins || []);
 const BASE = JSON.stringify(D.sync || {});
 try {
   const s = JSON.parse(store.get(KEY) || 'null');
+  if (s && Array.isArray(s.j)) joins = new Set(s.j.map(Number));
   if (s && s.a) {
     const loc = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v]));
     if (s.base === BASE) anchors = loc;
@@ -60,7 +62,7 @@ try {
     }
   }
 } catch(e) {}
-let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
+const head = []; let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
 const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
   const keys = Object.keys(anchors).map(Number).filter(k => k >= 0 && k < N).sort((a,b) => a - b);
@@ -85,15 +87,19 @@ function compute() {
       for (let k = a; k < b; k++) S[k] = ta + (tb - ta) * (cum[k] - cum[a]) / span;
     }
   }
+  for (let i = 0; i < N; i++) { head[i] = (i > 0 && joins.has(i)) ? head[i-1] : i; if (head[i] !== i) S[i] = S[head[i]]; }
+  segs.forEach((el, i) => { el.classList.toggle('jn', head[i] !== i); });
   segs.forEach((el, i) => { el.dataset.t = fmt1(S[i]); el.classList.toggle('anc', i in anchors); });
   const c = Object.keys(anchors).length;
   $('est').hidden = c >= Math.min(20, N / 4);
   $('est').textContent = D.auto ? '時間是依錄音的說話節奏自動推估，反白可能稍早或稍晚；對不上時可按「校對時間」修正。' : '時間尚未校對：目前反白位置是依字數推估，可能稍有前後。';
   $('cnt').textContent = `已校對 ${c} / ${N} 段`;
 }
-function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors })); }
+function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b) })); }
+function snap() { return JSON.stringify({ a: anchors, j: [...joins] }); }
+function restore(s) { const o = JSON.parse(s); const a = o.a; anchors = Object.fromEntries(Object.entries(a || {}).map(([k,v]) => [+k, +v])); joins = new Set((o.j || []).map(Number)); }
 function setAnchor(i, t) {
-  hist.push(JSON.stringify(anchors)); if (hist.length > 200) hist.shift();
+  hist.push(snap()); if (hist.length > 200) hist.shift();
   t = Math.max(0, Math.round(t * 10) / 10);
   for (const k of Object.keys(anchors).map(Number)) if ((k < i && anchors[k] >= t) || (k > i && anchors[k] <= t)) delete anchors[k];
   anchors[i] = t; compute(); save(); cur = -1;
@@ -113,10 +119,12 @@ function follow(el, force) {
   if (!force && Math.abs(dy) < 24) return;
   window.scrollTo({ top: scrollY + dy, behavior: reduced ? 'auto' : 'smooth' });
 }
+function group(h) { const g = [h]; while (g[g.length-1] + 1 < N && head[g[g.length-1] + 1] === h) g.push(g[g.length-1] + 1); return g; }
 function setCur(i) {
+  i = head[i] ?? i;
   if (i === cur) return;
-  if (cur >= 0) segs[cur].classList.remove('cur');
-  cur = i; segs[i].classList.add('cur'); follow(segs[i]);
+  document.querySelectorAll('.seg.cur').forEach(e => e.classList.remove('cur'));
+  cur = i; group(i).forEach(k => segs[k].classList.add('cur')); follow(segs[i]);
   let sec = null; for (const [id] of toc) { const e = $(id); if (e && e.compareDocumentPosition(segs[i]) & Node.DOCUMENT_POSITION_FOLLOWING || e === segs[i]) sec = id; }
   document.querySelectorAll('.toc a').forEach(a => a.classList.toggle('on', a.dataset.go === sec));
 }
@@ -138,7 +146,7 @@ $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true)
 /* ---------- segment taps ---------- */
 function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
-  const i = +el.dataset.i;
+  const i = head[+el.dataset.i] ?? +el.dataset.i;
   if (calOn()) { openEd(i); return; }
   if (!ready) return;
   lastUser = 0; player.seekTo(S[i], true); player.playVideo();
@@ -152,19 +160,22 @@ ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
   <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
-  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button></div>
+  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edsp">拆開</button></div>
 </div>`;
 document.body.appendChild(ed);
 let edI = -1;
 function openEd(i) {
-  if (edI >= 0) segs[edI].classList.remove('sel');
-  edI = i; segs[i].classList.add('sel');
+  document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
+  edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
+  $('edsp').hidden = g.length < 2; $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
   $('edn').textContent = `第 ${i+1} 句` + (i in anchors ? '（已校）' : '（推估）');
-  const tx = segs[i].textContent; $('edq').textContent = tx;
+  const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = false; $('edd').hidden = !(i in anchors);
   ed.hidden = false;
 }
-function closeEd() { ed.hidden = true; if (edI >= 0) segs[edI].classList.remove('sel'); edI = -1; }
+function closeEd() { ed.hidden = true; document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
+const sameP = (a, b) => segs[a].parentElement === segs[b].parentElement;
+function afterJoin(h, msg) { compute(); save(); cur = -1; flash(msg); openEd(h); }
 const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1((isFinite(v) ? v : S[edI]) + d); };
 $('edx').onclick = closeEd;
 $('edm').onclick = () => bump(-1);
@@ -176,7 +187,7 @@ $('eds').onclick = () => {
   if (!isFinite(v)) return flash('時間格式看不懂，請輸入像 12:34.5');
   if ($('edall').checked) {
     const d = Math.round((v - S[i]) * 10) / 10;
-    hist.push(JSON.stringify(anchors));
+    hist.push(snap());
     const next = {};
     for (const [k, t] of Object.entries(anchors)) { const j = +k; if (j < i) next[j] = t; else if (j > i) next[j] = Math.max(0, Math.round((t + d) * 10) / 10); }
     for (const k of Object.keys(next).map(Number)) if (k < i && next[k] >= v) delete next[k];
@@ -187,7 +198,23 @@ $('eds').onclick = () => {
   } else { setAnchor(i, v); flash(`第 ${i+1} 句改為 ${fmt1(v)}`); }
   closeEd();
 };
-$('edd').onclick = () => { if (edI in anchors) { hist.push(JSON.stringify(anchors)); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${edI+1} 句的校對點`); } closeEd(); };
+$('edjp').onclick = () => {
+  const i = edI; if (i <= 0) return;
+  if (!sameP(i, i - 1)) return flash('不同段落不能合併');
+  hist.push(snap()); joins.add(i); delete anchors[i];
+  afterJoin(head[i - 1], `第 ${i+1} 句已併到前一句`);
+};
+$('edjn').onclick = () => {
+  const i = edI, g = group(i), nx = g[g.length-1] + 1; if (nx >= N) return;
+  if (!sameP(nx, nx - 1)) return flash('不同段落不能合併');
+  hist.push(snap()); joins.add(nx); for (const k of group(nx)) delete anchors[k];
+  afterJoin(i, `後一句已併進第 ${i+1} 句`);
+};
+$('edsp').onclick = () => {
+  const i = edI; hist.push(snap()); for (const k of group(i).slice(1)) joins.delete(k);
+  afterJoin(i, `第 ${i+1} 句已拆開`);
+};
+$('edd').onclick = () => { if (edI in anchors) { hist.push(snap()); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${edI+1} 句的校對點`); } closeEd(); };
 $('body').addEventListener('click', e => { if (e.target.closest('a')) return; const el = e.target.closest('.seg'); if (el) tap(el); });
 $('body').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('seg')) { e.preventDefault(); tap(e.target); } });
 document.querySelectorAll('.toc').forEach(t => t.addEventListener('click', e => {
@@ -204,24 +231,25 @@ $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
   const t = nowT() - (playing() ? 0.4 : 0);
   const done = Object.keys(anchors).map(Number).filter(k => anchors[k] <= t);
-  const i = done.length ? Math.max(...done) + 1 : 0;
+  let i = done.length ? Math.max(...done) + 1 : 0;
+  while (i < N && head[i] !== i) i++;
   if (i >= N) return flash('已經是最後一段');
   setAnchor(i, t); flash(`第 ${i+1} 段記在 ${fmt(anchors[i])}`);
 };
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
-$('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); anchors = Object.fromEntries(Object.entries(JSON.parse(hist.pop())).map(([k,v]) => [+k, +v])); compute(); save(); cur = -1; flash('已復原'); };
-const exportText = () => JSON.stringify({ v: D.video, a: anchors });
+$('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
+const exportText = () => JSON.stringify({ v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) });
 $('exp').onclick = () => { $('io').hidden = false; $('iot').value = exportText(); flash('時間表在下面，可以按「複製」傳給 Claude'); };
 $('imp').onclick = () => { $('io').hidden = false; $('iot').value = ''; $('iot').focus(); flash('把時間表貼進框裡，再按「套用」'); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('iot').value); flash('已複製'); } catch(e) { $('iot').select(); flash('請長按框內文字手動複製'); } };
 $('apply').onclick = () => {
-  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(JSON.stringify(anchors)); anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
+  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(snap()); if (Array.isArray(o.j)) joins = new Set(o.j.map(Number)); anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
   catch(e) { flash('格式不對，請貼上完整的時間表'); }
 };
 let clrArm = 0;
 $('clr').onclick = () => {
   if (Date.now() - clrArm > 3000) { clrArm = Date.now(); $('clr').textContent = '再按一次確認'; setTimeout(() => $('clr').textContent = '全部清除', 3000); return; }
-  hist.push(JSON.stringify(anchors)); anchors = Object.assign({}, D.sync || {}); compute(); save(); cur = -1; $('clr').textContent = '全部清除'; flash('已清除（可按復原）');
+  hist.push(snap()); anchors = Object.assign({}, D.sync || {}); compute(); save(); cur = -1; $('clr').textContent = '全部清除'; flash('已清除（可按復原）');
 };
 
 /* ---------- font size ---------- */
