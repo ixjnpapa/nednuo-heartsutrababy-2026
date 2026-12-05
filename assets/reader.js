@@ -92,7 +92,7 @@ function compute() {
   segs.forEach((el, i) => { el.dataset.t = fmt1(S[i]); el.classList.toggle('anc', i in anchors); });
   const c = Object.keys(anchors).length;
   $('est').hidden = c >= Math.min(20, N / 4);
-  $('est').textContent = D.auto ? '時間是依錄音的說話節奏自動推估，反白可能稍早或稍晚；對不上時可按「校對時間」修正。' : '時間尚未校對：目前反白位置是依字數推估，可能稍有前後。';
+  $('est').textContent = '部分段落的時間是自動推估，反白可能稍早或稍晚。';
   $('cnt').textContent = `已校對 ${c} / ${N} 段`;
 }
 function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b) })); }
@@ -226,6 +226,11 @@ document.querySelectorAll('.toc').forEach(t => t.addEventListener('click', e => 
 /* ---------- calibration ---------- */
 let msgT = 0;
 function flash(s) { $('msg').textContent = s; clearTimeout(msgT); msgT = setTimeout(() => $('msg').textContent = '', 3500); }
+/* 校對工具只給內部人：網址加 #edit 打開一次後，這台電腦的瀏覽器就會記住；加 #noedit 可關閉 */
+if (location.hash === '#edit') store.set('xj-edit', '1');
+if (location.hash === '#noedit') store.set('xj-edit', '0');
+const EDIT = store.get('xj-edit') === '1';
+if (!EDIT) { $('calb').hidden = true; $('cal').hidden = true; $('calx').hidden = true; }
 $('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
