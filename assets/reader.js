@@ -85,7 +85,7 @@ function compute() {
       for (let k = a; k < b; k++) S[k] = ta + (tb - ta) * (cum[k] - cum[a]) / span;
     }
   }
-  segs.forEach((el, i) => { el.dataset.t = fmt(S[i]); el.classList.toggle('anc', i in anchors); });
+  segs.forEach((el, i) => { el.dataset.t = fmt1(S[i]); el.classList.toggle('anc', i in anchors); });
   const c = Object.keys(anchors).length;
   $('est').hidden = c >= Math.min(20, N / 4);
   $('est').textContent = D.auto ? '時間是依錄音的說話節奏自動推估，反白可能稍早或稍晚；對不上時可按「校對時間」修正。' : '時間尚未校對：目前反白位置是依字數推估，可能稍有前後。';
@@ -139,10 +139,55 @@ $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true)
 function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
   const i = +el.dataset.i;
+  if (calOn()) { openEd(i); return; }
   if (!ready) return;
-  if (calOn()) { setAnchor(i, nowT() - (playing() ? 0.4 : 0)); flash(`第 ${i+1} 段記在 ${fmt(anchors[i])}`); return; }
   lastUser = 0; player.seekTo(S[i], true); player.playVideo();
 }
+/* ---------- 單句時間編輯 ---------- */
+function fmt1(t) { if (!isFinite(t)) return ''; t = Math.max(0, Math.round(t * 10) / 10); const m = Math.floor(t / 60), s = (t - m * 60).toFixed(1).padStart(4, '0'); return `${m}:${s}`; }
+const parseT = s => { s = String(s).trim().replace(/：/g, ':').replace(/[^\d:.]/g, ''); if (!s) return NaN; const p = s.split(':').map(Number); if (p.some(x => !isFinite(x))) return NaN; return p.reduce((a, x) => a * 60 + x, 0); };
+const ed = document.createElement('div');
+ed.className = 'ed'; ed.hidden = true;
+ed.innerHTML = `<div class="ed-in">
+  <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
+  <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
+  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button></div>
+</div>`;
+document.body.appendChild(ed);
+let edI = -1;
+function openEd(i) {
+  if (edI >= 0) segs[edI].classList.remove('sel');
+  edI = i; segs[i].classList.add('sel');
+  $('edn').textContent = `第 ${i+1} 句` + (i in anchors ? '（已校）' : '（推估）');
+  const tx = segs[i].textContent; $('edq').textContent = tx;
+  $('edt').value = fmt1(S[i]); $('edall').checked = false; $('edd').hidden = !(i in anchors);
+  ed.hidden = false;
+}
+function closeEd() { ed.hidden = true; if (edI >= 0) segs[edI].classList.remove('sel'); edI = -1; }
+const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1((isFinite(v) ? v : S[edI]) + d); };
+$('edx').onclick = closeEd;
+$('edm').onclick = () => bump(-1);
+$('edp').onclick = () => bump(1);
+$('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
+$('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - 1), true); player.playVideo(); } };
+$('eds').onclick = () => {
+  const i = edI, v = parseT($('edt').value);
+  if (!isFinite(v)) return flash('時間格式看不懂，請輸入像 12:34.5');
+  if ($('edall').checked) {
+    const d = Math.round((v - S[i]) * 10) / 10;
+    hist.push(JSON.stringify(anchors));
+    const next = {};
+    for (const [k, t] of Object.entries(anchors)) { const j = +k; if (j < i) next[j] = t; else if (j > i) next[j] = Math.max(0, Math.round((t + d) * 10) / 10); }
+    for (const k of Object.keys(next).map(Number)) if (k < i && next[k] >= v) delete next[k];
+    next[i] = Math.round(v * 10) / 10;
+    anchors = next; compute(); save(); cur = -1;
+    /* 沒有後續校對點時，後面的推估也一起平移 */
+    flash(`第 ${i+1} 句改為 ${fmt1(v)}，之後全部${d >= 0 ? '延後' : '提前'} ${Math.abs(d)} 秒`);
+  } else { setAnchor(i, v); flash(`第 ${i+1} 句改為 ${fmt1(v)}`); }
+  closeEd();
+};
+$('edd').onclick = () => { if (edI in anchors) { hist.push(JSON.stringify(anchors)); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${edI+1} 句的校對點`); } closeEd(); };
 $('body').addEventListener('click', e => { if (e.target.closest('a')) return; const el = e.target.closest('.seg'); if (el) tap(el); });
 $('body').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('seg')) { e.preventDefault(); tap(e.target); } });
 document.querySelectorAll('.toc').forEach(t => t.addEventListener('click', e => {
@@ -154,7 +199,7 @@ document.querySelectorAll('.toc').forEach(t => t.addEventListener('click', e => 
 /* ---------- calibration ---------- */
 let msgT = 0;
 function flash(s) { $('msg').textContent = s; clearTimeout(msgT); msgT = setTimeout(() => $('msg').textContent = '', 3500); }
-$('calb').onclick = () => { const on = !calOn(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
+$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
   const t = nowT() - (playing() ? 0.4 : 0);

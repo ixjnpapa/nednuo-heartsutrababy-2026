@@ -82,3 +82,16 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .back[hidden]{display:none}
 .ft{max-width:740px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute)}
 .ft a{color:var(--acc)}
+.ed{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--acc);box-shadow:0 -6px 20px rgb(0 0 0 / .2);padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom,0px))}
+.ed[hidden]{display:none}
+.ed-in{max-width:740px;margin:0 auto}
+.ed-h{display:flex;align-items:center;gap:8px;font-size:16px}
+.ed-h b{flex:none}
+.ed-q{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.btn.sm{min-height:40px;padding:0 10px;font-size:15px}
+.ed input#edt{width:6.6em;min-height:40px;font:17px/1 ui-monospace,Menlo,monospace;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ed-chk{display:flex;gap:6px;align-items:center;font-size:15px;min-height:40px}
+.ed-chk input{width:20px;height:20px;flex:none}
+.seg.sel{outline:2px solid var(--acc);outline-offset:2px}
+.cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.4em}
