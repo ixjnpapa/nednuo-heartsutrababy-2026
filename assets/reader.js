@@ -107,7 +107,7 @@ const sideRO = new ResizeObserver(() => document.documentElement.style.setProper
 sideRO.observe(side);
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
-  if (!force && Date.now() - lastUser < 6000) return;
+  if (!force && (calOn() || Date.now() - lastUser < 6000)) return;
   const r = el.getBoundingClientRect(), top = stick(), view = innerHeight - top;
   const dy = r.top - (top + view * 0.3);
   if (!force && Math.abs(dy) < 24) return;
@@ -136,7 +136,7 @@ setInterval(() => {
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
 
 /* ---------- segment taps ---------- */
-const calOn = () => document.body.classList.contains('calmode');
+function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
   const i = +el.dataset.i;
   if (!ready) return;
@@ -162,7 +162,6 @@ $('nextb').onclick = () => {
   const i = done.length ? Math.max(...done) + 1 : 0;
   if (i >= N) return flash('已經是最後一段');
   setAnchor(i, t); flash(`第 ${i+1} 段記在 ${fmt(anchors[i])}`);
-  lastUser = 0; follow(segs[i], true);
 };
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); anchors = Object.fromEntries(Object.entries(JSON.parse(hist.pop())).map(([k,v]) => [+k, +v])); compute(); save(); cur = -1; flash('已復原'); };
