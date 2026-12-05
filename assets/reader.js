@@ -49,13 +49,13 @@ try {
     const loc = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v]));
     if (s.base === BASE) anchors = loc;
     else {
-      /* 網站已更新校對點：以網站版為準，只保留不衝突的個人校對 */
+      /* 網站版和手機裡的校對不同：以手機裡（你自己校的）為準，網站版只補沒衝突的點 */
       const baked = Object.fromEntries(Object.entries(D.sync || {}).map(([k,v]) => [+k, +v]));
-      const bk = Object.keys(baked).map(Number);
-      anchors = Object.assign({}, baked);
-      for (const [k, v] of Object.entries(loc)) {
-        const i = +k; if (i in baked) continue;
-        if (bk.every(j => (j < i && baked[j] < v) || (j > i && baked[j] > v))) anchors[i] = v;
+      const lk = Object.keys(loc).map(Number);
+      anchors = Object.assign({}, loc);
+      for (const [k, v] of Object.entries(baked)) {
+        const i = +k; if (i in loc) continue;
+        if (lk.every(j => (j < i && loc[j] < v) || (j > i && loc[j] > v))) anchors[i] = v;
       }
     }
   }
