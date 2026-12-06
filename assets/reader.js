@@ -158,20 +158,31 @@ seek.addEventListener('change', () => {
   if (ready) { player.seekTo(+seek.value, true); lastUser = 0; }
   seeking = false; tipT = setTimeout(() => { tip.hidden = true; }, 1500);
 });
-/* ---------- 版面：左右／上下，影片放大／縮小（電腦） ---------- */
+/* ---------- 版面：左右／上下、影片大小、文字欄寬（電腦） ---------- */
 {
-  const lb = document.createElement('button'); lb.className = 'btn wide-only'; lb.id = 'layb';
-  const cb = document.createElement('button'); cb.className = 'btn top-only'; cb.id = 'colb';
-  $('fsm').before(lb, cb);
+  const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800];
+  const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
+  const lb = mk('layb', 'wide-only', ''), cb = mk('colb', 'wide-only', '');
+  const wm = mk('twm', 'wide-only', '欄窄', '文字欄變窄'), wp = mk('twp', 'wide-only', '欄寬', '文字欄變寬');
+  const wl = document.createElement('span'); wl.className = 'fsl wide-only'; wl.id = 'twl';
+  $('fsm').before(lb, cb, wm, wl, wp);
+  const isTop = () => store.get('xj-layout') === 'top';
+  const key = () => isTop() ? 'xj-tw-top' : 'xj-tw-side';
+  const getTw = () => { const v = +store.get(key()); return TW.includes(v) ? v : (isTop() ? 1100 : 920); };
   const apply = () => {
-    const top = store.get('xj-layout') === 'top', small = store.get('xj-vsmall') === '1';
-    document.body.classList.toggle('lay-top', top); document.body.classList.toggle('v-small', top && small);
+    const top = isTop(), small = store.get('xj-vsmall') === '1', tw = getTw();
+    document.body.classList.toggle('lay-top', top); document.body.classList.toggle('v-small', small);
+    document.documentElement.style.setProperty('--tw', tw + 'px');
     lb.textContent = top ? '左右排版' : '上下排版'; cb.textContent = small ? '放大影片' : '縮小影片';
+    const i = TW.indexOf(tw); wl.textContent = String(i + 1); wl.title = `文字欄寬 ${i + 1}／${TW.length}`;
+    wm.disabled = i <= 0; wp.disabled = i >= TW.length - 1;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
     if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
   };
-  lb.onclick = () => { store.set('xj-layout', store.get('xj-layout') === 'top' ? 'side' : 'top'); apply(); };
+  lb.onclick = () => { store.set('xj-layout', isTop() ? 'side' : 'top'); apply(); };
   cb.onclick = () => { store.set('xj-vsmall', store.get('xj-vsmall') === '1' ? '0' : '1'); apply(); };
+  wm.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.max(0, i - 1)]); apply(); };
+  wp.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.min(TW.length - 1, i + 1)]); apply(); };
   apply();
 }
 setInterval(() => {
