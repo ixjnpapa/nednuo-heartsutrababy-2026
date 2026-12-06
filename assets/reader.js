@@ -117,7 +117,7 @@ function idxAt(t) { let lo = 0, hi = N - 1, r = 0; while (lo <= hi) { const m = 
 
 /* ---------- follow & highlight ---------- */
 const side = $('side');
-const stick = () => matchMedia('(min-width:900px)').matches ? 0 : side.getBoundingClientRect().height;
+const stick = () => (matchMedia('(min-width:900px)').matches && !document.body.classList.contains('lay-top')) ? 0 : side.getBoundingClientRect().height;
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
@@ -141,12 +141,46 @@ function setCur(i) {
 addEventListener('keydown', e => { if (/Arrow|Page|Home|End/.test(e.key)) lastUser = Date.now(); });
 const playing = () => ready && player.getPlayerState && player.getPlayerState() === 1;
 const nowT = () => ready && player.getCurrentTime ? player.getCurrentTime() : 0;
+/* ---------- 可拖曳的時間軸 ---------- */
+const tl = document.createElement('div'); tl.className = 'tl';
+tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><div class="tl-tip" id="tip" hidden></div>';
+document.querySelector('.vid').after(tl);
+const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
+const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
+function updSeek(t) { if (dur > 0 && +seek.max !== Math.round(dur * 10) / 10) seek.max = Math.round(dur * 10) / 10; if (!seeking) { seek.value = t; paint(); } }
+seek.addEventListener('input', () => {
+  seeking = true; paint(); clearTimeout(tipT);
+  const v = +seek.value, i = head[idxAt(v)] ?? idxAt(v);
+  const tx = i >= 0 && segs[i] ? group(i).map(k => segs[k].textContent).join('') : '';
+  tip.textContent = `${fmt(v)}　${tx.length > 28 ? tx.slice(0, 28) + '…' : tx}`; tip.hidden = false;
+});
+seek.addEventListener('change', () => {
+  if (ready) { player.seekTo(+seek.value, true); lastUser = 0; }
+  seeking = false; tipT = setTimeout(() => { tip.hidden = true; }, 1500);
+});
+/* ---------- 版面：左右／上下，影片放大／縮小（電腦） ---------- */
+{
+  const lb = document.createElement('button'); lb.className = 'btn wide-only'; lb.id = 'layb';
+  const cb = document.createElement('button'); cb.className = 'btn top-only'; cb.id = 'colb';
+  $('fsm').before(lb, cb);
+  const apply = () => {
+    const top = store.get('xj-layout') === 'top', small = store.get('xj-vsmall') === '1';
+    document.body.classList.toggle('lay-top', top); document.body.classList.toggle('v-small', top && small);
+    lb.textContent = top ? '左右排版' : '上下排版'; cb.textContent = small ? '放大影片' : '縮小影片';
+    document.documentElement.style.setProperty('--stick', stick() + 'px');
+    if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
+  };
+  lb.onclick = () => { store.set('xj-layout', store.get('xj-layout') === 'top' ? 'side' : 'top'); apply(); };
+  cb.onclick = () => { store.set('xj-vsmall', store.get('xj-vsmall') === '1' ? '0' : '1'); apply(); };
+  apply();
+}
 setInterval(() => {
   if (!ready) return;
   const d = player.getDuration && player.getDuration();
   if (d && d > 0 && Math.abs(d - (dur || 0)) > 1) { dur = d; compute(); }
   const t = nowT();
   $('now').innerHTML = `<b>${fmt(t)}</b> / ${fmt(dur)}`;
+  updSeek(t);
   setCur(idxAt(t));
   $('backb').hidden = !(playing() && cur >= 0 && !inView(segs[cur]));
 }, 250);
