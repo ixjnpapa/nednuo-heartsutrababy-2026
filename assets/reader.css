@@ -90,7 +90,7 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .ed-q{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .btn.sm{min-height:40px;padding:0 10px;font-size:15px}
-.ed input#edt{width:6.6em;min-height:40px;font:17px/1 ui-monospace,Menlo,monospace;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ed input#edt{width:5.4em;min-height:40px;font:17px/1 ui-monospace,Menlo,monospace;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .ed-chk{display:flex;gap:6px;align-items:center;font-size:15px;min-height:40px}
 .ed-chk input{width:20px;height:20px;flex:none}
 .seg.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}
@@ -161,4 +161,5 @@ body.calmode .seg.edt{text-decoration:underline dotted var(--acc);text-decoratio
 .docp a{color:var(--acc);white-space:nowrap}
 .homeb{display:inline-flex;align-items:center;gap:4px;padding:0 12px;text-decoration:none;color:var(--ink)}
 .homeb svg{width:18px;height:18px;flex:none}
+@media(max-width:500px){.ed-row{gap:5px}.ed-row .btn.sm{padding:0 7px;min-width:40px}}
 @media(max-width:430px){.now .tot{display:none}.bar{gap:6px}.bar .btn{padding:0 10px}.homeb{padding:0 10px}}

@@ -271,7 +271,7 @@ const ed = document.createElement('div');
 ed.className = 'ed'; ed.hidden = true;
 ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
-  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edm3">−0.3秒</button><button class="btn sm" id="edp3">＋0.3秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
   <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
   <div class="ed-txt" id="edtxa" hidden>
@@ -291,15 +291,25 @@ function openEd(i) {
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
   $('edtxa').hidden = true; $('edtr').hidden = !group(i).some(k => k in edits);
-  ed.hidden = false;
+  ed.hidden = false; edRoom(); keepVisible();
 }
-function closeEd() { ed.hidden = true; document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
+function edRoom() { document.body.style.paddingBottom = ed.hidden ? '' : (ed.offsetHeight + 16) + 'px'; }
+function keepVisible() {
+  const el = document.querySelector('.seg.sel'); if (!el || ed.hidden) return;
+  const last = [...document.querySelectorAll('.seg.sel')].pop().getBoundingClientRect();
+  const limit = innerHeight - ed.offsetHeight - 12;
+  if (last.bottom > limit) window.scrollBy({ top: last.bottom - limit, behavior: 'auto' });
+}
+if (window.ResizeObserver) new ResizeObserver(edRoom).observe(ed);
+function closeEd() { ed.hidden = true; edRoom(); document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
 const sameP = (a, b) => segs[a].parentElement === segs[b].parentElement;
 function afterJoin(h, msg) { compute(); save(); cur = -1; flash(msg); openEd(h); }
-const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1((isFinite(v) ? v : S[edI]) + d); };
+const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1(Math.max(0, Math.round(((isFinite(v) ? v : S[edI]) + d) * 10) / 10)); };
 $('edx').onclick = closeEd;
 $('edm').onclick = () => bump(-1);
 $('edp').onclick = () => bump(1);
+$('edm3').onclick = () => bump(-0.3);
+$('edp3').onclick = () => bump(0.3);
 $('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
 $('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - 1), true); player.playVideo(); } };
 function applyTime(i, v, all) {
