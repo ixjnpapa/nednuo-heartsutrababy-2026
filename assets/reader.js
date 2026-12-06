@@ -25,7 +25,7 @@ for (const b of D.blocks) {
       if (it.k === 'tbl') { W.push(wt(it.text)); return `<div class="tbl seg" data-i="${n++}" tabindex="0">${esc(it.text)}</div>`; }
       return `<p class="bp">${spans(it.segs)}</p>`;
     }).join('');
-    html += `<section class="ben${b.t === 'ben' ? ' timed' : ''}" id="${id}"><div class="ben-h">本文 <span>${esc(range(b.ref))}</span></div>${inner}</section>`;
+    html += `<section class="ben${b.t === 'ben' ? ' timed' : ''}" id="${id}"><div class="ben-h">本文${D.benSource ? ` <span class="src">出自${esc(D.benSource)}</span>` : ''} <span>${esc(range(b.ref))}</span></div>${inner}</section>`;
     continue;
   }
   const segs = spans(b.segs);

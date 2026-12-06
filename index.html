@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="theme-color" content="#6e1d17">
+<meta name="theme-color" content="#2742c4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -16,60 +16,69 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/reader.css?v=22">
+<link rel="stylesheet" href="assets/reader.css?v=23">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
-   PICTURE the hero with a fine-line lotus mandala and a large search field; volume slots as a numbered grid
-   COLOUR kasaya maroon ground in the hero, gold accent for progress and marks, white/ink below (night: deep brown)
+   PICTURE the book cover itself: a vertical wine panel with gold 楷書 title on blue lotus ground, a faint Dharma wheel; numbered volume slots
+   COLOUR after the printed 心經要釋: royal-blue ground with pale lotus pattern, a wine title panel with gold-foil lettering, gold marks
    TYPE   楷書 (標楷體) for names and titles, a clean sans for numbers and small labels
    LAYOUT hero across the top; continue card overlapping its edge; series cards in a grid that open in place */
-:root{--maroon:#7e231b;--chev:light-dark(#6e1d17,#e2b45a);--tilebg:light-dark(color-mix(in srgb,#6e1d17 8%,#fff),#2a201b);--tilebd:light-dark(rgb(110 29 23 / .28),rgb(226 180 90 / .38));--tilefg:light-dark(#6e1d17,#f1d6b0);--gold:light-dark(#b07a1e,#e2b45a);--card:light-dark(#ffffff,#1d1714);--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--edge:light-dark(rgb(60 30 20 / .12),rgb(255 255 255 / .09))}
-body.home{background:light-dark(#f6f3ef,#120e0c)}
+:root{--maroon:#7a3445;--chev:light-dark(#2c4bd1,#e9c25a);--tilebg:light-dark(#eef2ff,#18214d);--tilebd:light-dark(rgb(44 75 209 / .32),rgb(233 194 90 / .4));--tilefg:light-dark(#2238a8,#f1d6a0);--gold:light-dark(#94650c,#e9c25a);--card:light-dark(#ffffff,#141a36);--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--edge:light-dark(rgb(30 40 90 / .12),rgb(255 255 255 / .09))}
+body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .sans{font-family:var(--sans)}
 </style>
 </head>
 <body class="home">
 
 <style>
-.hero{position:relative;overflow:hidden;color:var(--bandink);background:radial-gradient(rgb(255 255 255 / .07) 1px,transparent 1.2px) 0 0/18px 18px,radial-gradient(120% 140% at 85% 0%,#8a2a20 0%,#6e1d17 45%,#3e100c 100%);padding:clamp(28px,6vw,64px) max(4vw,16px) clamp(56px,8vw,88px)}
-.hero-art{position:absolute;right:-90px;top:-70px;width:min(560px,90vw);aspect-ratio:1;color:#e2b45a;opacity:.32;pointer-events:none}
-.hero-art svg{width:100%;height:100%}
-.hero-in{position:relative;max-width:1100px;margin:0 auto}
-.kicker{margin:0 0 6px;font-size:17px;opacity:.9}
+.hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/120px 120px,radial-gradient(120% 140% at 85% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(58px,7vw,86px)}
+.wheel{position:absolute;right:max(3vw,24px);top:50%;transform:translateY(-55%);width:min(360px,34vw);aspect-ratio:1;color:#f3cf6b;opacity:.28;pointer-events:none}
+.wheel svg{width:100%;height:100%}
+.hero-in{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"panel txt" "panel tools";column-gap:clamp(20px,4vw,52px);row-gap:20px;align-items:center}
+.hpanel{grid-area:panel;position:relative;margin:0;writing-mode:vertical-rl;text-orientation:upright;font-size:clamp(40px,5.6vw,64px);line-height:1;letter-spacing:.16em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:30px clamp(16px,2vw,24px);border-radius:20px;background:radial-gradient(45% 25% at 30% 18%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(40% 30% at 72% 68%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+.hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
+.htxt{grid-area:txt;align-self:end}
+.htools{grid-area:tools;align-self:start}
+.kicker{margin:0;font-size:clamp(18px,2.2vw,22px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.hero h1{margin:0;font-size:clamp(44px,9vw,76px);line-height:1.02;letter-spacing:.02em;font-weight:700}
-.lead{margin:12px 0 22px;font-size:clamp(17px,2.2vw,20px);opacity:.92}
+.lead{margin:12px 0 0;font-size:clamp(17px,2.2vw,21px);opacity:.95}
 .search{position:relative;max-width:640px}
 .search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
-.search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 0 / .28);outline:none;-webkit-appearance:none;appearance:none}
+.search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 30 / .35);outline:none;-webkit-appearance:none;appearance:none}
 .search input::-webkit-search-cancel-button{display:none}
-.search input:focus-visible{box-shadow:0 0 0 3px #e2b45a,0 10px 30px rgb(0 0 0 / .28)}
+.search input:focus-visible{box-shadow:0 0 0 3px var(--foil),0 10px 30px rgb(0 0 30 / .35)}
 .search .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
 .search .qx[hidden]{display:none}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-family:var(--sans);font-size:14px}
-.stats span{padding:6px 12px;border-radius:999px;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .18)}
+.stats span{padding:6px 12px;border-radius:999px;background:rgb(255 255 255 / .13);border:1px solid rgb(255 255 255 / .22)}
 .stats b{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.wheel{display:none}}
+@media(max-width:620px){.hero-in{grid-template-areas:"panel txt" "tools tools"}.hpanel{font-size:34px;padding:22px 13px}.hpanel::before{inset:6px}}
 </style>
 <header class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.1">
-      <defs><path id="pt" d="M200 200 C184 160 186 118 200 86 C214 118 216 160 200 200Z"/><path id="pt2" d="M200 200 C178 150 180 92 200 40 C220 92 222 150 200 200Z"/></defs>
-      <circle cx="200" cy="200" r="190" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="168"/><circle cx="200" cy="200" r="120" stroke-dasharray="1 4"/><circle cx="200" cy="200" r="22"/>
-      <g id="ring1"><use href="#pt2"/><use href="#pt2" transform="rotate(45 200 200)"/><use href="#pt2" transform="rotate(90 200 200)"/><use href="#pt2" transform="rotate(135 200 200)"/><use href="#pt2" transform="rotate(180 200 200)"/><use href="#pt2" transform="rotate(225 200 200)"/><use href="#pt2" transform="rotate(270 200 200)"/><use href="#pt2" transform="rotate(315 200 200)"/></g>
-      <g transform="rotate(22.5 200 200)"><use href="#pt"/><use href="#pt" transform="rotate(45 200 200)"/><use href="#pt" transform="rotate(90 200 200)"/><use href="#pt" transform="rotate(135 200 200)"/><use href="#pt" transform="rotate(180 200 200)"/><use href="#pt" transform="rotate(225 200 200)"/><use href="#pt" transform="rotate(270 200 200)"/><use href="#pt" transform="rotate(315 200 200)"/></g>
+  <div class="wheel" aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+      <circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="10" fill="currentColor" stroke="none"/>
+      <g id="spk"><path d="M100 100V22"/><circle cx="100" cy="18" r="8" fill="currentColor" stroke="none"/></g>
+      <use href="#spk" transform="rotate(45 100 100)"/><use href="#spk" transform="rotate(90 100 100)"/><use href="#spk" transform="rotate(135 100 100)"/>
+      <use href="#spk" transform="rotate(180 100 100)"/><use href="#spk" transform="rotate(225 100 100)"/><use href="#spk" transform="rotate(270 100 100)"/><use href="#spk" transform="rotate(315 100 100)"/>
     </svg>
   </div>
   <div class="hero-in">
-    <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
-    <h1>心經講記</h1>
-    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
-    <form class="search" role="search" onsubmit="return false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
-      <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
-      <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
-    </form>
-    <div class="stats" id="stats"></div>
+    <h1 class="hpanel">心經講記</h1>
+    <div class="htxt">
+      <p class="kicker">南天台般若精舍<br><sup>上</sup>開<sup>下</sup>心法師主講</p>
+      <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
+    </div>
+    <div class="htools">
+      <form class="search" role="search" onsubmit="return false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
+        <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
+      </form>
+      <div class="stats" id="stats"></div>
+    </div>
   </div>
 </header>
 
@@ -147,11 +156,12 @@ body.home{background:light-dark(#f6f3ef,#120e0c)}
 .tiles[hidden]{display:none}
 .tile{position:relative;display:grid;place-items:center;height:54px;border-radius:12px;font-family:var(--sans);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none}
 a.tile{background:var(--tilebg);color:var(--tilefg);border:1px solid var(--tilebd)}
-a.tile:hover{background:var(--maroon);border-color:var(--maroon);color:#fbefe4}
+a.tile:hover{background:#2c4bd1;border-color:#2c4bd1;color:#fff}
 a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight:400}
 .tile.seen::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .tile.last{box-shadow:0 0 0 2px var(--gold)}
+.tile.seen::after{background:var(--gold)}
 .tiles .empty{grid-column:1/-1;font-size:16px;color:var(--mute);padding:4px 2px}
 .soonrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:var(--mute)}
 .soonrow[hidden]{display:none}
@@ -169,7 +179,9 @@ span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:34px}
 .tip{padding:16px 18px;border-radius:16px;border:1px dashed var(--line);font-size:16px;line-height:1.7;color:var(--mute)}
 .tip b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
-.foot{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute)}
+.foot{margin-top:44px;background:var(--lotus) 0 0/120px 120px,linear-gradient(180deg,#2742c4,#17268a);color:#fff8e7;text-align:center;padding:36px 16px 30px}
+.verse{margin:0;font-size:clamp(20px,3vw,28px);line-height:1.9;letter-spacing:.12em;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .4)}
+.foot .disc{margin:16px auto 0;max-width:900px;font-size:14px;opacity:.85}
 </style>
   <section class="tips" aria-label="使用說明">
     <div class="tip"><b>點文字就能跳</b>播放時，正在講的那句會反白並自動捲動；點任何一句，影片就跳到那裡。</div>
@@ -177,7 +189,7 @@ span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight
     <div class="tip"><b>加到主畫面</b>iPhone 用 Safari「分享 → 加入主畫面」；Android 用 Chrome「⋮ → 安裝應用程式」。</div>
   </section>
 </main>
-<footer class="foot">本稿為台語轉譯，僅供參考；如有錯處，請以語音檔為主，自行校正。</footer>
+<footer class="foot"><p class="verse">聽經聞法殊勝行　無邊勝福皆迴向<br>普願沉溺諸眾生　速往無量光佛刹</p><p class="disc">本稿為台語轉譯，僅供參考；如有錯處，請以語音檔為主，自行校正。</p></footer>
 
 <script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","vols":[{"n":1,"p":"46/01.html"},{"n":2,"p":"46/02.html"},{"n":3,"p":"46/03.html"},{"n":4,"p":"46/04.html"},{"n":5,"p":"46/05.html"}]},{"id":"70qa","name":"心經70問答","total":null,"vols":[{"n":1,"p":"70/01.html"}]},{"id":"71","name":"心經71卷","total":71,"vols":[]},{"id":"77","name":"心經77卷","total":77,"vols":[]},{"id":"qf","name":"請法","total":null,"note":"台北請法 85–88・台南請法","vols":[]}],"live":6}</script>
 <script>

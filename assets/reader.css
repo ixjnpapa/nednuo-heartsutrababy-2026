@@ -1,10 +1,10 @@
 /* VOICE  everyday, quiet and reverent: a lecture you read while you listen
    IDEA   a printed 講記 with a reader's marker that moves with the master's voice
    PICTURE the video plus the transcript itself, the passage being spoken lit like a highlighter stroke
-   COLOUR white paper, warm ink, kasaya maroon band, marker yellow for "now"
+   COLOUR after the printed 心經要釋: royal-blue band with pale lotus pattern, gold-foil titles, wine accents, marker gold for "now"
    TYPE   LXGW WenKai TC (楷書) for everything, large for older eyes
    LAYOUT laptop: video + tools sticky on the left, text column on the right; phone: video sticky on top, text below */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14100e);--ink:light-dark(#221c17,#ede5d9);--mute:light-dark(#6d6258,#a89d90);--band:light-dark(#6e1d17,#2b1310);--bandink:#fbefe4;--acc:light-dark(#9a2b1e,#f09a7f);--hl:light-dark(#ffe58f,#5c4710);--tint:light-dark(#f7f1ea,#1f1915);--line:light-dark(#e6dccf,#3a302a);--fs:20px;--stick:0px}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1126);--ink:light-dark(#1d2033,#e8e9f3);--mute:light-dark(#5d6278,#a3a8c3);--band:light-dark(#2742c4,#18266f);--bandink:#fff8e7;--acc:light-dark(#8c2f3c,#f2a7b1);--hl:light-dark(#ffe9a3,#5a4714);--tint:light-dark(#f1f4fd,#151b39);--line:light-dark(#dde2f1,#2a3259);--foil:#f3cf6b;--fs:20px;--stick:0px;--lotus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg transform='translate%2830 32%29'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M0 -26C8 -16 8 -2 0 6C-8 -2 -8 -16 0 -26Z'/%3E%3Cpath d='M0 6C-10 4 -17 -5 -18 -15C-10 -12 -3 -5 0 6Z'/%3E%3Cpath d='M0 6C10 4 17 -5 18 -15C10 -12 3 -5 0 6Z'/%3E%3Cpath d='M0 8C-12 11 -22 7 -26 -2C-16 -3 -7 1 0 8Z'/%3E%3Cpath d='M0 8C12 11 22 7 26 -2C16 -3 7 1 0 8Z'/%3E%3Cpath d='M-14 12Q0 18 14 12'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%2890 92%29'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M0 -26C8 -16 8 -2 0 6C-8 -2 -8 -16 0 -26Z'/%3E%3Cpath d='M0 6C-10 4 -17 -5 -18 -15C-10 -12 -3 -5 0 6Z'/%3E%3Cpath d='M0 6C10 4 17 -5 18 -15C10 -12 3 -5 0 6Z'/%3E%3Cpath d='M0 8C-12 11 -22 7 -26 -2C-16 -3 -7 1 0 8Z'/%3E%3Cpath d='M0 8C12 11 22 7 26 -2C16 -3 7 1 0 8Z'/%3E%3Cpath d='M-14 12Q0 18 14 12'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -12,10 +12,10 @@ body{background:var(--bg);color:var(--ink);font:17px/1.6 "DFKai-SB","BiauKai","B
 button{font:inherit;color:inherit}
 .tn{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.hd{background:var(--band);color:var(--bandink);padding:22px max(4vw,16px) 20px}
+.hd{background:var(--lotus) 0 0/120px 120px,linear-gradient(160deg,color-mix(in srgb,var(--band) 88%,#fff),var(--band) 55%,color-mix(in srgb,var(--band) 70%,#000));color:var(--bandink);padding:22px max(4vw,16px) 20px}
 .hd-in{max-width:1300px;margin:0 auto}
-.hd h1{margin:0;font-size:clamp(28px,5.4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
-.hd .by{margin:6px 0 0;font-size:18px}
+.hd h1{margin:0;font-size:clamp(28px,5.4vw,44px);line-height:1.1;font-weight:700;letter-spacing:.02em;text-wrap:balance;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
+.hd .by{margin:6px 0 0;font-size:18px;color:var(--foil)}
 .hd sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
 .hd .disc{margin:8px 0 0;font-size:14px;opacity:.82}
 .hd .home{display:inline-block;margin-bottom:6px;color:var(--bandink);opacity:.85;font-size:15px;text-decoration:none}
@@ -58,7 +58,8 @@ button{font:inherit;color:inherit}
 .est[hidden]{display:none}
 .txt section,.txt .qa0{scroll-margin-top:calc(var(--stick) + 12px)}
 .ben{margin:28px 0 18px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
-.ben-h{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--acc);font-weight:700;margin-bottom:4px}
+.ben-h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:15px;color:var(--acc);font-weight:700;margin-bottom:6px}
+.ben-h .src{color:var(--ink);font-weight:400}
 .ben-h span{color:var(--mute);font-weight:400}
 .ben p{margin:0;font-size:.92em;line-height:1.75}
 .para,.q,.a{margin:0 0 1.1em}
