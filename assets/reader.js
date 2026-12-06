@@ -362,6 +362,12 @@ if (location.hash === '#edit') store.set('xj-edit', '1');
 if (location.hash === '#noedit') store.set('xj-edit', '0');
 const EDIT = store.get('xj-edit') === '1';
 if (!EDIT) { $('calb').hidden = true; $('cal').hidden = true; $('calx').hidden = true; }
+/* 校對時顯示：改字會存回哪一份 Word（Google 雲端硬碟） */
+if (D.doc && $('calx')) {
+  const dp = document.createElement('p'); dp.className = 'docp';
+  dp.innerHTML = `改字會存回這份 Word：<b>${esc(D.doc.path)}</b>` + (D.doc.folder ? `　<a href="${esc(D.doc.folder)}" target="_blank" rel="noopener">在 Google 雲端硬碟開啟資料夾</a>` : '');
+  $('calx').prepend(dp);
+}
 $('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
