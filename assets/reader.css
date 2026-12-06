@@ -163,3 +163,17 @@ body.calmode .seg.edt{text-decoration:underline dotted var(--acc);text-decoratio
 .homeb svg{width:18px;height:18px;flex:none}
 @media(max-width:500px){.ed-row{gap:5px}.ed-row .btn.sm{padding:0 7px;min-width:40px}}
 @media(max-width:430px){.now .tot{display:none}.bar{gap:6px}.bar .btn{padding:0 10px}.homeb{padding:0 10px}}
+
+/* 底色：自動（跟著手機）／白底／藍底／黑底。只換閱讀區，上方藍色蓮花橫幅不變 */
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="blue"]{color-scheme:dark}
+html[data-theme="black"]{color-scheme:dark;--bg:#000;--ink:#e2e2e2;--mute:#9c9c9c;--tint:#161616;--line:#2f2f2f;--card:#121212;--tilebg:#161616;--edge:rgb(255 255 255 / .1)}
+html[data-theme="black"] body.home{background:#000}
+.thm-b svg{display:block}
+.thm{position:fixed;z-index:40;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgb(0 0 0 / .35)}
+.thm[hidden]{display:none}
+.thm button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.thm button:hover{background:var(--tint)}
+.thm button[aria-checked="true"]{background:var(--tint);font-weight:700}
+.thm .sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #888}
+@media(max-width:460px){.now .tot{display:none}}
