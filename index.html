@@ -11,50 +11,270 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="心經講記">
-
 <meta name="robots" content="noindex, nofollow">
 <title>開心法師心經講記</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/reader.css?v=20">
+<link rel="stylesheet" href="assets/reader.css?v=21">
 <style>
-.list{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 56px}
-.ser{padding:20px 0;border-bottom:1px solid var(--line)}
-.ser h2{margin:0 0 4px;font-size:26px;line-height:1.2}
-.ser p{margin:0 0 12px;color:var(--mute);font-size:16px}
-.vols{display:flex;flex-wrap:wrap;gap:8px}
-.vols a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--band);color:var(--bandink);text-decoration:none;font-size:17px}
-.vols a:hover{filter:brightness(1.15)}
-.vols a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.soon{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--tint);color:var(--mute);font-size:16px}
-.how{margin-top:28px;padding:16px 18px;border-radius:12px;background:var(--tint);font-size:16px;line-height:1.7}
-.how b{color:var(--acc)}
+/* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
+   IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
+   PICTURE the hero with a fine-line lotus mandala and a large search field; volume slots as a numbered grid
+   COLOUR kasaya maroon ground in the hero, gold accent for progress and marks, white/ink below (night: deep brown)
+   TYPE   楷書 (標楷體) for names and titles, a clean sans for numbers and small labels
+   LAYOUT hero across the top; continue card overlapping its edge; series cards in a grid that open in place */
+:root{--maroon:#7e231b;--chev:light-dark(#6e1d17,#e2b45a);--tilebg:light-dark(color-mix(in srgb,#6e1d17 8%,#fff),#2a201b);--tilebd:light-dark(rgb(110 29 23 / .28),rgb(226 180 90 / .38));--tilefg:light-dark(#6e1d17,#f1d6b0);--gold:light-dark(#b07a1e,#e2b45a);--card:light-dark(#ffffff,#1d1714);--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--edge:light-dark(rgb(60 30 20 / .12),rgb(255 255 255 / .09))}
+body.home{background:light-dark(#f6f3ef,#120e0c)}
+.sans{font-family:var(--sans)}
 </style>
 </head>
-<body>
-<header class="hd"><div class="hd-in">
-  <h1>開心法師　心經講記</h1>
-  <p class="by">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
-  <p class="disc">本稿為台語轉譯，僅供參考；如有錯處，請以語音檔為主，自行校正</p>
-</div></header>
+<body class="home">
 
-<main class="list">
-  <section class="ser">
-    <h2>心經70問答</h2>
-    <p>已上線的卷數</p>
-    <div class="vols"><a href="70/01.html">第1卷</a><span class="soon">其他卷整理中</span></div>
-  </section>
-  <section class="ser"><h2>心經38卷</h2><div class="vols"><span class="soon">整理中</span></div></section>
-  <section class="ser">
-    <h2>心經46卷</h2>
-    <div class="vols"><a href="46/01.html">第1卷</a><a href="46/02.html">第2卷</a><a href="46/03.html">第3卷</a><a href="46/04.html">第4卷</a><a href="46/05.html">第5卷</a><span class="soon">其他卷整理中</span></div>
-  </section>
-  <section class="ser"><h2>心經71卷</h2><div class="vols"><span class="soon">整理中</span></div></section>
-  <section class="ser"><h2>心經77卷</h2><div class="vols"><span class="soon">整理中</span></div></section>
-  <section class="ser"><h2>請法</h2><div class="vols"><span class="soon">整理中</span></div></section>
+<style>
+.hero{position:relative;overflow:hidden;color:var(--bandink);background:radial-gradient(rgb(255 255 255 / .07) 1px,transparent 1.2px) 0 0/18px 18px,radial-gradient(120% 140% at 85% 0%,#8a2a20 0%,#6e1d17 45%,#3e100c 100%);padding:clamp(28px,6vw,64px) max(4vw,16px) clamp(56px,8vw,88px)}
+.hero-art{position:absolute;right:-90px;top:-70px;width:min(560px,90vw);aspect-ratio:1;color:#e2b45a;opacity:.32;pointer-events:none}
+.hero-art svg{width:100%;height:100%}
+.hero-in{position:relative;max-width:1100px;margin:0 auto}
+.kicker{margin:0 0 6px;font-size:17px;opacity:.9}
+.kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
+.hero h1{margin:0;font-size:clamp(44px,9vw,76px);line-height:1.02;letter-spacing:.02em;font-weight:700}
+.lead{margin:12px 0 22px;font-size:clamp(17px,2.2vw,20px);opacity:.92}
+.search{position:relative;max-width:640px}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 0 / .28);outline:none;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search input:focus-visible{box-shadow:0 0 0 3px #e2b45a,0 10px 30px rgb(0 0 0 / .28)}
+.search .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
+.search .qx[hidden]{display:none}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-family:var(--sans);font-size:14px}
+.stats span{padding:6px 12px;border-radius:999px;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .18)}
+.stats b{font-variant-numeric:tabular-nums}
+</style>
+<header class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.1">
+      <defs><path id="pt" d="M200 200 C184 160 186 118 200 86 C214 118 216 160 200 200Z"/><path id="pt2" d="M200 200 C178 150 180 92 200 40 C220 92 222 150 200 200Z"/></defs>
+      <circle cx="200" cy="200" r="190" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="168"/><circle cx="200" cy="200" r="120" stroke-dasharray="1 4"/><circle cx="200" cy="200" r="22"/>
+      <g id="ring1"><use href="#pt2"/><use href="#pt2" transform="rotate(45 200 200)"/><use href="#pt2" transform="rotate(90 200 200)"/><use href="#pt2" transform="rotate(135 200 200)"/><use href="#pt2" transform="rotate(180 200 200)"/><use href="#pt2" transform="rotate(225 200 200)"/><use href="#pt2" transform="rotate(270 200 200)"/><use href="#pt2" transform="rotate(315 200 200)"/></g>
+      <g transform="rotate(22.5 200 200)"><use href="#pt"/><use href="#pt" transform="rotate(45 200 200)"/><use href="#pt" transform="rotate(90 200 200)"/><use href="#pt" transform="rotate(135 200 200)"/><use href="#pt" transform="rotate(180 200 200)"/><use href="#pt" transform="rotate(225 200 200)"/><use href="#pt" transform="rotate(270 200 200)"/><use href="#pt" transform="rotate(315 200 200)"/></g>
+    </svg>
+  </div>
+  <div class="hero-in">
+    <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
+    <h1>心經講記</h1>
+    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
+    <form class="search" role="search" onsubmit="return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
+      <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
+    </form>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
 
-  <div class="how"><b>怎麼看：</b>打開任一卷，按影片播放，正在講的那一小段文字會反白，畫面跟著往下捲。點任何一段文字，影片就跳到那裡。字太小可按「A＋」放大。</div>
+<style>
+.main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 56px;position:relative}
+.cont{display:flex;align-items:center;gap:16px;margin:-34px 0 8px;padding:16px 18px;border-radius:18px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 12px 34px rgb(40 15 8 / .18);border:1px solid var(--edge);position:relative;z-index:2}
+.cont[hidden]{display:none}
+.cont .play{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);color:#fbefe4}
+.cont .play svg{width:20px;height:20px;margin-left:3px}
+.cont .ct{min-width:0;flex:1}
+.cont .lb{font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+.cont .tt{font-size:20px;line-height:1.3;margin-top:2px}
+.cont .tt .tm{font-family:var(--sans);font-size:15px;color:var(--mute);margin-left:8px;font-variant-numeric:tabular-nums}
+.cont .sn{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .go{flex:none;font-size:22px;color:var(--mute)}
+.cont:hover{border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.cont:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.spacer{height:28px}
+</style>
+<main class="main">
+  <a class="cont" id="cont" hidden></a>
+  <div class="spacer" id="spacer"></div>
+
+<style>
+.results{margin:4px 0 28px;padding:18px clamp(14px,2.5vw,22px);border-radius:18px;background:var(--card);border:1px solid var(--edge)}
+.results[hidden]{display:none}
+.results .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:var(--sans);font-size:15px;color:var(--mute);margin-bottom:6px}
+.results .rh b{color:var(--ink);font-size:17px}
+.results ol{list-style:none;margin:0;padding:0}
+.results li{border-top:1px solid var(--line)}
+.results li:first-child{border-top:0}
+.results a{display:block;padding:12px 4px;color:var(--ink);text-decoration:none;border-radius:10px}
+.results a:hover{background:var(--tint)}
+.results a:focus-visible{outline:3px solid var(--gold)}
+.results .src{font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:600}
+.results .txt2{font-size:18px;line-height:1.7}
+.results mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.results .more{margin:10px 0 0;font-size:15px;color:var(--mute)}
+</style>
+  <section class="results" id="results" hidden aria-live="polite"></section>
+
+<style>
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.sec-h h2{margin:0;font-size:28px}
+.only{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:15px;color:var(--mute);min-height:44px;cursor:pointer}
+.only input{width:20px;height:20px;accent-color:var(--maroon)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{border-radius:18px;background:var(--card);border:1px solid var(--edge);overflow:hidden;transition:box-shadow .2s ease}
+.card.open{grid-column:1/-1;box-shadow:0 10px 28px rgb(40 15 8 / .12)}
+.card-h{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:18px 18px 16px;cursor:pointer}
+.card-h:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:18px}
+.card.soon .card-h{cursor:default}
+.card .nm{font-size:26px;line-height:1.2;font-weight:700;color:var(--ink)}
+.card .nt{grid-column:1/-1;font-size:15px;color:var(--mute);margin-top:-2px}
+.card .chev{align-self:center;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--chev);transition:transform .2s ease}
+.card.open .chev{transform:rotate(180deg)}
+.card.soon .chev{visibility:hidden}
+.card .mt{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--mute);margin-top:6px}
+.card .mt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 60%,#fff))}
+.pill{font-family:var(--sans);font-size:13px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--mute);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;padding:2px 18px 20px}
+.tiles[hidden]{display:none}
+.tile{position:relative;display:grid;place-items:center;height:54px;border-radius:12px;font-family:var(--sans);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none}
+a.tile{background:var(--tilebg);color:var(--tilefg);border:1px solid var(--tilebd)}
+a.tile:hover{background:var(--maroon);border-color:var(--maroon);color:#fbefe4}
+a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight:400}
+.tile.seen::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.tile.last{box-shadow:0 0 0 2px var(--gold)}
+.tiles .empty{grid-column:1/-1;font-size:16px;color:var(--mute);padding:4px 2px}
+.soonrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:var(--mute)}
+.soonrow[hidden]{display:none}
+.soonrow .lbl{font-family:var(--sans);font-size:14px;margin-right:4px}
+.soonrow .chip{padding:6px 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink)}
+.soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
+</style>
+  <section aria-labelledby="sh">
+    <div class="sec-h"><h2 id="sh">系列</h2><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div>
+    <div class="grid" id="grid"></div>
+    <div class="soonrow" id="soon" hidden></div>
+  </section>
+
+<style>
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:34px}
+.tip{padding:16px 18px;border-radius:16px;border:1px dashed var(--line);font-size:16px;line-height:1.7;color:var(--mute)}
+.tip b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
+.foot{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute)}
+</style>
+  <section class="tips" aria-label="使用說明">
+    <div class="tip"><b>點文字就能跳</b>播放時，正在講的那句會反白並自動捲動；點任何一句，影片就跳到那裡。</div>
+    <div class="tip"><b>搜尋整套講記</b>在上方輸入字詞，會列出所有出現的句子，點一下直接從那句開始聽。</div>
+    <div class="tip"><b>加到主畫面</b>iPhone 用 Safari「分享 → 加入主畫面」；Android 用 Chrome「⋮ → 安裝應用程式」。</div>
+  </section>
 </main>
+<footer class="foot">本稿為台語轉譯，僅供參考；如有錯處，請以語音檔為主，自行校正。</footer>
+
+<script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","vols":[{"n":1,"p":"46/01.html"},{"n":2,"p":"46/02.html"},{"n":3,"p":"46/03.html"},{"n":4,"p":"46/04.html"},{"n":5,"p":"46/05.html"}]},{"id":"70qa","name":"心經70問答","total":null,"vols":[{"n":1,"p":"70/01.html"}]},{"id":"71","name":"心經71卷","total":71,"vols":[]},{"id":"77","name":"心經77卷","total":77,"vols":[]},{"id":"qf","name":"請法","total":null,"note":"台北請法 85–88・台南請法","vols":[]}],"live":6}</script>
+<script>
+{
+const C = JSON.parse(document.getElementById('catalog').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+const fmt = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`; };
+const pages = new Map(); C.series.forEach(s => s.vols.forEach(v => pages.set(v.p, { s, v })));
+
+/* 統計 */
+const live = C.series.filter(s => s.vols.length).length;
+$('stats').innerHTML = `<span>已上線 <b>${C.live}</b> 卷</span><span><b>${C.series.length}</b> 個系列・${live} 個已開放</span><span>可全文搜尋</span>`;
+
+/* 繼續觀看 */
+let last = null; try { last = JSON.parse(store.get('xj-last') || 'null'); } catch (e) {}
+if (last && pages.has(last.p)) {
+  const c = $('cont');
+  c.href = `${last.p}#t=${last.t}`;
+  c.innerHTML = `<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+    <span class="ct"><span class="lb">繼續觀看</span><div class="tt">${esc(last.n)}<span class="tm">${fmt(last.t)}</span></div><div class="sn">${esc(last.s || '')}</div></span><span class="go" aria-hidden="true">›</span>`;
+  c.hidden = false; $('spacer').hidden = true;
+}
+let seen = new Set(); try { seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); } catch (e) {}
+
+/* 系列卡片與卷數方格 */
+const onlyBox = $('only'); onlyBox.checked = store.get('xj-only') !== '0';
+let open = store.get('xj-open') || (last && pages.get(last.p)?.s.id) || (C.series.find(s => s.vols.length) || {}).id;
+function tiles(s) {
+  if (!s.vols.length) return '';
+  const have = new Map(s.vols.map(v => [v.n, v]));
+  const nums = onlyBox.checked || !s.total ? [...have.keys()].sort((a, b) => a - b) : Array.from({ length: s.total }, (_, i) => i + 1);
+  return nums.map(n => {
+    const v = have.get(n);
+    if (!v) return `<span class="tile" aria-hidden="true">${n}</span>`;
+    const cls = ['tile', seen.has(v.p) ? 'seen' : '', last && last.p === v.p ? 'last' : ''].join(' ');
+    return `<a class="${cls}" href="${esc(v.p)}" aria-label="${esc(s.name)} 第${n}卷${seen.has(v.p) ? '（看過）' : ''}">${n}</a>`;
+  }).join('');
+}
+function render() {
+  const liveS = C.series.filter(s => s.vols.length), soonS = C.series.filter(s => !s.vols.length);
+  $('soon').hidden = !soonS.length;
+  $('soon').innerHTML = '<span class="lbl">整理中</span>' + soonS.map(s => `<span class="chip">${esc(s.name)}${s.total ? `<small>${s.total} 卷</small>` : ''}</span>`).join('');
+  $('grid').innerHTML = liveS.map(s => {
+    const n = s.vols.length, isOpen = open === s.id && n > 0, pct = s.total ? Math.round(100 * n / s.total) : (n ? 100 : 0);
+    const meta = n ? (s.total ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span><span class="bar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>` : `<span>已上線 <b>${n}</b> 卷</span>`) : `<span class="pill">整理中</span>`;
+    return `<article class="card${isOpen ? ' open' : ''}${n ? '' : ' soon'}" data-id="${esc(s.id)}">
+      <button class="card-h" type="button" ${n ? `aria-expanded="${isOpen}" aria-controls="t-${esc(s.id)}"` : 'disabled'}>
+        <span class="nm">${esc(s.name)}</span>
+        <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        ${s.note ? `<span class="nt">${esc(s.note)}</span>` : ''}
+        <span class="mt">${meta}</span>
+      </button>
+      <div class="tiles" id="t-${esc(s.id)}" ${isOpen ? '' : 'hidden'}>${isOpen ? tiles(s) : ''}</div>
+    </article>`;
+  }).join('');
+}
+$('grid').addEventListener('click', e => {
+  const h = e.target.closest('.card-h'); if (!h || h.disabled) return;
+  const id = h.closest('.card').dataset.id; open = open === id ? '' : id; store.set('xj-open', open); render();
+  if (open) { const c = document.querySelector(`.card[data-id="${CSS.escape(open)}"]`); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+});
+onlyBox.addEventListener('change', () => { store.set('xj-only', onlyBox.checked ? '1' : '0'); render(); });
+render();
+
+/* 全文搜尋：第一次輸入時才下載各系列的文字 */
+const IDX = {}; let loading = null;
+const loadAll = () => loading || (loading = Promise.all(C.series.filter(s => s.vols.length).map(s =>
+  fetch(`search/${s.id}.json`).then(r => r.json()).then(j => { IDX[s.id] = j; }).catch(() => {}))));
+const PUNCT = /[\s，。、；：？！「」『』（）《》〈〉…—．·,.;:?!()\[\]"']/;
+function norm(s) { const map = []; let out = ''; for (let i = 0; i < s.length; i++) if (!PUNCT.test(s[i])) { out += s[i]; map.push(i); } return { out, map }; }
+function snippet(t, ranges) {
+  const a = Math.max(0, ranges[0][0] - 24), b = Math.min(t.length, ranges[0][1] + 40);
+  let html = '', pos = a;
+  for (const [x, y] of ranges.filter(r => r[0] >= a && r[1] <= b).sort((p, q) => p[0] - q[0])) { if (x < pos) continue; html += esc(t.slice(pos, x)) + '<mark>' + esc(t.slice(x, y)) + '</mark>'; pos = y; }
+  return (a > 0 ? '…' : '') + html + esc(t.slice(pos, b)) + (b < t.length ? '…' : '');
+}
+let qT = 0;
+async function search() {
+  const raw = $('q').value.trim(); $('qx').hidden = !raw;
+  const box = $('results');
+  if (!raw) { box.hidden = true; box.innerHTML = ''; return; }
+  const keys = raw.split(/\s+/).map(k => norm(k).out).filter(Boolean);
+  if (!keys.length) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!Object.keys(IDX).length) box.innerHTML = '<div class="rh"><span>載入講記文字中…</span></div>';
+  await loadAll();
+  if ($('q').value.trim() !== raw) return;
+  const hits = [];
+  for (const s of C.series) {
+    const j = IDX[s.id]; if (!j) continue;
+    for (const v of j.vols) for (const [i, t] of v.s) {
+      const nt = norm(t); const rs = [];
+      if (keys.every(k => { const at = nt.out.indexOf(k); if (at < 0) return false; rs.push([nt.map[at], nt.map[at + k.length - 1] + 1]); return true; }))
+        hits.push({ s, v, i, t, rs });
+    }
+  }
+  const MAX = 60;
+  box.innerHTML = `<div class="rh"><span><b>找到 ${hits.length} 句</b>　「${esc(raw)}」</span></div>` + (hits.length ? '<ol>' + hits.slice(0, MAX).map(h =>
+    `<li><a href="${esc(h.v.p)}#s=${h.i}"><div class="src">${esc(h.s.name)}　第${h.v.n}卷</div><div class="txt2">${snippet(h.t, h.rs)}</div></a></li>`).join('') + '</ol>' : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>')
+    + (hits.length > MAX ? `<p class="more">只列出前 ${MAX} 句，可以多打幾個字縮小範圍。</p>` : '');
+}
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); });
+$('q').addEventListener('focus', () => { loadAll(); }, { once: true });
+$('qx').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
+}
+</script>
 </body>
 </html>

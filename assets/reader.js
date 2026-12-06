@@ -214,10 +214,21 @@ setInterval(() => {
   if (!ready) return;
   const d = player.getDuration && player.getDuration();
   if (d && d > 0 && Math.abs(d - (dur || 0)) > 1) { dur = d; compute(); }
+  if (jumpTo) {                       /* 從首頁或搜尋帶來的位置：等影片長度確定後再跳 */
+    if (!(dur > 0)) return;
+    const target = jumpTo.s != null ? S[jumpTo.s] : jumpTo.t;
+    jumpTo = null; lastUser = 0; player.seekTo(Math.max(0, target - 1), true);
+    return;
+  }
   const t = nowT();
   $('now').innerHTML = `<b>${fmt(t)}</b> / ${fmt(dur)}`;
   updSeek(t);
   setCur(idxAt(t));
+  if (playing() && Date.now() - lastSaved > 5000) {   /* 記住看到哪裡，首頁的「繼續觀看」會用到 */
+    lastSaved = Date.now();
+    const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
+    store.set('xj-last', JSON.stringify({ p: PAGE, n: `${D.series || ''} 第${D.vol || ''}卷`, t: Math.floor(t), s: tx.slice(0, 40), at: Date.now() }));
+  }
   $('backb').hidden = !(playing() && cur >= 0 && !inView(segs[cur]));
 }, 250);
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
@@ -438,6 +449,16 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   document.addEventListener('fullscreenchange', upd); document.addEventListener('webkitfullscreenchange', upd);
 }
 applyFs(); compute();
+const PAGE = location.pathname.split('/').slice(-2).join('/');
+let lastSaved = 0, jumpTo = null;
+{
+  const m = location.hash.match(/^#(s|t)=(\d+(?:\.\d+)?)$/);
+  if (m) {
+    if (m[1] === 's') { const i = head[+m[2]] ?? +m[2]; if (segs[i]) { jumpTo = { s: i }; setCur(i); follow(segs[i], true); group(i).forEach(k => segs[k].classList.add('sel')); setTimeout(() => group(i).forEach(k => segs[k].classList.remove('sel')), 4000); } }
+    else jumpTo = { t: +m[2] };
+  }
+  try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
+}
 
 /* ---------- YouTube ---------- */
 window.onYouTubeIframeAPIReady = () => {
