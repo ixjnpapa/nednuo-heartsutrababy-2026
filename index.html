@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/reader.css?v=21">
+<link rel="stylesheet" href="assets/reader.css?v=22">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -94,20 +94,31 @@ body.home{background:light-dark(#f6f3ef,#120e0c)}
   <div class="spacer" id="spacer"></div>
 
 <style>
-.results{margin:4px 0 28px;padding:18px clamp(14px,2.5vw,22px);border-radius:18px;background:var(--card);border:1px solid var(--edge)}
+.results{margin:4px 0 30px}
 .results[hidden]{display:none}
-.results .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:var(--sans);font-size:15px;color:var(--mute);margin-bottom:6px}
-.results .rh b{color:var(--ink);font-size:17px}
-.results ol{list-style:none;margin:0;padding:0}
-.results li{border-top:1px solid var(--line)}
-.results li:first-child{border-top:0}
-.results a{display:block;padding:12px 4px;color:var(--ink);text-decoration:none;border-radius:10px}
-.results a:hover{background:var(--tint)}
-.results a:focus-visible{outline:3px solid var(--gold)}
-.results .src{font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:600}
-.results .txt2{font-size:18px;line-height:1.7}
+.results .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-family:var(--sans);font-size:15px;color:var(--mute);margin:0 2px 12px}
+.results .rh b{color:var(--ink);font-size:18px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.rcard{border-radius:16px;background:var(--card);border:1px solid var(--edge);overflow:hidden;transition:box-shadow .2s ease}
+.rcard.open{grid-column:1/-1;box-shadow:0 10px 28px rgb(40 15 8 / .12)}
+.rcard-h{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px 16px 16px;cursor:pointer}
+.rcard-h:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:16px}
+.rcard .src{font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:600}
+.rcard .vt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:24px;font-weight:700;line-height:1.3;margin-top:2px;color:var(--ink)}
+.rcard .cnt{font-family:var(--sans);font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--maroon);color:#fbefe4;white-space:nowrap}
+.rcard .pv{margin-top:6px;font-size:16px;line-height:1.6;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard.open .pv{display:none}
+.rcard .hits{list-style:none;margin:0;padding:0 10px 10px;border-top:1px solid var(--line)}
+.rcard .hits[hidden]{display:none}
+.rcard .hits li{border-top:1px solid var(--line)}
+.rcard .hits li:first-child{border-top:0}
+.rcard .hits a{display:flex;gap:12px;align-items:baseline;padding:12px 6px;color:var(--ink);text-decoration:none;border-radius:10px}
+.rcard .hits a:hover{background:var(--tint)}
+.rcard .hits a:focus-visible{outline:3px solid var(--gold)}
+.rcard .hits .no{flex:none;font-family:var(--sans);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:2.2em}
+.rcard .hits .tx{font-size:18px;line-height:1.7}
 .results mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
-.results .more{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.results .more{margin:10px 2px 0;font-size:15px;color:var(--mute)}
 </style>
   <section class="results" id="results" hidden aria-live="polite"></section>
 
@@ -265,11 +276,38 @@ async function search() {
         hits.push({ s, v, i, t, rs });
     }
   }
-  const MAX = 60;
-  box.innerHTML = `<div class="rh"><span><b>找到 ${hits.length} 句</b>　「${esc(raw)}」</span></div>` + (hits.length ? '<ol>' + hits.slice(0, MAX).map(h =>
-    `<li><a href="${esc(h.v.p)}#s=${h.i}"><div class="src">${esc(h.s.name)}　第${h.v.n}卷</div><div class="txt2">${snippet(h.t, h.rs)}</div></a></li>`).join('') + '</ol>' : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>')
-    + (hits.length > MAX ? `<p class="more">只列出前 ${MAX} 句，可以多打幾個字縮小範圍。</p>` : '');
+  /* 依卷分組：一卷一張卡片，點開才列出那一卷的句子 */
+  const groups = [];
+  for (const h of hits) {
+    const g = groups[groups.length - 1];
+    if (g && g.s === h.s && g.v === h.v) g.hits.push(h); else groups.push({ s: h.s, v: h.v, hits: [h] });
+  }
+  RG = groups;
+  box.innerHTML = `<div class="rh"><span><b>找到 ${hits.length} 句</b>${groups.length ? `，分布在 ${groups.length} 卷` : ''}　「${esc(raw)}」</span>${groups.length > 1 ? '<span>點卡片看那一卷的句子</span>' : ''}</div>`
+    + (groups.length ? '<div class="rgrid">' + groups.map((g, k) => `<article class="rcard" data-k="${k}">
+        <button class="rcard-h" type="button" aria-expanded="false" aria-controls="rh-${k}">
+          <div class="src">${esc(g.s.name)}</div>
+          <div class="vt"><span>第${g.v.n}卷</span><span class="cnt">${g.hits.length} 句</span></div>
+          <div class="pv">${snippet(g.hits[0].t, g.hits[0].rs)}</div>
+        </button><ol class="hits" id="rh-${k}" hidden></ol></article>`).join('') + '</div>'
+      : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>');
+  if (groups.length === 1) openR(0);
 }
+let RG = [];
+function openR(k) {
+  document.querySelectorAll('.rcard').forEach(c => {
+    const on = +c.dataset.k === k && !c.classList.contains('open');
+    c.classList.toggle('open', on); c.querySelector('.rcard-h').setAttribute('aria-expanded', on);
+    const ol = c.querySelector('.hits'); ol.hidden = !on;
+    if (on && !ol.childElementCount) {
+      const g = RG[k], LIM = 200;
+      ol.innerHTML = g.hits.slice(0, LIM).map((h, n) => `<li><a href="${esc(h.v.p)}#s=${h.i}"><span class="no">${n + 1}</span><span class="tx">${snippet(h.t, h.rs)}</span></a></li>`).join('')
+        + (g.hits.length > LIM ? `<li><p class="more">只列出前 ${LIM} 句，可以多打幾個字縮小範圍。</p></li>` : '');
+    }
+    if (on && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+}
+$('results').addEventListener('click', e => { const h = e.target.closest('.rcard-h'); if (h) openR(+h.closest('.rcard').dataset.k); });
 $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); });
 $('q').addEventListener('focus', () => { loadAll(); }, { once: true });
 $('qx').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });

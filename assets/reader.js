@@ -221,7 +221,7 @@ setInterval(() => {
     return;
   }
   const t = nowT();
-  $('now').innerHTML = `<b>${fmt(t)}</b> / ${fmt(dur)}`;
+  $('now').innerHTML = `<b>${fmt(t)}</b><span class="tot"> / ${fmt(dur)}</span>`;
   updSeek(t);
   setCur(idxAt(t));
   if (playing() && Date.now() - lastSaved > 5000) {   /* 記住看到哪裡，首頁的「繼續觀看」會用到 */
@@ -378,6 +378,13 @@ if (D.doc && $('calx')) {
   const dp = document.createElement('p'); dp.className = 'docp';
   dp.innerHTML = `改字會存回這份 Word：<b>${esc(D.doc.path)}</b>` + (D.doc.folder ? `　<a href="${esc(D.doc.folder)}" target="_blank" rel="noopener">在 Google 雲端硬碟開啟資料夾</a>` : '');
   $('calx').prepend(dp);
+}
+/* 工具列最左邊的「目錄」鍵：滑到哪裡都按得到 */
+{
+  const hb = document.createElement('a'); hb.className = 'btn homeb'; hb.href = '../'; hb.title = '回到目錄'; hb.setAttribute('aria-label', '回到目錄');
+  hb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>目錄</span>';
+  $('now').before(hb);
+  $('now').innerHTML = '<b>0:00</b><span class="tot"> / --:--</span>';
 }
 $('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
 $('nextb').onclick = () => {
