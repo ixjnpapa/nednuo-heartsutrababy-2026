@@ -142,7 +142,10 @@ function idxAt(t) { let lo = 0, hi = N - 1, r = 0; while (lo <= hi) { const m = 
 
 /* ---------- follow & highlight ---------- */
 const side = $('side');
-const stick = () => (matchMedia('(min-width:900px)').matches && !document.body.classList.contains('lay-top')) ? 0 : side.getBoundingClientRect().height;
+const phoneW = () => !matchMedia('(min-width:900px)').matches;
+const vidH = () => { const v = document.querySelector('.vid'); return v ? v.offsetHeight : 0; };
+const stick = () => (!phoneW() && !document.body.classList.contains('lay-top')) ? 0
+  : side.getBoundingClientRect().height - (phoneW() && document.body.classList.contains('v-hide') ? vidH() : 0);
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
@@ -168,7 +171,7 @@ const playing = () => ready && player.getPlayerState && player.getPlayerState() 
 const nowT = () => ready && player.getCurrentTime ? player.getCurrentTime() : 0;
 /* ---------- 可拖曳的時間軸 ---------- */
 const tl = document.createElement('div'); tl.className = 'tl';
-tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><div class="tl-tip" id="tip" hidden></div>';
+tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><button class="btn tlb" id="vhb" type="button"></button><div class="tl-tip" id="tip" hidden></div>';
 document.querySelector('.vid').after(tl);
 const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
 const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
@@ -183,6 +186,21 @@ seek.addEventListener('change', () => {
   if (ready) { player.seekTo(+seek.value, true); lastUser = 0; }
   seeking = false; tipT = setTimeout(() => { tip.hidden = true; }, 1500);
 });
+/* 手機：收起影片——影片跟著畫面捲上去，時間軸和按鈕留在最上面 */
+{
+  const vb = $('vhb'), root = document.documentElement;
+  const setVid = () => { root.style.setProperty('--vidh', vidH() + 'px'); root.style.setProperty('--stick', stick() + 'px'); };
+  const vidRO = new ResizeObserver(setVid); vidRO.observe(document.querySelector('.vid'));
+  const applyV = () => {
+    const on = store.get('xj-vhide') === '1';
+    document.body.classList.toggle('v-hide', on);
+    vb.innerHTML = on ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>顯示影片'
+                      : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>收起影片';
+    vb.setAttribute('aria-pressed', on ? 'true' : 'false'); setVid();
+  };
+  vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
+  applyV();
+}
 /* ---------- 版面：左右／上下、影片大小、文字欄寬（電腦） ---------- */
 {
   const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800];

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/reader.css?v=23">
+<link rel="stylesheet" href="assets/reader.css?v=24">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -32,17 +32,15 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <body class="home">
 
 <style>
-.hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/120px 120px,radial-gradient(120% 140% at 85% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(58px,7vw,86px)}
+.hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/160px auto,radial-gradient(120% 140% at 85% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(58px,7vw,86px)}
 .wheel{position:absolute;right:max(3vw,24px);top:50%;transform:translateY(-55%);width:min(360px,34vw);aspect-ratio:1;color:#f3cf6b;opacity:.28;pointer-events:none}
 .wheel svg{width:100%;height:100%}
-.hero-in{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"panel txt" "panel tools";column-gap:clamp(20px,4vw,52px);row-gap:20px;align-items:center}
-.hpanel{grid-area:panel;position:relative;margin:0;writing-mode:vertical-rl;text-orientation:upright;font-size:clamp(40px,5.6vw,64px);line-height:1;letter-spacing:.16em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:30px clamp(16px,2vw,24px);border-radius:20px;background:radial-gradient(45% 25% at 30% 18%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(40% 30% at 72% 68%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+.hero-in{position:relative;max-width:1100px;margin:0 auto}
+.hpanel{display:inline-block;position:relative;margin:0;font-size:clamp(40px,7.4vw,74px);line-height:1.15;letter-spacing:.18em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .42em .3em .6em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
-.htxt{grid-area:txt;align-self:end}
-.htools{grid-area:tools;align-self:start}
-.kicker{margin:0;font-size:clamp(18px,2.2vw,22px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
+.kicker{margin:20px 0 0;font-size:clamp(17px,2.2vw,22px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.lead{margin:12px 0 0;font-size:clamp(17px,2.2vw,21px);opacity:.95}
+.lead{margin:6px 0 20px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
 .search{position:relative;max-width:640px}
 .search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
 .search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 30 / .35);outline:none;-webkit-appearance:none;appearance:none}
@@ -54,7 +52,7 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .stats span{padding:6px 12px;border-radius:999px;background:rgb(255 255 255 / .13);border:1px solid rgb(255 255 255 / .22)}
 .stats b{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.wheel{display:none}}
-@media(max-width:620px){.hero-in{grid-template-areas:"panel txt" "tools tools"}.hpanel{font-size:34px;padding:22px 13px}.hpanel::before{inset:6px}}
+@media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
   <div class="wheel" aria-hidden="true">
@@ -67,10 +65,8 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
   </div>
   <div class="hero-in">
     <h1 class="hpanel">心經講記</h1>
-    <div class="htxt">
-      <p class="kicker">南天台般若精舍<br><sup>上</sup>開<sup>下</sup>心法師主講</p>
-      <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
-    </div>
+    <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
+    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
     <div class="htools">
       <form class="search" role="search" onsubmit="return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -179,7 +175,7 @@ span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:34px}
 .tip{padding:16px 18px;border-radius:16px;border:1px dashed var(--line);font-size:16px;line-height:1.7;color:var(--mute)}
 .tip b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
-.foot{margin-top:44px;background:var(--lotus) 0 0/120px 120px,linear-gradient(180deg,#2742c4,#17268a);color:#fff8e7;text-align:center;padding:36px 16px 30px}
+.foot{margin-top:44px;background:var(--lotus) 0 0/160px auto,linear-gradient(180deg,#2742c4,#17268a);color:#fff8e7;text-align:center;padding:36px 16px 30px}
 .verse{margin:0;font-size:clamp(20px,3vw,28px);line-height:1.9;letter-spacing:.12em;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .4)}
 .foot .disc{margin:16px auto 0;max-width:900px;font-size:14px;opacity:.85}
 </style>
