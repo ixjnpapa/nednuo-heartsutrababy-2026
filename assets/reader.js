@@ -9,6 +9,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- render ---------- */
 $('disc').textContent = D.disclaimer || '';
+$('disc').style.setProperty('--dn', [...(D.disclaimer || '')].length);   // 手機上縮小字級，讓這行不換行
 $('ytl').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(D.video);
 const cnum = k => { const d = '〇一二三四五六七八九'; if (k <= 10) return k === 10 ? '十' : d[k]; if (k < 20) return '十' + d[k - 10]; if (k < 100) return d[Math.floor(k / 10)] + '十' + (k % 10 ? d[k % 10] : ''); return String(k); };
 const range = r => { const a = r[0].match(/(\d+)頁\s*(\d+)行/), b = r[1].match(/(\d+)頁\s*(\d+)行/); if (!a || !b) return ''; return a[1] === b[1] ? `${a[1]}頁 ${+a[2]}–${+b[2]}行` : `${a[1]}頁${+a[2]}行–${b[1]}頁${+b[2]}行`; };
