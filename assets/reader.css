@@ -109,3 +109,7 @@ div.seg.cur{background:var(--hl)}
 .btn[hidden]{display:none}
 #fsb{display:inline-flex;align-items:center;justify-content:center;padding:0}
 #fsb[hidden]{display:none}
+/* 標點不提早換行：Safari 讓行尾標點懸掛在行外；其他瀏覽器允許任意處換行 */
+.txt{line-break:anywhere;word-break:break-all;text-align:justify}
+@supports (hanging-punctuation: allow-end){.txt{line-break:auto;word-break:normal;hanging-punctuation:allow-end}}
+.tbl{line-break:auto;word-break:normal}
