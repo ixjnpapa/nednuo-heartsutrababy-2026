@@ -149,3 +149,7 @@ div.seg.cur{background:var(--hl)}
   body.lay-top .toc-main{display:flex}
   body.lay-top .txt{max-width:var(--tw,1100px);margin:0 auto}
 }
+.ed-txt{margin-top:8px}
+.ed-txt[hidden]{display:none}
+.ed-txt textarea{width:100%;min-height:4.5em;max-height:30vh;font:18px/1.6 inherit;font-family:inherit;padding:8px 10px;border:1px solid var(--acc);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+body.calmode .seg.edt{text-decoration:underline dotted var(--acc);text-decoration-thickness:2px;text-underline-offset:.28em}

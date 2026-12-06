@@ -51,10 +51,13 @@ const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 const KEY = 'xj-sync-' + D.video + (D.segVer ? '-v' + D.segVer : '');
 let anchors = Object.assign({}, D.sync || {});
 let joins = new Set(D.joins || []);
+const orig = segs.map(e => e.textContent);   /* 網站上目前的文字 */
+let edits = {};                               /* 本機改字：{小段編號: 新文字} */
 const BASE = JSON.stringify(D.sync || {});
 try {
   const s = JSON.parse(store.get(KEY) || 'null');
   if (s && Array.isArray(s.j)) joins = new Set(s.j.map(Number));
+  if (s && s.t && typeof s.t === 'object') edits = validEdits(s.t);
   if (s && s.a) {
     const loc = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v]));
     if (s.base === BASE) anchors = loc;
@@ -70,6 +73,24 @@ try {
     }
   }
 } catch(e) {}
+/* 只保留「原文仍和網站一致」的改字；網站已更新成新文字後，舊的本機改字自動作廢 */
+function validEdits(t) {
+  const out = {};
+  for (const [k, v] of Object.entries(t || {})) {
+    const i = +k; if (!(i >= 0 && i < N) || !Array.isArray(v) || v[0] !== orig[i] || typeof v[1] !== 'string' || v[1] === v[0]) continue;
+    out[i] = v[1];
+  }
+  return out;
+}
+function setText(i, t) { segs[i].innerHTML = segs[i].classList.contains('tbl') ? esc(t) : fn(t); }
+function applyTexts() {
+  for (let i = 0; i < N; i++) {
+    const want = i in edits ? edits[i] : orig[i];
+    if (segs[i].textContent !== want) setText(i, want);
+    segs[i].classList.toggle('edt', i in edits);
+  }
+}
+applyTexts();
 const head = [], ord = []; let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
 const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
@@ -104,11 +125,13 @@ function compute() {
   const c = Object.keys(anchors).length;
   $('est').hidden = c >= Math.min(20, N / 4);
   $('est').textContent = '部分段落的時間是自動推估，反白可能稍早或稍晚。';
-  $('cnt').textContent = `已校對 ${c} / ${ord[N-1]} 句`;
+  const ne = new Set(Object.keys(edits).map(k => head[+k] ?? +k)).size;
+  $('cnt').textContent = `已校對 ${c} / ${ord[N-1]} 句` + (ne ? `，改字 ${ne} 句` : '');
 }
-function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b) })); }
-function snap() { return JSON.stringify({ a: anchors, j: [...joins] }); }
-function restore(s) { const o = JSON.parse(s); const a = o.a; anchors = Object.fromEntries(Object.entries(a || {}).map(([k,v]) => [+k, +v])); joins = new Set((o.j || []).map(Number)); }
+const editsOut = () => Object.fromEntries(Object.entries(edits).map(([i, t]) => [i, [orig[i], t]]));
+function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b), t: editsOut() })); }
+function snap() { return JSON.stringify({ a: anchors, j: [...joins], e: edits }); }
+function restore(s) { const o = JSON.parse(s); const a = o.a; anchors = Object.fromEntries(Object.entries(a || {}).map(([k,v]) => [+k, +v])); joins = new Set((o.j || []).map(Number)); edits = o.e || {}; applyTexts(); }
 function setAnchor(i, t) {
   hist.push(snap()); if (hist.length > 200) hist.shift();
   t = Math.max(0, Math.round(t * 10) / 10);
@@ -220,7 +243,11 @@ ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
   <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
-  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button></div>
+  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
+  <div class="ed-txt" id="edtxa" hidden>
+    <textarea id="edta" rows="3" aria-label="這一句的文字" spellcheck="false"></textarea>
+    <div class="ed-row"><button class="btn sm pri" id="edts">儲存文字</button><button class="btn sm" id="edtc">取消</button></div>
+  </div>
   <div class="ed-cut" id="edcut"></div>
 </div>`;
 document.body.appendChild(ed);
@@ -233,6 +260,7 @@ function openEd(i) {
   $('edn').textContent = `第 ${ord[i]} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
+  $('edtxa').hidden = true; $('edtr').hidden = !group(i).some(k => k in edits);
   ed.hidden = false;
 }
 function closeEd() { ed.hidden = true; document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
@@ -280,6 +308,43 @@ $('edcut').addEventListener('click', e => {
   const k = +c.dataset.k, h = edI; hist.push(snap()); joins.delete(k);
   afterJoin(h, `已拆開成兩句`);
 });
+$('edtx').onclick = () => {
+  const g = group(edI); $('edta').value = g.map(k => segs[k].textContent).join('');
+  $('edtxa').hidden = false; $('edta').focus();
+  if (ready && playing() && player.pauseVideo) player.pauseVideo();   /* 打字時先暫停影片 */
+};
+$('edtc').onclick = () => { $('edtxa').hidden = true; };
+/* 把整句的新文字分回原本的小段：只動有改到的那一段，其他小段（和時間、合併設定）不變 */
+function splitEdit(g, newG) {
+  const old = g.map(k => segs[k].textContent), oldG = old.join('');
+  let p = 0; while (p < oldG.length && p < newG.length && oldG[p] === newG[p]) p++;
+  let s = 0; while (s < oldG.length - p && s < newG.length - p && oldG[oldG.length - 1 - s] === newG[newG.length - 1 - s]) s++;
+  const end = oldG.length - s, mid = newG.slice(p, newG.length - s);
+  /* 改動開始的位置落在哪一個小段（在句尾加字時算最後一段） */
+  let startK = g.length - 1;
+  for (let n = 0, acc = 0; n < g.length; acc += old[n].length, n++) if (p < acc + old[n].length) { startK = n; break; }
+  const out = [];
+  for (let n = 0, o = 0; n < g.length; o += old[n].length, n++) {
+    const L = old[n].length, a = Math.min(Math.max(p - o, 0), L), b = Math.min(Math.max(end - o, 0), L);
+    out.push(old[n].slice(0, a) + (n === startK ? mid : '') + old[n].slice(b));
+  }
+  return out;
+}
+$('edts').onclick = () => {
+  const h = edI, g = group(h), isTbl = segs[h].classList.contains('tbl');
+  let v = $('edta').value; if (!isTbl) v = v.replace(/\r?\n/g, '');
+  if (!v.trim()) return flash('不能把整句刪空；要刪除整句請告訴 Claude');
+  const cur0 = g.map(k => segs[k].textContent).join('');
+  if (v === cur0) { $('edtxa').hidden = true; return; }
+  hist.push(snap());
+  splitEdit(g, v).forEach((t, n) => { const k = g[n]; if (t === orig[k]) delete edits[k]; else edits[k] = t; });
+  applyTexts(); compute(); save(); cur = -1;
+  flash(`第 ${ord[h]} 句的文字已修改（匯出時會一起帶出）`); openEd(h);
+};
+$('edtr').onclick = () => {
+  const h = edI; hist.push(snap()); group(h).forEach(k => delete edits[k]);
+  applyTexts(); compute(); save(); cur = -1; flash(`第 ${ord[h]} 句已還原成原文`); openEd(h);
+};
 $('edd').onclick = () => { if (edI in anchors) { hist.push(snap()); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${ord[edI]} 句的校對點`); } closeEd(); };
 $('body').addEventListener('click', e => { if (e.target.closest('a')) return; const el = e.target.closest('.seg'); if (el) tap(el); });
 $('body').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('seg')) { e.preventDefault(); tap(e.target); } });
@@ -325,12 +390,12 @@ $('nextb').onclick = () => {
 }
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
-const exportText = () => JSON.stringify({ v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) });
+const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); return JSON.stringify(o); };
 $('exp').onclick = () => { $('io').hidden = false; $('iot').value = exportText(); flash('時間表在下面，可以按「複製」傳給 Claude'); };
 $('imp').onclick = () => { $('io').hidden = false; $('iot').value = ''; $('iot').focus(); flash('把時間表貼進框裡，再按「套用」'); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('iot').value); flash('已複製'); } catch(e) { $('iot').select(); flash('請長按框內文字手動複製'); } };
 $('apply').onclick = () => {
-  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(snap()); if (Array.isArray(o.j)) joins = new Set(o.j.map(Number)); anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
+  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(snap()); if (Array.isArray(o.j)) joins = new Set(o.j.map(Number)); if (o.t) { edits = validEdits(o.t); applyTexts(); } anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
   catch(e) { flash('格式不對，請貼上完整的時間表'); }
 };
 let clrArm = 0;
