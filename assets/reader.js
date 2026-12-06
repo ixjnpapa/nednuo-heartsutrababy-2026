@@ -75,7 +75,9 @@ const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
   const keys = Object.keys(anchors).map(Number).filter(k => k >= 0 && k < N).sort((a,b) => a - b);
   if (D.auto && D.auto.length === N) {
-    const B = D.auto.concat([D.autoEnd]);
+    /* 影片比錄音長：多出來的部分當作片頭，整卷往後移 */
+    const off = (D.audioDur && dur > 0 && dur - D.audioDur > 3 && dur - D.audioDur < 900) ? dur - D.audioDur : 0;
+    const B = D.auto.concat([D.autoEnd]).map(x => x + off);
     if (!keys.length) for (let k = 0; k < N; k++) S[k] = B[k];
     else {
       const a0 = keys[0], aL = keys[keys.length-1];
