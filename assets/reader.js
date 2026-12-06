@@ -307,6 +307,22 @@ $('nextb').onclick = () => {
   if (i >= N) return flash('已經是最後一段');
   setAnchor(i, t); flash(`第 ${ord[i]} 段記在 ${fmt(anchors[i])}`);
 };
+/* 跳到還沒校對的地方：最後一個校對點的下一句 */
+{
+  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '跳到未校處';
+  $('back5').before(jb);
+  jb.onclick = () => {
+    const ks = Object.keys(anchors).map(Number);
+    let i = ks.length ? Math.max(...ks) + 1 : 0;
+    while (i < N && head[i] !== i) i++;
+    if (i >= N) return flash('全部都校對過了');
+    lastUser = 0; follow(segs[i], true);
+    document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
+    group(i).forEach(k => segs[k].classList.add('sel'));
+    if (ready) player.seekTo(Math.max(0, S[i] - 3), true);
+    flash(`第 ${ord[i]} 句，推估 ${fmt1(S[i])}，影片從前 3 秒開始`);
+  };
+}
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
 const exportText = () => JSON.stringify({ v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) });
