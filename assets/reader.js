@@ -183,9 +183,13 @@ const stick = () => (!phoneW() && !document.body.classList.contains('lay-top')) 
   : side.getBoundingClientRect().height - (phoneW() && document.body.classList.contains('v-hide') ? vidH() : 0);
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
+/* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
+const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['hl', '只反白，畫面不動', '只反白'], ['off', '不反白，畫面也不動', '不反白']];
+let fmode = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmode)) fmode = 'scroll';
+document.body.dataset.follow = fmode;
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
-  if (!force && (calOn() || Date.now() - lastUser < 6000)) return;
+  if (!force && (fmode !== 'scroll' || calOn() || Date.now() - lastUser < 6000)) return;
   const r = el.getBoundingClientRect(), top = stick(), view = innerHeight - top;
   const dy = r.top - (top + view * 0.3);
   if (!force && Math.abs(dy) < 24) return;
@@ -209,6 +213,42 @@ const tl = document.createElement('div'); tl.className = 'tl';
 tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><button class="btn tlb" id="vhb" type="button"></button><div class="tl-tip" id="tip" hidden></div>';
 document.querySelector('.vid').after(tl);
 const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
+{
+  const IC = {
+    scroll: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
+    hl: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="2" fill="currentColor" fill-opacity=".25"/><path d="M6 12.5h12"/></svg>',
+    off: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 14h9"/><path d="M4 4l16 16"/></svg>' };
+  const fb = document.createElement('button'); fb.className = 'btn tlf'; fb.id = 'flb'; fb.type = 'button';
+  fb.setAttribute('aria-haspopup', 'true'); fb.setAttribute('aria-expanded', 'false'); fb.title = '影片播放時，畫面要不要跟著走';
+  $('vhb').before(fb);
+  const menu = document.createElement('div'); menu.className = 'thm flm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '影片播放時');
+  menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + FOLLOW.map(([k, name]) => `<button role="menuitemradio" data-k="${k}">${IC[k]}${name}</button>`).join('')
+    + '<p class="thm-tip">選「只反白」或「不反白」，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
+  document.body.appendChild(menu);
+  const show = () => {
+    const f = FOLLOW.find(x => x[0] === fmode);
+    fb.innerHTML = IC[fmode] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]);
+    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === fmode));
+  };
+  const close = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
+  fb.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    show(); menu.hidden = false; fb.setAttribute('aria-expanded', 'true');
+    const r = fb.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    fmode = b.dataset.k; store.set('xj-follow', fmode); document.body.dataset.follow = fmode;
+    show(); close();
+    if (fmode === 'scroll' && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
+  };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== fb) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
+  show();
+}
 const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
 function updSeek(t) { if (dur > 0 && +seek.max !== Math.round(dur * 10) / 10) seek.max = Math.round(dur * 10) / 10; if (!seeking) { seek.value = t; paint(); } }
 seek.addEventListener('input', () => {
@@ -282,7 +322,7 @@ setInterval(() => {
     const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
     store.set('xj-last', JSON.stringify({ p: PAGE, n: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}`, t: Math.floor(t), s: tx.slice(0, 40), at: Date.now() }));
   }
-  $('backb').hidden = !(playing() && cur >= 0 && !inView(segs[cur]));
+  $('backb').hidden = !(playing() && cur >= 0 && fmode !== 'off' && !inView(segs[cur]));
 }, 250);
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
 
