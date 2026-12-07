@@ -181,3 +181,8 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 .thm .sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #888}
 .thm-tip{margin:6px 10px 4px;font-size:13px;line-height:1.5;color:var(--mute)}
 @media(max-width:460px){.now .tot{display:none}}
+
+/* 沒有影片的場次：影片框改成一行說明 */
+body.novid .vid,body.novid.lay-top .vid{aspect-ratio:auto;height:auto;background:var(--tint);border-radius:10px;margin:0 0 4px}
+body.novid .vmsg{position:static;color:var(--mute);font-size:15px;padding:12px 14px}
+body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #seek,body.novid #tip,body.novid #est,body.novid .tl{display:none!important}

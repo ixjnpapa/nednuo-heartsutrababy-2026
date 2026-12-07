@@ -49,7 +49,7 @@ const N = segs.length;
 const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 
 /* ---------- timing ---------- */
-const KEY = 'xj-sync-' + D.video + (D.segVer ? '-v' + D.segVer : '');
+const KEY = 'xj-sync-' + (D.video || `nov-${D.series}-${D.volName || D.vol}`) + (D.segVer ? '-v' + D.segVer : '');
 let anchors = Object.assign({}, D.sync || {});
 let joins = new Set(D.joins || []);
 const orig = segs.map(e => e.textContent);   /* 網站上目前的文字 */
@@ -246,7 +246,7 @@ setInterval(() => {
   if (playing() && Date.now() - lastSaved > 5000) {   /* 記住看到哪裡，首頁的「繼續觀看」會用到 */
     lastSaved = Date.now();
     const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
-    store.set('xj-last', JSON.stringify({ p: PAGE, n: `${D.series || ''} 第${D.vol || ''}卷`, t: Math.floor(t), s: tx.slice(0, 40), at: Date.now() }));
+    store.set('xj-last', JSON.stringify({ p: PAGE, n: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}`, t: Math.floor(t), s: tx.slice(0, 40), at: Date.now() }));
   }
   $('backb').hidden = !(playing() && cur >= 0 && !inView(segs[cur]));
 }, 250);
@@ -527,6 +527,13 @@ let lastSaved = 0, jumpTo = null;
 }
 
 /* ---------- YouTube ---------- */
+if (!D.video) {                     /* 這一場沒有影片：只顯示文字稿 */
+  document.body.classList.add('novid');
+  document.body.classList.remove('v-hide', 'v-small');
+  $('vmsg').innerHTML = '這一場目前沒有影片，可以直接閱讀文字稿。';
+  ['calb', 'now'].forEach(id => { if ($(id)) $(id).hidden = true; });
+  const ft = document.querySelector('.ft p'); if (ft) ft.textContent = '這一場目前沒有影片。';
+} else {
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('yt', {
     videoId: D.video,
@@ -539,4 +546,5 @@ window.onYouTubeIframeAPIReady = () => {
 };
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 setTimeout(() => { if (!ready && $('vmsg')) $('vmsg').innerHTML = `影片載入不了（這個檔案要放到網站上才能播放）。<br>文字稿仍可閱讀，或<a href="${esc($('ytl').href)}">到 YouTube 觀看</a>`; }, 9000);
+}
 }

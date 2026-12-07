@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <script>(function(){var t='sepia';try{t=localStorage.getItem('xj-theme')||'sepia'}catch(e){}if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';document.documentElement.dataset.theme=t})()</script>
-<link rel="stylesheet" href="assets/reader.css?v=30">
+<link rel="stylesheet" href="assets/reader.css?v=31">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -127,12 +127,11 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .card.open{grid-column:1/-1;box-shadow:0 10px 28px rgb(40 15 8 / .12)}
 .card-h{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:18px 18px 16px;cursor:pointer}
 .card-h:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:18px}
-.card.soon .card-h{cursor:default}
 .card .nm{font-size:26px;line-height:1.2;font-weight:700;color:var(--ink)}
 .card .nt{grid-column:1/-1;font-size:15px;color:var(--mute);margin-top:-2px}
 .card .chev{align-self:center;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--chev);transition:transform .2s ease}
 .card.open .chev{transform:rotate(180deg)}
-.card.soon .chev{visibility:hidden}
+.card.soon .nm{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .card .mt{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--mute);margin-top:6px}
 .card .mt b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pbar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
@@ -158,6 +157,12 @@ a.tile.cal-part{background-image:linear-gradient(var(--gold),var(--gold));backgr
 .tile.seen::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .tile.last{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 38%,transparent)}
 .tile.seen::after{background:var(--gold)}
+.tiles.dt{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+.tiles.dt .tile{font-size:17px}
+a.tile.nv{border:1.5px solid color-mix(in srgb,var(--tilefg) 45%,transparent)}
+a.tile.nv{align-content:center;gap:2px;line-height:1.1}
+.tile.nv small{font-size:11px;font-weight:400;opacity:.75;letter-spacing:.05em}
+.legend i.nv{display:inline-grid;place-items:center;font-style:normal;font-size:11px;color:var(--tilefg);border:1.5px solid color-mix(in srgb,var(--tilefg) 45%,transparent)}
 .tiles .empty{grid-column:1/-1;font-size:16px;color:var(--mute);padding:4px 2px}
 .soonrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:var(--mute)}
 .soonrow[hidden]{display:none}
@@ -186,7 +191,7 @@ a.tile.cal-part{background-image:linear-gradient(var(--gold),var(--gold));backgr
 </main>
 <footer class="foot"><p class="verse">聽經聞法殊勝行　無邊勝福皆迴向<br>普願沉溺諸眾生　速往無量光佛刹</p></footer>
 
-<script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","vols":[{"n":1,"p":"46/01.html","c":0.981,"k":"xj-sync-fDa5mDwfFl0-v3","na":1632},{"n":2,"p":"46/02.html","c":0.0,"k":"xj-sync-RXfjOGwfvMI-v3","na":1543},{"n":3,"p":"46/03.html","c":0.0,"k":"xj-sync-X_Z4vHBFbt0-v3","na":1272},{"n":4,"p":"46/04.html","c":0.0,"k":"xj-sync-EXWYLIYAfHQ-v3","na":1528},{"n":5,"p":"46/05.html","c":0.0,"k":"xj-sync-sFIdlqJznnU-v3","na":1281}]},{"id":"70qa","name":"心經70問答","total":null,"vols":[{"n":1,"p":"70/01.html","c":0.503,"k":"xj-sync-lqx6Yf17zuk-v3","na":1285},{"n":2,"p":"70/02.html","c":0.0,"k":"xj-sync-T1LCRvCfGYg-v3","na":1122},{"n":3,"p":"70/03.html","c":0.0,"k":"xj-sync-4pOgVIVDLxc-v3","na":1185},{"n":4,"p":"70/04.html","c":0.0,"k":"xj-sync-ATHJ0S-BpNE-v3","na":1127},{"n":5,"p":"70/05.html","c":0.0,"k":"xj-sync-ajVoDK7YyAE-v3","na":1221}]},{"id":"71","name":"心經71卷","total":71,"vols":[]},{"id":"77","name":"心經77卷","total":77,"vols":[]},{"id":"qf","name":"請法","total":null,"note":"台北請法 85–88・台南請法","vols":[]}],"live":10}</script>
+<script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46],"vols":[{"n":1,"p":"46/01.html","c":0.981,"k":"xj-sync-fDa5mDwfFl0-v3","na":1632},{"n":2,"p":"46/02.html","c":0.0,"k":"xj-sync-RXfjOGwfvMI-v3","na":1543},{"n":3,"p":"46/03.html","c":0.0,"k":"xj-sync-X_Z4vHBFbt0-v3","na":1272},{"n":4,"p":"46/04.html","c":0.0,"k":"xj-sync-EXWYLIYAfHQ-v3","na":1528},{"n":5,"p":"46/05.html","c":0.0,"k":"xj-sync-sFIdlqJznnU-v3","na":1281}]},{"id":"70qa","name":"心經70問答","total":70,"slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70],"vols":[{"n":1,"p":"70/01.html","c":0.503,"k":"xj-sync-lqx6Yf17zuk-v3","na":1285},{"n":2,"p":"70/02.html","c":0.0,"k":"xj-sync-T1LCRvCfGYg-v3","na":1122},{"n":3,"p":"70/03.html","c":0.0,"k":"xj-sync-4pOgVIVDLxc-v3","na":1185},{"n":4,"p":"70/04.html","c":0.0,"k":"xj-sync-ATHJ0S-BpNE-v3","na":1127},{"n":5,"p":"70/05.html","c":0.0,"k":"xj-sync-ajVoDK7YyAE-v3","na":1221}]},{"id":"71","name":"心經71卷","total":71,"slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71],"vols":[]},{"id":"77","name":"心經77卷","total":77,"slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77],"vols":[]},{"id":"qf85","name":"台北請法85","total":21,"slots":["01-10","01-26","01-28","02-09","02-10","02-11","02-23","02-24","02-25","03-08","03-09","03-10","03-22","03-24","04-07","04-19","08-31","11-02","11-29","12-13","12-29"],"vols":[{"n":"02-23","p":"qf85/02-23.html","c":0.0,"k":"xj-sync-J2usbl00kDs-v3","na":2441},{"n":"02-24","p":"qf85/02-24.html","c":0.0,"k":"xj-sync-nov-台北請法85-02-24-v3","na":523,"nv":1},{"n":"02-25","p":"qf85/02-25.html","c":0.0,"k":"xj-sync-JHI7c5BFKo0-v3","na":2713},{"n":"03-08","p":"qf85/03-08.html","c":0.0,"k":"xj-sync-gLcx5x1hGxg-v3","na":1932},{"n":"03-09","p":"qf85/03-09.html","c":0.0,"k":"xj-sync-nov-台北請法85-03-09-v3","na":616,"nv":1}]},{"id":"qf86","name":"台北請法86","total":18,"slots":["01-10","01-24","02-28","05-02","05-23","06-06","06-20","07-11","07-25","08-13","09-05","09-19","10-11","10-24","11-07","11-21","12-05","12-19"],"vols":[]},{"id":"qf87","name":"台北請法87","total":19,"slots":["01-02","01-16","02-06","02-20","03-06","04-03","04-24","05-15","05-29","06-12","06-26","07-10","07-31","08-28","09-11","10-09","10-23","11-27","12-25"],"vols":[]},{"id":"qf88","name":"台北請法88","total":10,"slots":["01-22","02-26","03-12","04-09","05-01","05-17","06-04","06-25","07-16","08-06"],"vols":[]},{"id":"qftn","name":"台南請法","total":16,"slots":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"vols":[]}],"live":15}</script>
 <script>
 {
 const C = JSON.parse(document.getElementById('catalog').textContent);
@@ -220,35 +225,39 @@ function calib(v) {
   try { const o = JSON.parse(store.get(v.k) || 'null'); if (o && o.a) { const ns = Math.max(1, (v.na || 1) - (o.j || []).length); f = Math.max(f, Math.min(1, Object.keys(o.a).length / ns)); } } catch (e) {}
   return f;
 }
+const vname = n => typeof n === 'number' ? `第${n}卷` : n;
 function tiles(s) {
-  if (!s.vols.length) return '';
   const have = new Map(s.vols.map(v => [v.n, v]));
-  const nums = onlyBox.checked || !s.total ? [...have.keys()].sort((a, b) => a - b) : Array.from({ length: s.total }, (_, i) => i + 1);
-  const legend = '<div class="legend"><span><i class="done"></i>時間已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>時間為自動推估</span></div>';
+  const nums = onlyBox.checked && s.vols.length ? s.slots.filter(n => have.has(n)) : s.slots;
+  const hasNv = s.vols.some(v => v.nv);
+  const legend = s.vols.length
+    ? `<div class="legend"><span><i class="done"></i>時間已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>時間為自動推估</span>${hasNv ? '<span><i class="nv"></i>無影片，只有文字稿</span>' : ''}</div>`
+    : `<div class="legend"><span>整理中，先列出全部 ${s.total} 卷，完成後會陸續上線。</span></div>`;
   return nums.map(n => {
     const v = have.get(n);
     if (!v) return `<span class="tile" aria-hidden="true">${n}</span>`;
+    if (v.nv) return `<a class="${['tile', 'nv', seen.has(v.p) ? 'seen' : ''].join(' ')}" href="${esc(v.p)}" title="沒有影片，只有文字稿" aria-label="${esc(s.name)} ${vname(n)}，沒有影片，只有文字稿${seen.has(v.p) ? '，看過' : ''}">${n}<small>無影片</small></a>`;
     const f = calib(v), st = f >= .9 ? 'done' : f > 0 ? 'part' : 'none';
     const word = st === 'done' ? '時間已校對' : st === 'part' ? `時間校對中（${Math.round(f * 100)}%）` : '時間為自動推估';
     const cls = ['tile', 'cal-' + st, seen.has(v.p) ? 'seen' : '', last && last.p === v.p ? 'last' : ''].join(' ');
-    return `<a class="${cls}" href="${esc(v.p)}"${st === 'part' ? ` style="--f:${f.toFixed(2)}"` : ''} title="${word}" aria-label="${esc(s.name)} 第${n}卷，${word}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
+    return `<a class="${cls}" href="${esc(v.p)}"${st === 'part' ? ` style="--f:${f.toFixed(2)}"` : ''} title="${word}" aria-label="${esc(s.name)} ${vname(n)}，${word}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
   }).join('') + legend;
 }
 function render() {
-  const liveS = C.series.filter(s => s.vols.length), soonS = C.series.filter(s => !s.vols.length);
-  $('soon').hidden = !soonS.length;
-  $('soon').innerHTML = '<span class="lbl">整理中</span>' + soonS.map(s => `<span class="chip">${esc(s.name)}${s.total ? `<small>${s.total} 卷</small>` : ''}</span>`).join('');
-  $('grid').innerHTML = liveS.map(s => {
-    const n = s.vols.length, isOpen = open === s.id && n > 0, pct = s.total ? Math.round(100 * n / s.total) : (n ? 100 : 0);
-    const meta = n ? (s.total ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span><span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>` : `<span>已上線 <b>${n}</b> 卷</span>`) : `<span class="pill">整理中</span>`;
+  $('soon').hidden = true;
+  $('grid').innerHTML = C.series.map(s => {
+    const n = s.vols.length, isOpen = open === s.id, pct = Math.round(100 * n / (s.total || 1));
+    const meta = n ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span><span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>`
+                   : `<span class="pill">預告</span><span>共 ${s.total} 卷・整理中</span>`;
+    const dt = s.slots.some(x => typeof x !== 'number');
     return `<article class="card${isOpen ? ' open' : ''}${n ? '' : ' soon'}" data-id="${esc(s.id)}">
-      <button class="card-h" type="button" ${n ? `aria-expanded="${isOpen}" aria-controls="t-${esc(s.id)}"` : 'disabled'}>
+      <button class="card-h" type="button" aria-expanded="${isOpen}" aria-controls="t-${esc(s.id)}">
         <span class="nm">${esc(s.name)}</span>
         <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
         ${s.note ? `<span class="nt">${esc(s.note)}</span>` : ''}
         <span class="mt">${meta}</span>
       </button>
-      <div class="tiles" id="t-${esc(s.id)}" ${isOpen ? '' : 'hidden'}>${isOpen ? tiles(s) : ''}</div>
+      <div class="tiles${dt ? ' dt' : ''}" id="t-${esc(s.id)}" ${isOpen ? '' : 'hidden'}>${isOpen ? tiles(s) : ''}</div>
     </article>`;
   }).join('');
 }
@@ -303,7 +312,7 @@ async function search() {
     + (groups.length ? '<div class="rgrid">' + groups.map((g, k) => `<article class="rcard" data-k="${k}">
         <button class="rcard-h" type="button" aria-expanded="false" aria-controls="rh-${k}">
           <div class="src">${esc(g.s.name)}</div>
-          <div class="vt"><span>第${g.v.n}卷</span><span class="cnt">${g.hits.length} 句</span></div>
+          <div class="vt"><span>${vname(g.v.n)}</span><span class="cnt">${g.hits.length} 句</span></div>
           <div class="pv">${snippet(g.hits[0].t, g.hits[0].rs)}</div>
         </button><ol class="hits" id="rh-${k}" hidden></ol></article>`).join('') + '</div>'
       : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>');
