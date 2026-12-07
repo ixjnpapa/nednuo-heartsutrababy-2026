@@ -55,8 +55,8 @@ let joins = new Set(D.joins || []);
 const orig = segs.map(e => e.textContent);   /* 網站上目前的文字 */
 let edits = {};                               /* 本機改字：{小段編號: 新文字} */
 const BASE = JSON.stringify(D.sync || {});
-if (D.m3 && D.segVer === 4 && !store.get(KEY)) try {
-  const old = JSON.parse(store.get(KEY.replace(/-v4$/, '-v3')) || 'null');
+if (D.m3 && D.segVer >= 4 && !store.get(KEY)) try {
+  const old = JSON.parse(store.get(KEY.replace(/-v(\d+)$/, (_, n) => '-v' + (n - 1))) || 'null');
   if (old) {
     const add = new Map(D.m3.map(([i, n]) => [i, n]));
     const M = i => { let k = i; for (const [j, n] of add) if (j < i) k += n - 1; return k; };
