@@ -55,6 +55,26 @@ let joins = new Set(D.joins || []);
 const orig = segs.map(e => e.textContent);   /* 網站上目前的文字 */
 let edits = {};                               /* 本機改字：{小段編號: 新文字} */
 const BASE = JSON.stringify(D.sync || {});
+if (D.m3 && D.segVer === 4 && !store.get(KEY)) try {
+  const old = JSON.parse(store.get(KEY.replace(/-v4$/, '-v3')) || 'null');
+  if (old) {
+    const add = new Map(D.m3.map(([i, n]) => [i, n]));
+    const M = i => { let k = i; for (const [j, n] of add) if (j < i) k += n - 1; return k; };
+    const a = {}; for (const [k, v] of Object.entries(old.a || {})) a[M(+k)] = v;
+    const j = new Set((old.j || []).map(k => M(+k)));
+    for (const [i, n] of add) for (let q = 1; q < n; q++) j.add(M(i) + q);
+    const t = {};
+    for (const [k, v] of Object.entries(old.t || {})) {
+      const i = +k, n = add.get(i) || 1, b = M(i);
+      if (n === 1) { t[b] = v; continue; }
+      const parts = []; let rest = v[0];
+      for (let q = 0; q < n; q++) parts.push(orig[b + q]);
+      if (parts.join('') !== v[0]) continue;
+      t[b] = [orig[b], v[1]]; for (let q = 1; q < n; q++) t[b + q] = [orig[b + q], ''];
+    }
+    store.set(KEY, JSON.stringify({ v: old.v, base: '', a, j: [...j].sort((x, y) => x - y), t }));
+  }
+} catch (e) {}
 try {
   const s = JSON.parse(store.get(KEY) || 'null');
   if (s && Array.isArray(s.j)) joins = new Set(s.j.map(Number));
@@ -271,7 +291,7 @@ const ed = document.createElement('div');
 ed.className = 'ed'; ed.hidden = true;
 ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
-  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−1秒</button><button class="btn sm" id="edm3">−0.3秒</button><button class="btn sm" id="edp3">＋0.3秒</button><button class="btn sm" id="edp">＋1秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
   <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
   <div class="ed-txt" id="edtxa" hidden>
@@ -306,10 +326,8 @@ const sameP = (a, b) => segs[a].parentElement === segs[b].parentElement;
 function afterJoin(h, msg) { compute(); save(); cur = -1; flash(msg); openEd(h); }
 const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1(Math.max(0, Math.round(((isFinite(v) ? v : S[edI]) + d) * 10) / 10)); };
 $('edx').onclick = closeEd;
-$('edm').onclick = () => bump(-1);
-$('edp').onclick = () => bump(1);
-$('edm3').onclick = () => bump(-0.3);
-$('edp3').onclick = () => bump(0.3);
+$('edm').onclick = () => bump(-0.4);
+$('edp').onclick = () => bump(0.4);
 $('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
 $('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - 1), true); player.playVideo(); } };
 function applyTime(i, v, all) {
