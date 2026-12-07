@@ -470,14 +470,14 @@ $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; ap
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
 /* 底色：跟著手機／白底黑字／藍底白字／黑底白字（記在這台裝置上） */
 {
-  const THEMES = [['', '跟著手機', 'linear-gradient(90deg,#fff 50%,#0d1126 50%)'], ['light', '白底黑字', '#fff'], ['blue', '藍底白字', '#0d1126'], ['black', '黑底白字', '#000']];
+  const THEMES = [['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['sepia', '米色護眼', '#f5ecd9'], ['light', '白底黑字', '#fff']];
   const de = document.documentElement;
-  const cur = () => de.dataset.theme || '';
+  const cur = () => de.dataset.theme || 'black';
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   $('fsp').after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('');
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。</p>';
   document.body.appendChild(menu);
   const mark = () => menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur()));
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
@@ -492,7 +492,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const k = b.dataset.k;
-    if (k) de.dataset.theme = k; else delete de.dataset.theme;
+    de.dataset.theme = k || 'black';
     store.set('xj-theme', k); close();
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
