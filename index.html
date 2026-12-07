@@ -144,9 +144,19 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 a.tile{background:var(--tilebg);color:var(--tilefg);border:1px solid var(--tilebd)}
 a.tile:hover{background:#2c4bd1;border-color:#2c4bd1;color:#fff}
 a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight:400}
+span.tile{color:var(--mute);border:1px dotted var(--line);opacity:.45;font-weight:400}
+/* 時間校對：實線＝已校對；虛線＝自動推估；虛線＋底下金線＝校對中（金線長度＝進度） */
+a.tile.cal-done{border:1.5px solid var(--tilefg)}
+a.tile.cal-part,a.tile.cal-none{border:1.5px dashed color-mix(in srgb,var(--tilefg) 70%,transparent)}
+a.tile.cal-part{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:8px calc(100% - 7px);background-size:calc((100% - 16px) * var(--f,0)) 3px}
+.legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-family:var(--sans);font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--tilebg)}
+.legend i.done{border:1.5px solid var(--tilefg)}
+.legend i.part,.legend i.none{border:1.5px dashed color-mix(in srgb,var(--tilefg) 70%,transparent)}
+.legend i.part{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:3px calc(100% - 3px);background-size:6px 2px}
 .tile.seen::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
-.tile.last{box-shadow:0 0 0 2px var(--gold)}
+.tile.last{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 38%,transparent)}
 .tile.seen::after{background:var(--gold)}
 .tiles .empty{grid-column:1/-1;font-size:16px;color:var(--mute);padding:4px 2px}
 .soonrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:var(--mute)}
@@ -176,7 +186,7 @@ span.tile{color:var(--mute);border:1px dashed var(--line);opacity:.6;font-weight
 </main>
 <footer class="foot"><p class="verse">聽經聞法殊勝行　無邊勝福皆迴向<br>普願沉溺諸眾生　速往無量光佛刹</p></footer>
 
-<script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","vols":[{"n":1,"p":"46/01.html"},{"n":2,"p":"46/02.html"},{"n":3,"p":"46/03.html"},{"n":4,"p":"46/04.html"},{"n":5,"p":"46/05.html"}]},{"id":"70qa","name":"心經70問答","total":null,"vols":[{"n":1,"p":"70/01.html"},{"n":2,"p":"70/02.html"},{"n":3,"p":"70/03.html"},{"n":4,"p":"70/04.html"},{"n":5,"p":"70/05.html"}]},{"id":"71","name":"心經71卷","total":71,"vols":[]},{"id":"77","name":"心經77卷","total":77,"vols":[]},{"id":"qf","name":"請法","total":null,"note":"台北請法 85–88・台南請法","vols":[]}],"live":10}</script>
+<script id="catalog" type="application/json">{"series":[{"id":"38","name":"心經38卷","total":38,"vols":[]},{"id":"46","name":"心經46卷","total":46,"note":"含課本本文","vols":[{"n":1,"p":"46/01.html","c":0.981,"k":"xj-sync-fDa5mDwfFl0-v3","na":1632},{"n":2,"p":"46/02.html","c":0.0,"k":"xj-sync-RXfjOGwfvMI-v3","na":1543},{"n":3,"p":"46/03.html","c":0.0,"k":"xj-sync-X_Z4vHBFbt0-v3","na":1272},{"n":4,"p":"46/04.html","c":0.0,"k":"xj-sync-EXWYLIYAfHQ-v3","na":1528},{"n":5,"p":"46/05.html","c":0.0,"k":"xj-sync-sFIdlqJznnU-v3","na":1281}]},{"id":"70qa","name":"心經70問答","total":null,"vols":[{"n":1,"p":"70/01.html","c":0.503,"k":"xj-sync-lqx6Yf17zuk-v3","na":1285},{"n":2,"p":"70/02.html","c":0.0,"k":"xj-sync-T1LCRvCfGYg-v3","na":1122},{"n":3,"p":"70/03.html","c":0.0,"k":"xj-sync-4pOgVIVDLxc-v3","na":1185},{"n":4,"p":"70/04.html","c":0.0,"k":"xj-sync-ATHJ0S-BpNE-v3","na":1127},{"n":5,"p":"70/05.html","c":0.0,"k":"xj-sync-ajVoDK7YyAE-v3","na":1221}]},{"id":"71","name":"心經71卷","total":71,"vols":[]},{"id":"77","name":"心經77卷","total":77,"vols":[]},{"id":"qf","name":"請法","total":null,"note":"台北請法 85–88・台南請法","vols":[]}],"live":10}</script>
 <script>
 {
 const C = JSON.parse(document.getElementById('catalog').textContent);
@@ -204,16 +214,25 @@ let seen = new Set(); try { seen = new Set(JSON.parse(store.get('xj-seen') || '[
 /* 系列卡片與卷數方格 */
 const onlyBox = $('only'); onlyBox.checked = store.get('xj-only') !== '0';
 let open = store.get('xj-open') || (last && pages.get(last.p)?.s.id) || (C.series.find(s => s.vols.length) || {}).id;
+/* 校對進度：網頁裡已寫入的校對點，加上這台裝置上還沒匯出的校對（取較多的那個） */
+function calib(v) {
+  let f = v.c || 0;
+  try { const o = JSON.parse(store.get(v.k) || 'null'); if (o && o.a) { const ns = Math.max(1, (v.na || 1) - (o.j || []).length); f = Math.max(f, Math.min(1, Object.keys(o.a).length / ns)); } } catch (e) {}
+  return f;
+}
 function tiles(s) {
   if (!s.vols.length) return '';
   const have = new Map(s.vols.map(v => [v.n, v]));
   const nums = onlyBox.checked || !s.total ? [...have.keys()].sort((a, b) => a - b) : Array.from({ length: s.total }, (_, i) => i + 1);
+  const legend = '<div class="legend"><span><i class="done"></i>時間已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>時間為自動推估</span></div>';
   return nums.map(n => {
     const v = have.get(n);
     if (!v) return `<span class="tile" aria-hidden="true">${n}</span>`;
-    const cls = ['tile', seen.has(v.p) ? 'seen' : '', last && last.p === v.p ? 'last' : ''].join(' ');
-    return `<a class="${cls}" href="${esc(v.p)}" aria-label="${esc(s.name)} 第${n}卷${seen.has(v.p) ? '（看過）' : ''}">${n}</a>`;
-  }).join('');
+    const f = calib(v), st = f >= .9 ? 'done' : f > 0 ? 'part' : 'none';
+    const word = st === 'done' ? '時間已校對' : st === 'part' ? `時間校對中（${Math.round(f * 100)}%）` : '時間為自動推估';
+    const cls = ['tile', 'cal-' + st, seen.has(v.p) ? 'seen' : '', last && last.p === v.p ? 'last' : ''].join(' ');
+    return `<a class="${cls}" href="${esc(v.p)}"${st === 'part' ? ` style="--f:${f.toFixed(2)}"` : ''} title="${word}" aria-label="${esc(s.name)} 第${n}卷，${word}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
+  }).join('') + legend;
 }
 function render() {
   const liveS = C.series.filter(s => s.vols.length), soonS = C.series.filter(s => !s.vols.length);
