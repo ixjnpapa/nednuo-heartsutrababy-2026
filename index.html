@@ -33,6 +33,10 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <body class="home">
 
 <style>
+.hthm{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top, 0px));right:calc(12px + env(safe-area-inset-right, 0px));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgb(255 248 231 / .45);border-radius:50%;background:rgb(12 22 90 / .4);color:#fff8e7;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hthm:hover{background:rgb(255 255 255 / .18)}
+.hthm:focus-visible{outline:3px solid #f3cf6b;outline-offset:2px}
+.hthm svg{display:block}
 .hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/clamp(160px,14vw,220px) auto,radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(20px,2.6vw,30px)}
 .hero-in{position:relative;max-width:1100px;margin:0 auto;text-align:center}
 .hpanel{display:inline-block;position:relative;margin:0;font-size:clamp(40px,7.4vw,74px);line-height:1.15;letter-spacing:.18em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .42em .3em .6em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
@@ -53,6 +57,7 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
+  <button class="hthm" id="hthb" type="button" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <div class="hero-in">
     <h1 class="hpanel">心經講記</h1>
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
@@ -139,13 +144,13 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .scp svg{width:15px;height:15px}
 .scp:hover{background:var(--tint);color:var(--ink)}
 .scp:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-family:var(--sans);font-size:15px;cursor:pointer}
-.sw-t{position:relative;flex:none;width:46px;height:28px;border-radius:999px;background:color-mix(in srgb,var(--mute) 42%,transparent);transition:background .2s ease}
-.sw-k{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .35);transition:transform .2s ease}
-.sw[aria-checked="true"] .sw-t{background:var(--maroon)}
-.sw[aria-checked="true"] .sw-k{transform:translateX(18px)}
-.sw:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-@media(prefers-reduced-motion:reduce){.sw-t,.sw-k{transition:none}}
+.csw{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-family:var(--sans);font-size:15px;cursor:pointer}
+.csw-t{position:relative;flex:none;width:46px;height:28px;border-radius:999px;background:color-mix(in srgb,var(--mute) 42%,transparent);transition:background .2s ease}
+.csw-k{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .35);transition:transform .2s ease}
+.csw[aria-checked="true"] .csw-t{background:var(--maroon)}
+.csw[aria-checked="true"] .csw-k{transform:translateX(18px)}
+.csw:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.csw-t,.csw-k{transition:none}}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:16px;box-shadow:0 10px 30px rgb(0 0 0 / .3)}
 .toast[hidden]{display:none}
 </style>
@@ -385,8 +390,9 @@ function renderResults() {
     + (RG.length ? `<div class="rctl">
         <span class="rctl-g"><span class="rctl-l">關鍵字前後</span><span class="segs" role="radiogroup" aria-label="關鍵字前後顯示幾個字">${CTXS.map(n => `<button type="button" role="radio" data-ctx="${n}" aria-checked="${n === ctxN}">${n ? n + '字' : '整句'}</button>`).join('')}</span></span>
         <span class="rctl-g"><span class="rctl-l">字體</span><button type="button" class="rb" data-fs="-1" aria-label="搜尋結果字縮小">A−</button><button type="button" class="rb" data-fs="1" aria-label="搜尋結果字放大">A＋</button></span>
+        <span class="rctl-g"><span class="rctl-l">底色</span><button type="button" class="rb" data-thm aria-label="底色" title="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span>
         <span class="rctl-g"><button type="button" class="rb cp" data-cp="all">${CPI}複製全部 ${total} 句</button>
-        <button type="button" class="sw" role="switch" aria-checked="${cite}" data-cite><span class="sw-t" aria-hidden="true"><span class="sw-k"></span></span>複製時附出處</button></span>
+        <button type="button" class="csw" role="switch" aria-checked="${cite}" data-cite><span class="csw-t" aria-hidden="true"><span class="csw-k"></span></span>複製時附出處</button></span>
       </div>` + RS.map((sg, si) => {
         const n = sg.ks.reduce((m, k) => m + RG[k].hits.length, 0);
         return `<section class="rser"><div class="rs-h"><h3>${esc(sg.s.name)}</h3><button type="button" class="scp" data-cp="${si}" aria-label="複製這個系列 ${n} 句" title="複製這個系列">${CPI}${n} 句・${sg.ks.length} 卷</button></div>
@@ -441,10 +447,36 @@ async function copyOut(tx, msg) {
   }
   toast(ok ? msg : '這個瀏覽器不讓網頁直接複製，請長按文字自行選取');
 }
+/* 底色：米色護眼／黑底白字／灰底白字／白底黑字（和閱讀頁共用，記在這台裝置上） */
+const thmMenu = (() => {
+  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff']];
+  const de = document.documentElement, cur = () => de.dataset.theme || 'sepia';
+  const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '底色');
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button type="button" role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。</p>';
+  document.body.appendChild(menu);
+  let opener = null;
+  const close = () => { menu.hidden = true; if (opener) opener.setAttribute('aria-expanded', 'false'); opener = null; };
+  const open = b => {
+    if (!menu.hidden && opener === b) return close();
+    close(); opener = b; b.setAttribute('aria-expanded', 'true');
+    menu.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x.dataset.k === cur()));
+    menu.hidden = false;
+    const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; de.dataset.theme = b.dataset.k; store.set('xj-theme', b.dataset.k); const o = opener; close(); if (o) o.focus(); };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !(opener && opener.contains(e.target))) close(); });
+  addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { const o = opener; close(); if (o) o.focus(); } });
+  return { open };
+})();
+$('hthb').addEventListener('click', e => thmMenu.open(e.currentTarget));
 let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
 $('results').addEventListener('click', e => {
   const h = e.target.closest('.rcard-h'); if (h) return openR(+h.closest('.rcard').dataset.k);
+  const tm = e.target.closest('[data-thm]'); if (tm) return thmMenu.open(tm);
   const c = e.target.closest('[data-ctx]'); if (c) { ctxN = +c.dataset.ctx; store.set('xj-sctx2', ctxN); return renderResults(); }
   const f = e.target.closest('[data-fs]');
   if (f) { const i = RFS.indexOf(rfs) + +f.dataset.fs; rfs = RFS[Math.max(0, Math.min(RFS.length - 1, i))]; store.set('xj-sfs', rfs); $('results').style.setProperty('--rfs', rfs + 'px'); return; }
