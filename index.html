@@ -103,14 +103,20 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .rcard .cnt{font-family:var(--sans);font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--maroon);color:#fbefe4;white-space:nowrap}
 .rcard .pv{margin-top:6px;font-size:calc(var(--rfs,18px) - 2px);line-height:1.6;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rcard.open .pv{display:none}
-.rcard .hits{list-style:none;margin:0;padding:0 10px 10px;border-top:1px solid var(--line)}
-.rcard .hits[hidden]{display:none}
-.rcard .hits li{border-top:1px solid var(--line)}
+.rcard .rbody{border-top:1px solid var(--line)}
+.rcard .rbody[hidden]{display:none}
+.rcard .vbar{display:flex;justify-content:flex-end;padding:10px 12px 0}
+.rcard .hits{list-style:none;margin:0;padding:0 10px 10px}
+.rcard .hits li{display:flex;align-items:flex-start;gap:2px;border-top:1px solid var(--line)}
 .rcard .hits li:first-child{border-top:0}
-.rcard .hits a{display:flex;gap:12px;align-items:baseline;padding:12px 6px;color:var(--ink);text-decoration:none;border-radius:10px}
+.rcard .hits .lc{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;padding-top:12px}
+.rcard .hits .hc{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;color:var(--mute);cursor:pointer}
+.rcard .hits .hc:hover{background:var(--tint);color:var(--ink)}
+.rcard .hits .hc:focus-visible{outline:3px solid var(--gold)}
+.rcard .hits a{flex:1;min-width:0;display:block;padding:12px 6px;color:var(--ink);text-decoration:none;border-radius:10px}
 .rcard .hits a:hover{background:var(--tint)}
 .rcard .hits a:focus-visible{outline:3px solid var(--gold)}
-.rcard .hits .no{flex:none;font-family:var(--sans);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:2.2em}
+.rcard .hits .no{font-family:var(--sans);font-size:13px;line-height:calc(var(--rfs,18px) * 1.7);color:var(--mute);font-variant-numeric:tabular-nums}
 .rcard .hits .tx{font-size:var(--rfs,18px);line-height:1.7}
 .results mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .results .more{margin:10px 2px 0;font-size:15px;color:var(--mute)}
@@ -294,8 +300,8 @@ const loadAll = () => loading || (loading = Promise.all(C.series.filter(s => s.v
 const PUNCT = /[\s，。、；：？！「」『』（）《》〈〉…—．·,.;:?!()\[\]"']/;
 function norm(s) { const map = []; let out = ''; for (let i = 0; i < s.length; i++) if (!PUNCT.test(s[i])) { out += s[i]; map.push(i); } return { out, map }; }
 /* 搜尋結果的設定：關鍵字前後顯示幾個字、字體大小（記在這台裝置上） */
-const CTXS = [10, 20, 30, 50, 0];                       /* 0 = 整句 */
-let ctxN = store.get('xj-sctx'); ctxN = ctxN === null ? 20 : +ctxN; if (!CTXS.includes(ctxN)) ctxN = 20;
+const CTXS = [25, 50, 75, 100, 0];                      /* 0 = 整句 */
+let ctxN = store.get('xj-sctx2'); ctxN = ctxN === null ? 0 : +ctxN; if (!CTXS.includes(ctxN)) ctxN = 0;
 const RFS = [14, 16, 18, 20, 22, 24, 26, 28];
 let rfs = +store.get('xj-sfs'); if (!RFS.includes(rfs)) rfs = 18;
 /* 前後文：不夠時從前一句、後一句接過來 */
@@ -353,6 +359,7 @@ async function search() {
   openK = groups.length === 1 ? 0 : -1; lastRaw = raw;
   renderResults();
 }
+const CPI = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 function renderResults() {
   const box = $('results'), total = RG.reduce((n, g) => n + g.hits.length, 0);
   box.style.setProperty('--rfs', rfs + 'px');
@@ -360,15 +367,15 @@ function renderResults() {
         <button class="rcard-h" type="button" aria-expanded="false" aria-controls="rh-${k}">
           <div class="vt"><span>${vname(g.v.n)}</span><span class="cnt">${g.hits.length} 句</span></div>
           <div class="pv">${snippet(g.hits[0])}</div>
-        </button><ol class="hits" id="rh-${k}" hidden></ol></article>`; };
+        </button><div class="rbody" id="rh-${k}" hidden><div class="vbar"><button type="button" class="rb cp" data-cpv="${k}">${CPI}複製這一卷 ${g.hits.length} 句</button></div><ol class="hits"></ol></div></article>`; };
   box.innerHTML = `<div class="rh"><span><b>找到 ${total} 句</b>${RG.length ? `，${RS.length > 1 ? `${RS.length} 個系列、` : ''}${RG.length} 卷` : ''}　「${esc(lastRaw)}」</span>${RG.length > 1 ? '<span>點卡片看那一卷的句子</span>' : ''}</div>`
     + (RG.length ? `<div class="rctl">
         <span class="rctl-g"><span class="rctl-l">關鍵字前後</span><span class="segs" role="radiogroup" aria-label="關鍵字前後顯示幾個字">${CTXS.map(n => `<button type="button" role="radio" data-ctx="${n}" aria-checked="${n === ctxN}">${n ? n + '字' : '整句'}</button>`).join('')}</span></span>
         <span class="rctl-g"><span class="rctl-l">字體</span><button type="button" class="rb" data-fs="-1" aria-label="搜尋結果字縮小">A−</button><button type="button" class="rb" data-fs="1" aria-label="搜尋結果字放大">A＋</button></span>
-        <button type="button" class="rb cp" data-cp="all"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>複製全部 ${total} 句</button>
+        <button type="button" class="rb cp" data-cp="all">${CPI}複製全部 ${total} 句</button>
       </div>` + RS.map((sg, si) => {
         const n = sg.ks.reduce((m, k) => m + RG[k].hits.length, 0);
-        return `<section class="rser"><div class="rs-h"><h3>${esc(sg.s.name)}</h3><span class="rs-n">${n} 句・${sg.ks.length} 卷</span>${RS.length > 1 ? `<button type="button" class="rb cp" data-cp="${si}">複製這個系列</button>` : ''}</div>
+        return `<section class="rser"><div class="rs-h"><h3>${esc(sg.s.name)}</h3><span class="rs-n">${n} 句・${sg.ks.length} 卷</span>${RS.length > 1 ? `<button type="button" class="rb cp" data-cp="${si}">${CPI}複製這個系列</button>` : ''}</div>
           <div class="rgrid">${sg.ks.map(card).join('')}</div></section>`;
       }).join('')
       : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>');
@@ -378,21 +385,26 @@ function openR(k, keep) {
   document.querySelectorAll('.rcard').forEach(c => {
     const on = +c.dataset.k === k && !c.classList.contains('open');
     c.classList.toggle('open', on); c.querySelector('.rcard-h').setAttribute('aria-expanded', on);
-    const ol = c.querySelector('.hits'); ol.hidden = !on;
+    c.querySelector('.rbody').hidden = !on; const ol = c.querySelector('.hits');
     if (on && !ol.childElementCount) {
       const g = RG[k], LIM = 200;
-      ol.innerHTML = g.hits.slice(0, LIM).map((h, n) => `<li><a href="${esc(h.v.p)}#s=${h.i}"><span class="no">${n + 1}</span><span class="tx">${snippet(h)}</span></a></li>`).join('')
+      ol.innerHTML = g.hits.slice(0, LIM).map((h, n) => `<li><div class="lc"><span class="no">${n + 1}</span><button type="button" class="hc" data-cp1="${n}" aria-label="複製第 ${n + 1} 句" title="複製這一句">${CPI}</button></div><a href="${esc(h.v.p)}#s=${h.i}"><span class="tx">${snippet(h)}</span></a></li>`).join('')
         + (g.hits.length > LIM ? `<li><p class="more">這裡只列出前 ${LIM} 句（複製時會全部複製），可以多打幾個字縮小範圍。</p></li>` : '');
     }
     if (on && !keep && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
   openK = document.querySelector('.rcard.open') ? k : -1;
 }
-/* 一鍵複製：全部或某個系列（照目前選的前後字數） */
+/* 一鍵複製：全部、某個系列、某一卷、某一句（照目前選的前後字數） */
+const howCtx = () => ctxN ? `關鍵字前後 ${ctxN} 字` : '整句';
+function volText(k) {
+  const g = RG[k];
+  return [`搜尋「${lastRaw}」：${g.s.name} ${vname(g.v.n)} 共 ${g.hits.length} 句（${howCtx()}）\n\n` + g.hits.map((h, i) => `${i + 1}. ${plain(h)}`).join('\n') + '\n', g.hits.length];
+}
 function copyTextOf(which) {
   const sers = which === 'all' ? RS : [RS[+which]];
   const n = sers.reduce((m, sg) => m + sg.ks.reduce((x, k) => x + RG[k].hits.length, 0), 0);
-  const how = ctxN ? `關鍵字前後 ${ctxN} 字` : '整句';
+  const how = howCtx();
   let out = (which === 'all' ? `搜尋「${lastRaw}」：共 ${n} 句（${how}）` : `搜尋「${lastRaw}」：${sers[0].s.name} 共 ${n} 句（${how}）`) + '\n';
   for (const sg of sers) {
     if (which === 'all') out += `\n【${sg.s.name}】\n`; else out += '\n';
@@ -403,23 +415,27 @@ function copyTextOf(which) {
   }
   return [out.trim() + '\n', n];
 }
-async function copyOut(which) {
-  const [tx, n] = copyTextOf(which); let ok = false;
+async function copyOut(tx, msg) {
+  let ok = false;
   try { await navigator.clipboard.writeText(tx); ok = true; }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = tx; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
     document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
   }
-  toast(ok ? `已複製 ${n} 句，可以貼到筆記或 LINE` : '這個瀏覽器不讓網頁直接複製，請長按文字自行選取');
+  toast(ok ? msg : '這個瀏覽器不讓網頁直接複製，請長按文字自行選取');
 }
 let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
 $('results').addEventListener('click', e => {
   const h = e.target.closest('.rcard-h'); if (h) return openR(+h.closest('.rcard').dataset.k);
-  const c = e.target.closest('[data-ctx]'); if (c) { ctxN = +c.dataset.ctx; store.set('xj-sctx', ctxN); return renderResults(); }
+  const c = e.target.closest('[data-ctx]'); if (c) { ctxN = +c.dataset.ctx; store.set('xj-sctx2', ctxN); return renderResults(); }
   const f = e.target.closest('[data-fs]');
   if (f) { const i = RFS.indexOf(rfs) + +f.dataset.fs; rfs = RFS[Math.max(0, Math.min(RFS.length - 1, i))]; store.set('xj-sfs', rfs); $('results').style.setProperty('--rfs', rfs + 'px'); return; }
-  const p = e.target.closest('[data-cp]'); if (p) copyOut(p.dataset.cp);
+  const done = n => `已複製 ${n} 句，可以貼到筆記或 LINE`;
+  const p = e.target.closest('[data-cp]'); if (p) { const [tx, n] = copyTextOf(p.dataset.cp); return copyOut(tx, done(n)); }
+  const v = e.target.closest('[data-cpv]'); if (v) { const [tx, n] = volText(+v.dataset.cpv); return copyOut(tx, done(n)); }
+  const one = e.target.closest('[data-cp1]');
+  if (one) { const g = RG[+one.closest('.rcard').dataset.k]; return copyOut(plain(g.hits[+one.dataset.cp1]), '已複製這一句'); }
 });
 $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); });
 $('q').addEventListener('focus', () => { loadAll(); }, { once: true });
