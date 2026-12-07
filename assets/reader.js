@@ -470,9 +470,9 @@ $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; ap
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
 /* 底色：跟著手機／白底黑字／藍底白字／黑底白字（記在這台裝置上） */
 {
-  const THEMES = [['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['sepia', '米色護眼', '#f5ecd9'], ['light', '白底黑字', '#fff']];
+  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff']];
   const de = document.documentElement;
-  const cur = () => de.dataset.theme || 'black';
+  const cur = () => de.dataset.theme || 'sepia';
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   $('fsp').after(tb);
@@ -492,7 +492,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const k = b.dataset.k;
-    de.dataset.theme = k || 'black';
+    de.dataset.theme = k || 'sepia';
     store.set('xj-theme', k); close();
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
