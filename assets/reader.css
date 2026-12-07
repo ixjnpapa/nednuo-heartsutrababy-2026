@@ -213,3 +213,7 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 .grid .bx.xhd{background:var(--H) 0 var(--y)/100% 1.2px no-repeat,var(--H) 50% var(--y)/1.2px 100% no-repeat}
 .grid .bx.xhu{background:var(--H) 0 var(--y)/100% 1.2px no-repeat,var(--H) 50% 0/1.2px .85em no-repeat}
 .grid .seg.cur .bx.xh{--ln:var(--ink)}
+
+/* 分名與分隔線（金剛經等） */
+.txt h3.sec{margin:1.6em 0 .7em;font-size:1.05em;font-weight:700;color:var(--acc);letter-spacing:.06em;scroll-margin-top:calc(var(--stick) + 12px)}
+.txt hr.sep{border:0;border-top:1px dashed var(--line);margin:1.6em 18%}
