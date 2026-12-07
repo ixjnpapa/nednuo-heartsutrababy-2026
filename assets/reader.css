@@ -188,3 +188,28 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 body.novid .vid,body.novid.lay-top .vid{aspect-ratio:auto;height:auto;background:var(--tint);border-radius:10px;margin:0 0 4px}
 body.novid .vmsg{position:static;color:var(--mute);font-size:15px;padding:12px 14px}
 body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #seek,body.novid #tip,body.novid #est,body.novid .tl{display:none!important}
+
+/* 照 Word 排的課本表格：每一行 = 前段（不換行）＋後段（太窄時換行，對齊在前段後面） */
+.ben .grid{container-type:inline-size;margin:.3em 0 .9em}
+.grid .gl{display:flex;align-items:stretch;font-size:min(1em,calc(100cqi / (var(--gw,24) + .6)));line-height:1.7;--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
+.grid .gl-a{flex:none;display:flex;align-items:stretch;white-space:pre}
+.grid .gl-a>.seg{white-space:pre}
+.grid .gl-b{flex:1;min-width:0;white-space:pre-wrap;line-break:auto;word-break:normal}
+.grid i{font-style:normal}
+.grid .hs{display:inline-block;width:.5em;white-space:pre}
+.grid .bx{display:inline-block;width:1em;min-height:1.7em;vertical-align:top;color:transparent;background-repeat:no-repeat;
+  --H:linear-gradient(var(--ln),var(--ln));--y:calc(.85em - .6px)}
+.grid .gl-a>.bx{align-self:stretch}
+.grid .bx.xh{background:var(--H) 0 var(--y)/100% 1.2px no-repeat}
+.grid .bx.xv{background:var(--H) 50% 0/1.2px 100% no-repeat}
+.grid .bx.xvv{background:var(--H) 35% 0/1.2px 100% no-repeat,var(--H) 65% 0/1.2px 100% no-repeat}
+.grid .bx.xdr{background:var(--H) 100% var(--y)/50% 1.2px no-repeat,var(--H) 50% var(--y)/1.2px 100% no-repeat}
+.grid .bx.xdl{background:var(--H) 0 var(--y)/50% 1.2px no-repeat,var(--H) 50% var(--y)/1.2px 100% no-repeat}
+.grid .bx.xur{background:var(--H) 100% var(--y)/50% 1.2px no-repeat,var(--H) 50% 0/1.2px .85em no-repeat}
+.grid .bx.xul{background:var(--H) 0 var(--y)/50% 1.2px no-repeat,var(--H) 50% 0/1.2px .85em no-repeat}
+.grid .bx.xvr{background:var(--H) 100% var(--y)/50% 1.2px no-repeat,var(--H) 50% 0/1.2px 100% no-repeat}
+.grid .bx.xvl{background:var(--H) 0 var(--y)/50% 1.2px no-repeat,var(--H) 50% 0/1.2px 100% no-repeat}
+.grid .bx.xvh{background:var(--H) 0 var(--y)/100% 1.2px no-repeat,var(--H) 50% 0/1.2px 100% no-repeat}
+.grid .bx.xhd{background:var(--H) 0 var(--y)/100% 1.2px no-repeat,var(--H) 50% var(--y)/1.2px 100% no-repeat}
+.grid .bx.xhu{background:var(--H) 0 var(--y)/100% 1.2px no-repeat,var(--H) 50% 0/1.2px .85em no-repeat}
+.grid .seg.cur .bx.xh{--ln:var(--ink)}

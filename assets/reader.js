@@ -15,6 +15,9 @@ const cnum = k => { const d = '〇一二三四五六七八九'; if (k <= 10) ret
 const range = r => { const a = r[0].match(/(\d+)頁\s*(\d+)行/), b = r[1].match(/(\d+)頁\s*(\d+)行/); if (!a || !b) return ''; return a[1] === b[1] ? `${a[1]}頁 ${+a[2]}–${+b[2]}行` : `${a[1]}頁${+a[2]}行–${b[1]}頁${+b[2]}行`; };
 const wt = s => s.replace(/[\s─━│┃┌┐└┘├┤┬┴┼═║╔╗╚╝]/g, '').length + (s.match(/（……）/g) || []).length * 12;
 const W = []; const toc = []; let html = '', n = 0, nb = 0, qaDone = false;
+/* 表格用：半形空白固定半個字寬、框線字自己畫，排版才會和 Word 一樣整齊 */
+const BXC = { '─': 'xh', '━': 'xh', '│': 'xv', '┃': 'xv', '┌': 'xdr', '┐': 'xdl', '└': 'xur', '┘': 'xul', '├': 'xvr', '┤': 'xvl', '┼': 'xvh', '┬': 'xhd', '┴': 'xhu', '║': 'xvv' };   /* class 名加 x，避免和版面的 class 撞名 */
+const gfmt = s => [...String(s)].map(c => c === ' ' ? '<i class="hs"> </i>' : BXC[c] ? `<i class="bx ${BXC[c]}">${c}</i>` : esc(c)).join('');
 const spans = list => list.map(s => { W.push(wt(s)); return `<span class="seg" data-i="${n++}" tabindex="0">${fn(s)}</span>`; }).join('');
 for (const b of D.blocks) {
   if (b.t === 'text' || b.t === 'ben') {
@@ -24,6 +27,11 @@ for (const b of D.blocks) {
     if (b.t === 'text') inner = b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('');
     else inner = b.items.map(it => {
       if (it.k === 'tbl') { W.push(wt(it.text)); return `<div class="tbl seg" data-i="${n++}" tabindex="0">${esc(it.text)}</div>`; }
+      if (it.k === 'grid') {          /* 照 Word 排的表：每一條可以單獨校時間 */
+        const base = n; it.segs.forEach(s => W.push(wt(s))); n += it.segs.length;
+        const part = x => typeof x === 'number' ? `<span class="seg gs" data-i="${base + x}" tabindex="0">${gfmt(it.segs[x])}</span>` : gfmt(x);
+        return `<div class="grid" style="--gw:${it.gw || 24}">` + it.lines.map(L => `<div class="gl"><span class="gl-a">${L.a.map(part).join('')}</span>${L.b.length ? `<span class="gl-b">${L.b.map(part).join('')}</span>` : ''}</div>`).join('') + `</div>`;
+      }
       return `<p class="bp">${spans(it.segs)}</p>`;
     }).join('');
     html += `<section class="ben${b.t === 'ben' ? ' timed' : ''}" id="${id}"><div class="ben-h">本文${D.benSource ? ` <span class="src">出自${esc(D.benSource)}</span>` : ''} <span>${esc(range(b.ref))}</span></div>${inner}</section>`;
@@ -44,7 +52,7 @@ if (D.notes && D.notes.length) {
 $('body').innerHTML = html;
 const tocHtml = toc.map(([id, l]) => `<a href="#${id}" data-go="${id}">${esc(l)}</a>`).join('');
 $('toc1').innerHTML = tocHtml; $('toc2').innerHTML = tocHtml;
-const segs = [...document.querySelectorAll('.seg')];
+const segs = [...document.querySelectorAll('.seg')].sort((a, b) => a.dataset.i - b.dataset.i);   /* 表格裡的小段照念的順序，不一定是畫面上的順序 */
 const N = segs.length;
 const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
 
@@ -62,7 +70,8 @@ if (D.m3 && D.segVer >= 4 && !store.get(KEY)) try {
     const M = i => { let k = i; for (const [j, n] of add) if (j < i) k += n - 1; return k; };
     const a = {}; for (const [k, v] of Object.entries(old.a || {})) a[M(+k)] = v;
     const j = new Set((old.j || []).map(k => M(+k)));
-    for (const [i, n] of add) for (let q = 1; q < n; q++) j.add(M(i) + q);
+    const st = new Set(D.m3s || []);   /* 表格拆開的各條預設是不同句 */
+    for (const [i, n] of add) for (let q = 1; q < n; q++) if (!st.has(M(i) + q)) j.add(M(i) + q);
     const t = {};
     for (const [k, v] of Object.entries(old.t || {})) {
       const i = +k, n = add.get(i) || 1, b = M(i);
@@ -103,7 +112,7 @@ function validEdits(t) {
   }
   return out;
 }
-function setText(i, t) { segs[i].innerHTML = segs[i].classList.contains('tbl') ? esc(t) : fn(t); }
+function setText(i, t) { segs[i].innerHTML = segs[i].classList.contains('tbl') ? esc(t) : segs[i].classList.contains('gs') ? gfmt(t) : fn(t); }
 function applyTexts() {
   for (let i = 0; i < N; i++) {
     const want = i in edits ? edits[i] : orig[i];
