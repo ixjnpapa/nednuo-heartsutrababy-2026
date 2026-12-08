@@ -229,3 +229,12 @@ body[data-follow="off"]:not(.calmode) .ben.cur{background:var(--tint);border-col
 body[data-follow="off"]:not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
 @media(max-width:380px){.tlf span{display:none}.tlf{padding:0 9px}}
 .thm.flm{width:min(330px,calc(100vw - 16px))}
+/* 校對：移字、合併段落 */
+.ed-cf,.ed-mv{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
+.ed-cf[hidden],.ed-mv[hidden]{display:none}
+.ed-cf p{margin:0;font-size:15px;line-height:1.6}
+.mv-h{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--mute)}
+.mv-t{max-height:30vh;overflow:auto;font-size:21px;line-height:1.9;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mv-t span{cursor:pointer;border-radius:3px}
+.mv-t span.on{background:var(--acc);color:var(--bg)}
+.mv-p{margin:6px 0 0;font-size:14px;line-height:1.5}

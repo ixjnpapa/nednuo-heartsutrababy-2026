@@ -60,6 +60,24 @@ $('toc1').innerHTML = tocHtml; $('toc2').innerHTML = tocHtml;
 const segs = [...document.querySelectorAll('.seg')].sort((a, b) => a.dataset.i - b.dataset.i);   /* 表格裡的小段照念的順序，不一定是畫面上的順序 */
 const N = segs.length;
 const cum = [0]; for (let i = 0; i < N; i++) cum.push(cum[i] + W[i]);
+/* 講記本文的段落（一般段落、問、答）；校對時可以把下一段併成同一段、也可以把字移到前後句（含前後段） */
+const PARAS = [...$('body').children].filter(el => el.matches('p.para, p.q, p.a')).map(el => {
+  const box = el.matches('.para') ? el : el.querySelector(':scope > span');
+  const at = [...box.querySelectorAll(':scope > .seg')].map(e => +e.dataset.i);
+  return { el, box, type: el.matches('.para') ? 'p' : el.matches('.q') ? 'q' : 'a', at, first: at[0] };
+}).filter(P => P.at.length);
+PARAS.forEach((P, n) => { P.n = n; P.adj = n > 0 && P.el.previousElementSibling === PARAS[n - 1].el; });
+const PARA_OF = {}; PARAS.forEach(P => P.at.forEach(k => { PARA_OF[k] = P; }));
+let pm = new Set(), mv = {};          /* pm：併到上一段的段落（記它的第一個小段）；mv：移字時改到的小段（還原時一起放回） */
+const canMerge = k => { const P = PARA_OF[k]; return !!P && P.first === k && P.type === 'p' && P.adj; };
+const linked = x => !!PARA_OF[x] && !!PARA_OF[x + 1] && (PARA_OF[x] === PARA_OF[x + 1] || PARA_OF[x + 1].adj);   /* 第 x 和 x+1 小段之間可以移字 */
+function applyMerges() {
+  let tgt = null;
+  for (const P of PARAS) {
+    if (tgt && pm.has(P.first) && canMerge(P.first)) { P.at.forEach(k => tgt.box.appendChild(segs[k])); P.el.style.display = 'none'; }
+    else { P.at.forEach(k => P.box.appendChild(segs[k])); P.el.style.display = ''; tgt = P; }
+  }
+}
 
 /* ---------- timing ---------- */
 const KEY = 'xj-sync-' + (D.video || `nov-${D.series}-${D.volName || D.vol}`) + (D.segVer ? '-v' + D.segVer : '');
@@ -93,6 +111,8 @@ try {
   const s = JSON.parse(store.get(KEY) || 'null');
   if (s && Array.isArray(s.j)) joins = new Set(s.j.map(Number));
   if (s && s.t && typeof s.t === 'object') edits = validEdits(s.t);
+  if (s && Array.isArray(s.pm)) pm = new Set(s.pm.map(Number).filter(canMerge));
+  if (s && s.mv && typeof s.mv === 'object') mv = s.mv;
   if (s && s.a) {
     const loc = Object.fromEntries(Object.entries(s.a).map(([k,v]) => [+k, +v]));
     if (s.base === BASE) anchors = loc;
@@ -125,7 +145,7 @@ function applyTexts() {
     segs[i].classList.toggle('edt', i in edits);
   }
 }
-applyTexts();
+applyTexts(); applyMerges();
 const head = [], ord = []; let dur = NaN, S = [], cur = -1, player = null, ready = false, lastUser = 0, hist = [];
 const estDur = () => isFinite(dur) && dur > 0 ? dur : cum[N] / 3.2;
 function compute() {
@@ -164,9 +184,9 @@ function compute() {
   $('cnt').textContent = `已校對 ${c} / ${ord[N-1]} 句` + (ne ? `，改字 ${ne} 句` : '');
 }
 const editsOut = () => Object.fromEntries(Object.entries(edits).map(([i, t]) => [i, [orig[i], t]]));
-function save() { store.set(KEY, JSON.stringify({ v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b), t: editsOut() })); }
-function snap() { return JSON.stringify({ a: anchors, j: [...joins], e: edits }); }
-function restore(s) { const o = JSON.parse(s); const a = o.a; anchors = Object.fromEntries(Object.entries(a || {}).map(([k,v]) => [+k, +v])); joins = new Set((o.j || []).map(Number)); edits = o.e || {}; applyTexts(); }
+function save() { const o = { v: D.video, base: BASE, a: anchors, j: [...joins].sort((a,b) => a - b), t: editsOut() }; if (pm.size) o.pm = [...pm].sort((a,b) => a - b); if (Object.keys(mv).length) o.mv = mv; store.set(KEY, JSON.stringify(o)); }
+function snap() { return JSON.stringify({ a: anchors, j: [...joins], e: edits, pm: [...pm], mv }); }
+function restore(s) { const o = JSON.parse(s); const a = o.a; anchors = Object.fromEntries(Object.entries(a || {}).map(([k,v]) => [+k, +v])); joins = new Set((o.j || []).map(Number)); edits = o.e || {}; pm = new Set((o.pm || []).map(Number)); mv = o.mv || {}; applyTexts(); applyMerges(); }
 function setAnchor(i, t) {
   hist.push(snap()); if (hist.length > 200) hist.shift();
   t = Math.max(0, Math.round(t * 10) / 10);
@@ -347,7 +367,14 @@ ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
   <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
   <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
-  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
+  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edmh">開頭移到上一句</button><button class="btn sm" id="edmt">結尾移到下一句</button><button class="btn sm" id="edun">分回兩段</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
+  <div class="ed-cf" id="edcf" hidden><p id="edcfm"></p><div class="ed-row"><button class="btn sm pri" id="edcfy">合併成一段</button><button class="btn sm" id="edcfn">取消</button></div></div>
+  <div class="ed-mv" id="edmv" hidden>
+    <p class="mv-h" id="edmvh"></p>
+    <div class="mv-t" id="edmvt"></div>
+    <p class="mv-p" id="edmvp"></p>
+    <div class="ed-row"><button class="btn sm pri" id="edmvs">移過去</button><button class="btn sm" id="edmvc">取消</button></div>
+  </div>
   <div class="ed-txt" id="edtxa" hidden>
     <textarea id="edta" rows="3" aria-label="這一句的文字" spellcheck="false"></textarea>
     <div class="ed-row"><button class="btn sm pri" id="edts">儲存文字</button><button class="btn sm" id="edtc">取消</button></div>
@@ -360,11 +387,16 @@ function openEd(i) {
   document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
   edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
   const cut = $('edcut'); cut.hidden = g.length < 2;
-  if (g.length > 1) cut.innerHTML = '<span class="cut-h">要從哪裡拆開？點 ✂</span>' + g.map((k, n) => (n ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
+  if (g.length > 1) cut.innerHTML = '<span class="cut-h">要從哪裡拆開？點 ✂</span>' + g.map((k, n) => (n && segs[k].textContent ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
   $('edn').textContent = `第 ${ord[i]} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
   $('edtxa').hidden = true; $('edtr').hidden = !group(i).some(k => k in edits);
+  const len = g.map(k => segs[k].textContent).join('').length, last = g[g.length - 1];
+  $('edmh').hidden = !(i > 0 && linked(i - 1) && len >= 2);
+  $('edmt').hidden = !(last + 1 < N && linked(last) && len >= 2);
+  $('edun').hidden = !g.some(k => pm.has(k));
+  $('edmv').hidden = true; $('edcf').hidden = true;
   ed.hidden = false; edRoom(); keepVisible();
 }
 function edRoom() { document.body.style.paddingBottom = ed.hidden ? '' : (ed.offsetHeight + 16) + 'px'; }
@@ -403,15 +435,37 @@ $('eds').onclick = () => {
   applyTime(edI, v, $('edall').checked);
   closeEd();
 };
+let cfK = -1, cfHead = -1;
+function askMerge(k, keepHead) {          /* k：下一段的第一個小段 */
+  const P = PARA_OF[k];
+  if (!P || !PARA_OF[k - 1]) return flash('這裡不是講記的段落，不能合併');
+  if (P.type !== 'p') return flash('「問」「答」各自是一段，不能合併');
+  if (!P.adj) return flash('兩段中間隔著分隔線或標題，不能合併');
+  cfK = k; cfHead = keepHead;
+  $('edcfm').textContent = `第 ${ord[k - 1]} 句和第 ${ord[k]} 句在不同段落。要把這兩段合併成一段，兩句併成一句嗎？（Word 也會一起合併成一段）`;
+  $('edmv').hidden = true; $('edcut').hidden = true; $('edcf').hidden = false; edRoom(); keepVisible();
+}
+$('edcfn').onclick = () => { $('edcf').hidden = true; cutBack(); edRoom(); };
+$('edcfy').onclick = () => {
+  const k = cfK, gk = group(k); if (k < 0) return;
+  hist.push(snap()); pm.add(k); joins.add(k); for (const x of gk) delete anchors[x];
+  applyMerges(); cfK = -1; $('edcf').hidden = true;
+  afterJoin(cfHead, '兩段已合併成一段，兩句也併成一句（匯出時會一起帶出）');
+};
+$('edun').onclick = () => {
+  const i = edI, k = group(i).find(x => pm.has(x)); if (k === undefined) return;
+  hist.push(snap()); pm.delete(k); joins.delete(k); applyMerges();
+  compute(); save(); cur = -1; flash('已分回兩段'); openEd(i);
+};
 $('edjp').onclick = () => {
   const i = edI; if (i <= 0) return;
-  if (!sameP(i, i - 1)) return flash('不同段落不能合併');
+  if (!sameP(i, i - 1)) return askMerge(i, head[i - 1]);
   hist.push(snap()); joins.add(i); delete anchors[i];
   afterJoin(head[i - 1], `第 ${ord[i]} 句已併到前一句`);
 };
 $('edjn').onclick = () => {
   const i = edI, g = group(i), nx = g[g.length-1] + 1; if (nx >= N) return;
-  if (!sameP(nx, nx - 1)) return flash('不同段落不能合併');
+  if (!sameP(nx, nx - 1)) return askMerge(nx, i);
   hist.push(snap()); joins.add(nx); for (const k of group(nx)) delete anchors[k];
   afterJoin(i, `後一句已併進第 ${ord[i]} 句`);
 };
@@ -420,6 +474,79 @@ $('edcut').addEventListener('click', e => {
   const k = +c.dataset.k, h = edI; hist.push(snap()); joins.delete(k);
   afterJoin(h, `已拆開成兩句`);
 });
+let mvMode = '', mvCut = -1, mvCh = [];
+const mvPunct = /[，、；：。！？」』）〕…]/;
+const short = t => t.length > 12 ? t.slice(0, 12) + '…' : t;
+function openMove(mode) {
+  const g = group(edI); mvCh = Array.from(g.map(k => segs[k].textContent).join('')); const L = mvCh.length;
+  if (L < 2) return;
+  mvMode = mode;
+  if (mode === 'tail') { let q = -1; for (let x = L - 2; x >= 0; x--) if (mvPunct.test(mvCh[x])) { q = x + 1; break; } mvCut = q > 0 && L - q <= 40 ? q : Math.max(1, L - 10); }
+  else { let r = -1; for (let x = 0; x <= L - 2; x++) if (mvPunct.test(mvCh[x])) { r = x; break; } mvCut = r >= 0 && r <= 40 ? r : Math.min(L - 2, 9); }
+  $('edmvh').textContent = mode === 'tail' ? '點一下要從哪個字開始搬：那個字和後面的字（紅底）會移到下一句的開頭。' : '點一下要搬到哪個字為止：那個字和前面的字（紅底）會移到上一句的結尾。';
+  $('edmvt').innerHTML = mvCh.map((c, n) => `<span data-n="${n}">${esc(c)}</span>`).join('');
+  $('edcf').hidden = true; $('edtxa').hidden = true; $('edcut').hidden = true; $('edmv').hidden = false; mvPaint(); edRoom();
+  const on = $('edmvt').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function mvPaint() {
+  const ch = $('edmvt').children, tail = mvMode === 'tail';
+  for (let n = 0; n < ch.length; n++) ch[n].classList.toggle('on', tail ? n >= mvCut : n <= mvCut);
+  const g = group(edI), last = g[g.length - 1];
+  const moved = (tail ? mvCh.slice(mvCut) : mvCh.slice(0, mvCut + 1)).join('');
+  const other = tail ? last + 1 : edI - 1, cross = !sameP(tail ? last : edI - 1, other);
+  const where = tail ? `下一句（第 ${ord[edI] + 1} 句${cross ? '，在下一段' : ''}）的開頭` : `上一句（第 ${ord[edI] - 1} 句${cross ? '，在上一段' : ''}）的結尾`;
+  $('edmvp').textContent = `這 ${[...moved].length} 個字「${short(moved)}」會移到${where}。` + (cross ? 'Word 會記成：這段刪掉、那段加上。' : '');
+}
+$('edmvt').addEventListener('click', e => {
+  const sp = e.target.closest('span[data-n]'); if (!sp) return;
+  const n = +sp.dataset.n, L = mvCh.length;
+  mvCut = mvMode === 'tail' ? Math.max(1, n) : Math.min(L - 2, n); mvPaint();
+});
+const cutBack = () => { $('edcut').hidden = edI < 0 || group(edI).length < 2; };
+$('edmvc').onclick = () => { $('edmv').hidden = true; cutBack(); edRoom(); };
+$('edmh').onclick = () => openMove('head');
+$('edmt').onclick = () => openMove('tail');
+function putEdit(k, t, tag) { if (t === orig[k]) delete edits[k]; else edits[k] = t; (mv[k] = mv[k] || []).push(tag); }
+function finishMove(h, est, msg) {
+  $('edmv').hidden = true; compute(); save(); cur = -1; openEd(h);
+  if (isFinite(est)) $('edt').value = fmt1(Math.max(0, est));
+  flash(msg);
+}
+$('edmvs').onclick = () => {
+  const i = edI, g = group(i), last = g[g.length - 1];
+  const tx = g.map(k => segs[k].textContent), all = tx.join(''), L = all.length;
+  const offs = []; { let o = 0; for (const c of mvCh) { offs.push(o); o += c.length; } offs.push(o); }
+  const at = q => { let acc = 0; for (let c = 0; c < g.length; c++) { if (q < acc + tx[c].length) return [c, q - acc]; acc += tx[c].length; } return [g.length - 1, tx[g.length - 1].length]; };
+  const S0 = S.slice(), tag = Date.now();
+  hist.push(snap()); if (hist.length > 200) hist.shift();
+  if (mvMode === 'tail') {
+    const p = offs[mvCut], T = all.slice(p), nb = last + 1;
+    const [c, off] = at(p);
+    if (off === 0 && c > 0 && sameP(last, nb)) {          /* 剛好切在小段交界、又在同一段：只改分句，文字不動 */
+      const k = g[c]; joins.delete(k); joins.add(nb); delete anchors[nb];
+      return finishMove(k, NaN, `已把「${short(T)}」移到下一句。請播放確認這一句的開始時間`);
+    }
+    putEdit(g[c], tx[c].slice(0, off), tag);
+    for (let x = c + 1; x < g.length; x++) putEdit(g[x], '', tag);
+    putEdit(nb, T + segs[nb].textContent, tag);
+    applyTexts();
+    const est = S0[nb] - (S0[nb] - S0[i]) * T.length / L;
+    return finishMove(nb, est, `已把「${short(T)}」移到下一句的開頭。開始時間先估成 ${fmt1(est)}，播放確認後按「儲存」`);
+  }
+  const q = offs[mvCut + 1], H = all.slice(0, q), pa = i - 1;
+  const after = last + 1 < N ? S0[last + 1] : S0[i] + L / 3.2;
+  const [c, off] = at(q);
+  if (off === 0 && c > 0 && sameP(pa, i)) {
+    const k = g[c]; joins.add(i); joins.delete(k); delete anchors[i];
+    return finishMove(k, NaN, `已把「${short(H)}」移到上一句。請播放確認這一句的開始時間`);
+  }
+  putEdit(pa, segs[pa].textContent + H, tag);
+  for (let x = 0; x < c; x++) putEdit(g[x], '', tag);
+  putEdit(g[c], tx[c].slice(off), tag);
+  applyTexts();
+  const est = S0[i] + (after - S0[i]) * H.length / L;
+  return finishMove(i, est, `已把「${short(H)}」移到上一句的結尾。這一句的開始時間先估成 ${fmt1(est)}，播放確認後按「儲存」`);
+};
 $('edtx').onclick = () => {
   const g = group(edI); $('edta').value = g.map(k => segs[k].textContent).join('');
   $('edtxa').hidden = false; $('edta').focus();
@@ -454,7 +581,12 @@ $('edts').onclick = () => {
   flash(`第 ${ord[h]} 句的文字已修改（匯出時會一起帶出）`); openEd(h);
 };
 $('edtr').onclick = () => {
-  const h = edI; hist.push(snap()); group(h).forEach(k => delete edits[k]);
+  const h = edI; hist.push(snap());
+  const set = new Set(group(h)), todo = [...set];
+  while (todo.length) { const k = todo.pop(); for (const t of (mv[k] || [])) for (const [j, ts] of Object.entries(mv)) if (ts.includes(t) && !set.has(+j)) { set.add(+j); todo.push(+j); } }
+  const more = set.size > group(h).length;
+  set.forEach(k => { delete edits[k]; delete mv[k]; });
+  if (more) { applyTexts(); compute(); save(); cur = -1; flash('已還原：移過的字也放回原處了'); return openEd(h); }
   applyTexts(); compute(); save(); cur = -1; flash(`第 ${ord[h]} 句已還原成原文`); openEd(h);
 };
 $('edd').onclick = () => { if (edI in anchors) { hist.push(snap()); delete anchors[edI]; compute(); save(); cur = -1; flash(`已刪除第 ${ord[edI]} 句的校對點`); } closeEd(); };
@@ -515,12 +647,12 @@ $('nextb').onclick = () => {
 }
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
-const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); return JSON.stringify(o); };
+const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); if (pm.size) o.pm = [...pm].sort((a,b) => a - b); return JSON.stringify(o); };
 $('exp').onclick = () => { $('io').hidden = false; $('iot').value = exportText(); flash('時間表在下面，可以按「複製」傳給 Claude'); };
 $('imp').onclick = () => { $('io').hidden = false; $('iot').value = ''; $('iot').focus(); flash('把時間表貼進框裡，再按「套用」'); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('iot').value); flash('已複製'); } catch(e) { $('iot').select(); flash('請長按框內文字手動複製'); } };
 $('apply').onclick = () => {
-  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(snap()); if (Array.isArray(o.j)) joins = new Set(o.j.map(Number)); if (o.t) { edits = validEdits(o.t); applyTexts(); } anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
+  try { const o = JSON.parse($('iot').value); if (!o || typeof o.a !== 'object') throw 0; hist.push(snap()); if (Array.isArray(o.j)) joins = new Set(o.j.map(Number)); if (o.t) { edits = validEdits(o.t); applyTexts(); } if (Array.isArray(o.pm)) { pm = new Set(o.pm.map(Number).filter(canMerge)); applyMerges(); } anchors = Object.fromEntries(Object.entries(o.a).map(([k,v]) => [+k, +v]).filter(([k,v]) => k >= 0 && k < N && isFinite(v))); compute(); save(); cur = -1; flash(`已套用 ${Object.keys(anchors).length} 段`); }
   catch(e) { flash('格式不對，請貼上完整的時間表'); }
 };
 let clrArm = 0;

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <script>(function(){var t='sepia';try{t=localStorage.getItem('xj-theme')||'sepia'}catch(e){}if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';document.documentElement.dataset.theme=t})()</script>
-<link rel="stylesheet" href="assets/reader.css?v=39">
+<link rel="stylesheet" href="assets/reader.css?v=40">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -33,15 +33,11 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <body class="home">
 
 <style>
-.hthm{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top, 0px));right:calc(12px + env(safe-area-inset-right, 0px));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgb(255 248 231 / .45);border-radius:50%;background:rgb(12 22 90 / .4);color:#fff8e7;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.hthm:hover{background:rgb(255 255 255 / .18)}
-.hthm:focus-visible{outline:3px solid #f3cf6b;outline-offset:2px}
-.hthm svg{display:block}
 .hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/clamp(160px,14vw,220px) auto,radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(20px,2.6vw,30px)}
 .hero-in{position:relative;max-width:1100px;margin:0 auto;text-align:center}
 .hpanel{display:inline-block;position:relative;margin:0;font-size:clamp(40px,7.4vw,74px);line-height:1.15;letter-spacing:.18em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .42em .3em .6em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
-.kicker{margin:20px 0 0;font-size:clamp(17px,2.2vw,22px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
+.kicker{margin:20px 0 0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
 .lead{margin:6px 0 20px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
 .search{position:relative;max-width:640px;margin:0 auto;text-align:left}
@@ -51,13 +47,9 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .search input:focus-visible{box-shadow:0 0 0 3px var(--foil),0 10px 30px rgb(0 0 30 / .35)}
 .search .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
 .search .qx[hidden]{display:none}
-.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;font-family:var(--sans);font-size:14px}
-.stats span{padding:6px 12px;border-radius:999px;background:rgb(255 255 255 / .13);border:1px solid rgb(255 255 255 / .22)}
-.stats b{font-variant-numeric:tabular-nums}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
-  <button class="hthm" id="hthb" type="button" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <div class="hero-in">
     <h1 class="hpanel">心經講記</h1>
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
@@ -68,7 +60,6 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
         <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
         <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
       </form>
-      <div class="stats" id="stats"></div>
     </div>
   </div>
 </header>
@@ -88,6 +79,8 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .cont:hover{border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
 .cont:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .spacer{height:28px}
+body.searching .cont,body.searching .spacer{display:none}
+body.searching .results{margin-top:22px}
 </style>
 <main class="main">
   <a class="cont" id="cont" hidden></a>
@@ -98,6 +91,35 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .results[hidden]{display:none}
 .results .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-family:var(--sans);font-size:15px;color:var(--mute);margin:0 2px 12px}
 .results .rh b{color:var(--ink);font-size:18px}
+.results .rh .tocb{font-size:15px}
+.rcard,.rser{scroll-margin-top:84px}
+.sbar{position:fixed;z-index:35;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top, 0px)) max(4vw,12px) 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgb(0 0 0 / .12)}
+.sbar[hidden]{display:none}
+.sbar-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:6px}
+.sb-q{flex:1;min-width:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-family:var(--sans);font-size:15px;cursor:pointer;text-align:left}
+.sb-q svg{flex:none;color:var(--mute)}
+.sb-q span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-b{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-family:var(--sans);font-size:15px;cursor:pointer}
+.sb-b.sb-i{padding:0}
+.sb-q:hover,.sb-b:hover{background:var(--tint)}
+.sb-q:focus-visible,.sb-b:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.tsh{position:fixed;inset:0;z-index:50}
+.tsh[hidden]{display:none}
+.tsh-bg{position:absolute;inset:0;background:rgb(0 0 0 / .45)}
+.tsh-pn{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgb(0 0 0 / .35);padding-bottom:env(safe-area-inset-bottom, 0px)}
+@media(min-width:760px){.tsh-pn{top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:20px}}
+.tsh-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 4px}
+.tsh-hd h3{margin:0;font-size:22px}
+.tsh-tip{margin:0 18px 8px;font-family:var(--sans);font-size:14px;color:var(--mute)}
+.tsh-bd{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px 20px}
+.tsh-s{margin:10px 0 16px}
+.tsh-s h4{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;font-size:19px}
+.tsh-s h4 small{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--mute)}
+.tsh-vs{display:flex;flex-wrap:wrap;gap:8px}
+.tsh-vs button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.tsh-vs button b{font-family:var(--sans);font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--maroon);color:#fbefe4}
+.tsh-vs button:hover{background:var(--tint)}
+.tsh-vs button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .rcard{position:relative;border-radius:16px;background:var(--card);border:1px solid var(--edge);overflow:hidden;transition:box-shadow .2s ease}
 .rcard.open{grid-column:1/-1;box-shadow:0 10px 28px rgb(40 15 8 / .12)}
@@ -156,10 +178,27 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 </style>
   <section class="results" id="results" hidden aria-live="polite"></section>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="sbar" id="sbar" hidden>
+    <div class="sbar-in">
+      <button type="button" class="sb-q" id="sbq" title="回到搜尋欄修改"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg><span id="sbqt"></span></button>
+      <button type="button" class="sb-b" id="sbtoc" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>目錄</button>
+      <button type="button" class="sb-b sb-i" id="sbtop" title="回到最上面" aria-label="回到最上面"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+      <button type="button" class="sb-b sb-i" id="sbx" title="清除搜尋" aria-label="清除搜尋"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="tsh" id="tsh" hidden role="dialog" aria-modal="true" aria-labelledby="tsht">
+    <div class="tsh-bg" data-tclose></div>
+    <div class="tsh-pn">
+      <div class="tsh-hd"><h3 id="tsht">目錄</h3><button type="button" class="sb-b sb-i" data-tclose aria-label="關閉目錄"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="tsh-tip">點卷名，直接打開那一卷的句子。</p>
+      <div class="tsh-bd" id="tshbd"></div>
+    </div>
+  </div>
 
 <style>
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
 .sec-h h2{margin:0;font-size:28px}
+.sec-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
 .only{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:15px;color:var(--mute);min-height:44px;cursor:pointer}
 .only input{width:20px;height:20px;accent-color:var(--maroon)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
@@ -211,7 +250,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><h2 id="sh">系列</h2><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div>
+    <div class="sec-h"><h2 id="sh">系列</h2><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>底色</button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
@@ -241,9 +280,6 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { retur
 const fmt = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`; };
 const pages = new Map(); C.series.forEach(s => s.vols.forEach(v => pages.set(v.p, { s, v })));
 
-/* 統計 */
-const live = C.series.filter(s => s.vols.length).length;
-$('stats').innerHTML = `<span>已上線 <b>${C.live}</b> 卷</span><span><b>${C.series.length}</b> 個系列・${live} 個已開放</span><span>可全文搜尋</span>`;
 
 /* 繼續觀看 */
 let last = null; try { last = JSON.parse(store.get('xj-last') || 'null'); } catch (e) {}
@@ -349,10 +385,10 @@ let qT = 0, RG = [], RS = [], openK = -1, lastRaw = '';
 async function search() {
   const raw = $('q').value.trim(); $('qx').hidden = !raw;
   const box = $('results');
-  if (!raw) { box.hidden = true; box.innerHTML = ''; RG = []; RS = []; return; }
+  if (!raw) { box.hidden = true; box.innerHTML = ''; RG = []; RS = []; document.body.classList.remove('searching'); updBar(); return; }
   const keys = raw.split(/\s+/).map(k => norm(k).out).filter(Boolean);
-  if (!keys.length) { box.hidden = true; return; }
-  box.hidden = false;
+  if (!keys.length) { box.hidden = true; document.body.classList.remove('searching'); updBar(); return; }
+  box.hidden = false; document.body.classList.add('searching');
   if (!Object.keys(IDX).length) box.innerHTML = '<div class="rh"><span>載入講記文字中…</span></div>';
   await loadAll();
   if ($('q').value.trim() !== raw) return;
@@ -386,7 +422,7 @@ function renderResults() {
           <div class="pv">${snippet(g.hits[0])}</div>
         </button><button type="button" class="vcp" data-cpv="${k}" aria-label="複製這一卷 ${g.hits.length} 句" title="複製這一卷">${CPI}${g.hits.length} 句</button>
         <div class="rbody" id="rh-${k}" hidden><ol class="hits"></ol></div></article>`; };
-  box.innerHTML = `<div class="rh"><span><b>找到 ${total} 句</b>${RG.length ? `，${RS.length > 1 ? `${RS.length} 個系列、` : ''}${RG.length} 卷` : ''}　「${esc(lastRaw)}」</span>${RG.length > 1 ? '<span>點卡片看那一卷的句子</span>' : ''}</div>`
+  box.innerHTML = `<div class="rh"><span><b>找到 ${total} 句</b>${RG.length ? `，${RS.length > 1 ? `${RS.length} 個系列、` : ''}${RG.length} 卷` : ''}　「${esc(lastRaw)}」</span>${RG.length > 1 ? '<button type="button" class="rb tocb" data-toc aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>目錄：直接跳到某一卷</button>' : ''}</div>`
     + (RG.length ? `<div class="rctl">
         <span class="rctl-g"><span class="rctl-l">關鍵字前後</span><span class="segs" role="radiogroup" aria-label="關鍵字前後顯示幾個字">${CTXS.map(n => `<button type="button" role="radio" data-ctx="${n}" aria-checked="${n === ctxN}">${n ? n + '字' : '整句'}</button>`).join('')}</span></span>
         <span class="rctl-g"><span class="rctl-l">字體</span><button type="button" class="rb" data-fs="-1" aria-label="搜尋結果字縮小">A−</button><button type="button" class="rb" data-fs="1" aria-label="搜尋結果字放大">A＋</button></span>
@@ -400,10 +436,11 @@ function renderResults() {
       }).join('')
       : '<p class="more">沒有找到。可以試試換個說法，或只輸入兩三個字。</p>');
   if (openK >= 0) { const k = openK; openK = -1; openR(k, true); }
+  updBar();
 }
-function openR(k, keep) {
+function openR(k, keep, ensure) {
   document.querySelectorAll('.rcard').forEach(c => {
-    const on = +c.dataset.k === k && !c.classList.contains('open');
+    const on = +c.dataset.k === k && (ensure || !c.classList.contains('open'));
     c.classList.toggle('open', on); c.querySelector('.rcard-h').setAttribute('aria-expanded', on);
     c.querySelector('.rbody').hidden = !on; const ol = c.querySelector('.hits');
     if (on && !ol.childElementCount) {
@@ -477,6 +514,7 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; c
 $('results').addEventListener('click', e => {
   const h = e.target.closest('.rcard-h'); if (h) return openR(+h.closest('.rcard').dataset.k);
   const tm = e.target.closest('[data-thm]'); if (tm) return thmMenu.open(tm);
+  if (e.target.closest('[data-toc]')) return openToc();
   const c = e.target.closest('[data-ctx]'); if (c) { ctxN = +c.dataset.ctx; store.set('xj-sctx2', ctxN); return renderResults(); }
   const f = e.target.closest('[data-fs]');
   if (f) { const i = RFS.indexOf(rfs) + +f.dataset.fs; rfs = RFS[Math.max(0, Math.min(RFS.length - 1, i))]; store.set('xj-sfs', rfs); $('results').style.setProperty('--rfs', rfs + 'px'); return; }
@@ -491,6 +529,42 @@ $('results').addEventListener('click', e => {
 $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); });
 $('q').addEventListener('focus', () => { loadAll(); }, { once: true });
 $('qx').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
+/* 往下看結果時，上方的搜尋列：改搜尋字、目錄、回到最上面、清除 */
+let sVis = true;
+function updBar() {
+  const on = !$('results').hidden && RG.length > 0 && !sVis;
+  $('sbar').hidden = !on;
+  if (on) $('sbqt').textContent = `「${lastRaw}」${RG.reduce((n, g) => n + g.hits.length, 0)} 句`;
+  $('sbtoc').hidden = RG.length < 2;
+}
+if (window.IntersectionObserver) new IntersectionObserver(es => { sVis = es[0].isIntersecting; updBar(); }).observe(document.querySelector('form.search'));
+const toTop = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+$('sbq').addEventListener('click', () => { scrollTo({ top: 0 }); $('q').focus(); });
+$('sbtop').addEventListener('click', toTop);
+$('sbx').addEventListener('click', () => { $('q').value = ''; search(); scrollTo({ top: 0 }); });
+$('sbtoc').addEventListener('click', () => openToc());
+/* 目錄：依系列列出每一卷（幾句），點了就打開那一卷 */
+let tocFrom = null;
+function openToc() {
+  tocFrom = document.activeElement;
+  $('tsht').textContent = `「${lastRaw}」的目錄`;
+  $('tshbd').innerHTML = RS.map(sg => {
+    const n = sg.ks.reduce((m, k) => m + RG[k].hits.length, 0);
+    return `<section class="tsh-s"><h4>${esc(sg.s.name)}<small>${n} 句・${sg.ks.length} 卷</small></h4><div class="tsh-vs">${sg.ks.map(k => `<button type="button" data-go="${k}">${vname(RG[k].v.n)}<b>${RG[k].hits.length}</b></button>`).join('')}</div></section>`;
+  }).join('');
+  $('tsh').hidden = false; document.documentElement.style.overflow = 'hidden';
+  $('tsh').querySelector('[data-tclose].sb-b').focus();
+}
+function closeToc(back) { $('tsh').hidden = true; document.documentElement.style.overflow = ''; if (back && tocFrom) tocFrom.focus(); }
+$('tsh').addEventListener('click', e => {
+  if (e.target.closest('[data-tclose]')) return closeToc(true);
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const k = +b.dataset.go; closeToc(false);
+  openR(k, true, true);
+  const c = document.querySelector(`.rcard[data-k="${k}"]`);
+  if (c) { c.scrollIntoView({ block: 'start' }); c.querySelector('.rcard-h').focus({ preventScroll: true }); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('tsh').hidden) closeToc(true); });
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
 }
 </script>
