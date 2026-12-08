@@ -681,9 +681,10 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   $('fsp').after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
-  const mark = () => menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur()));
+  const ct = menu.querySelector('.thm-ct');
+  const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); };
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
   tb.onclick = e => {
     e.stopPropagation();
@@ -695,6 +696,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   };
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
     de.dataset.theme = k || 'sepia';
     store.set('xj-theme', k); close();

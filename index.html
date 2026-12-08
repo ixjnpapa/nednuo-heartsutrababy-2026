@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>(function(){var t='sepia';try{t=localStorage.getItem('xj-theme')||'sepia'}catch(e){}if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';document.documentElement.dataset.theme=t})()</script>
-<link rel="stylesheet" href="assets/reader.css?v=40">
+<script>(function(){var t='sepia',c='';try{t=localStorage.getItem('xj-theme')||'sepia';c=localStorage.getItem('xj-contrast')||''}catch(e){}if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';var d=document.documentElement;d.dataset.theme=t;if(c==='hi')d.dataset.contrast='hi'})()</script>
+<link rel="stylesheet" href="assets/reader.css?v=41">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -53,7 +53,7 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
   <div class="hero-in">
     <h1 class="hpanel">心經講記</h1>
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
-    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡。</p>
+    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡</p>
     <div class="htools">
       <form class="search" role="search" onsubmit="return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -145,7 +145,12 @@ body.searching .results{margin-top:22px}
 .rcard .hits a{flex:1;min-width:0;display:block;padding:12px 6px;color:var(--ink);text-decoration:none;border-radius:10px}
 .rcard .hits a:hover{background:var(--tint)}
 .rcard .hits a:focus-visible{outline:3px solid var(--gold)}
-.rcard .hits .no{font-family:var(--sans);font-size:13px;line-height:calc(var(--rfs,18px) * 1.7);color:var(--mute);font-variant-numeric:tabular-nums}
+.rcard .hits .no{font-family:var(--sans);font-size:max(15px,calc(var(--rfs,18px) * .9));font-weight:600;line-height:calc(var(--rfs,18px) * 1.7);color:var(--mute);font-variant-numeric:tabular-nums}
+@media(min-width:700px){
+  .rcard .hits .lc{width:auto;min-width:78px;flex-direction:row;justify-content:flex-end;gap:2px;padding:calc(12px + var(--rfs,18px) * .85 - 18px) 4px 0 0}
+  .rcard .hits .no{line-height:36px}
+  .rcard .hits .hc{width:38px;height:36px}
+}
 .rcard .hits .tx{font-size:var(--rfs,18px);line-height:1.7}
 .results mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .results .more{margin:10px 2px 0;font-size:15px;color:var(--mute)}
@@ -427,7 +432,7 @@ function renderResults() {
         <span class="rctl-g"><span class="rctl-l">關鍵字前後</span><span class="segs" role="radiogroup" aria-label="關鍵字前後顯示幾個字">${CTXS.map(n => `<button type="button" role="radio" data-ctx="${n}" aria-checked="${n === ctxN}">${n ? n + '字' : '整句'}</button>`).join('')}</span></span>
         <span class="rctl-g"><span class="rctl-l">字體</span><button type="button" class="rb" data-fs="-1" aria-label="搜尋結果字縮小">A−</button><button type="button" class="rb" data-fs="1" aria-label="搜尋結果字放大">A＋</button></span>
         <span class="rctl-g"><span class="rctl-l">底色</span><button type="button" class="rb" data-thm aria-label="底色" title="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span>
-        <span class="rctl-g"><button type="button" class="rb cp" data-cp="all">${CPI}複製全部 ${total} 句</button>
+        <span class="rctl-g"><button type="button" class="rb cp" data-cp="all" aria-label="複製全部 ${total} 句" title="複製全部">${CPI}全部 ${total} 句</button>
         <button type="button" class="csw" role="switch" aria-checked="${cite}" data-cite><span class="csw-t" aria-hidden="true"><span class="csw-k"></span></span>複製時附出處</button></span>
       </div>` + RS.map((sg, si) => {
         const n = sg.ks.reduce((m, k) => m + RG[k].hits.length, 0);
@@ -489,20 +494,24 @@ const thmMenu = (() => {
   const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff']];
   const de = document.documentElement, cur = () => de.dataset.theme || 'sepia';
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '底色');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button type="button" role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button type="button" role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
+  const ct = menu.querySelector('.thm-ct');
   let opener = null;
   const close = () => { menu.hidden = true; if (opener) opener.setAttribute('aria-expanded', 'false'); opener = null; };
   const open = b => {
     if (!menu.hidden && opener === b) return close();
     close(); opener = b; b.setAttribute('aria-expanded', 'true');
-    menu.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x.dataset.k === cur()));
+    menu.querySelectorAll('button[data-k]').forEach(x => x.setAttribute('aria-checked', x.dataset.k === cur()));
+    ct.setAttribute('aria-checked', de.dataset.contrast === 'hi');
     menu.hidden = false;
     const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
     menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
   };
-  menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; de.dataset.theme = b.dataset.k; store.set('xj-theme', b.dataset.k); const o = opener; close(); if (o) o.focus(); };
+  menu.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
+    de.dataset.theme = b.dataset.k; store.set('xj-theme', b.dataset.k); const o = opener; close(); if (o) o.focus(); };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !(opener && opener.contains(e.target))) close(); });
   addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { const o = opener; close(); if (o) o.focus(); } });
