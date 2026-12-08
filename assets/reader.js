@@ -37,7 +37,8 @@ for (const b of D.blocks) {
     html += `<section class="ben${b.t === 'ben' ? ' timed' : ''}" id="${id}"><div class="ben-h">本文${D.benSource ? ` <span class="src">出自${esc(D.benSource)}</span>` : ''} <span>${esc(range(b.ref))}</span></div>${inner}</section>`;
     continue;
   }
-  if (b.t === 'hr') { html += '<hr class="sep">'; continue; }          /* Word 裡的「————」分隔線 */
+  if (b.t === 'hr') { html += '<hr class="sep">'; continue; }
+  if (b.t === 'note') { html += `<p class="enote">${esc(b.text)}</p>`; continue; }   /* 編者說明（例如語音檔重複段落）：只顯示、不計時 */          /* Word 裡的「————」分隔線 */
   if (b.t === 'h') {                                                    /* 分名，例如【持經功德分第十五】，也放進上方的快速跳轉 */
     const id = 'sec' + (toc.length + 1); toc.push([id, b.segs.join('').replace(/[【】]/g, '')]);
     html += `<h3 class="sec" id="${id}">${spans(b.segs)}</h3>`; continue;
