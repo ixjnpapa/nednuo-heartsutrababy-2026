@@ -199,7 +199,10 @@ function idxAt(t) { let lo = 0, hi = N - 1, r = 0; while (lo <= hi) { const m = 
 const side = $('side');
 const phoneW = () => !matchMedia('(min-width:900px)').matches;
 const vidH = () => { const v = document.querySelector('.vid'); return v ? v.offsetHeight : 0; };
-const stick = () => (!phoneW() && !document.body.classList.contains('lay-top')) ? 0
+/* 手機橫放（高度很矮）：影片在左、文字在右，跟電腦一樣左右排 */
+const LAND = '(max-width:899px) and (orientation:landscape) and (max-height:540px)';
+const sideBy = () => !phoneW() || matchMedia(LAND).matches;
+const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains('lay-top'))) ? 0
   : side.getBoundingClientRect().height - (phoneW() && document.body.classList.contains('v-hide') ? vidH() : 0);
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);

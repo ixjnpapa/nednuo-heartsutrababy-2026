@@ -251,3 +251,11 @@ html[data-contrast="hi"][data-theme="gray"]{--ink:#ededee;--mute:#c6c9ce}
 .thm-ct[aria-checked="true"] .tsw-k{transform:translateX(16px)}
 @media(prefers-reduced-motion:reduce){.tsw,.tsw-k{transition:none}}
 .thm{max-width:min(340px,calc(100vw - 16px))}
+/* 手機橫放：影片固定在左欄，文字在右欄可以一直往下捲（不再被影片佔滿整個畫面） */
+@media(max-width:899px) and (orientation:landscape) and (max-height:540px){
+  .wrap{display:grid;grid-template-columns:minmax(250px,42vw) minmax(0,1fr);gap:20px;padding:0 max(env(safe-area-inset-right,0px),12px) 48px max(env(safe-area-inset-left,0px),12px)}
+  .side,body.v-hide .side{position:sticky;top:0;align-self:start;margin:0;padding:8px 0;border:0;max-height:100vh;max-height:100dvh;overflow:auto;overscroll-behavior:contain}
+  .vid{margin:0;border-radius:8px;overflow:hidden}
+  .tlb{display:none!important}
+  .txt{padding-top:10px}
+}
