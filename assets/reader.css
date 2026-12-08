@@ -257,5 +257,4 @@ html[data-contrast="hi"][data-theme="gray"]{--ink:#ededee;--mute:#c6c9ce}
   .vid{aspect-ratio:auto;height:min(62vh,56.25vw)}
   .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(62vh,56.25vw) * 16 / 9));transform:translateX(-50%)}
   .tlb{display:none!important}
-  .wrap{padding-left:max(env(safe-area-inset-left,0px),16px);padding-right:max(env(safe-area-inset-right,0px),16px)}
 }
