@@ -238,9 +238,7 @@ a.tile.cal-part{background-image:linear-gradient(var(--gold),var(--gold));backgr
 .legend i.done{border:1.5px solid var(--tilefg)}
 .legend i.part,.legend i.none{border:1.5px dashed color-mix(in srgb,var(--tilefg) 70%,transparent)}
 .legend i.part{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:3px calc(100% - 3px);background-size:6px 2px}
-.tile.seen::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .tile.last{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 38%,transparent)}
-.tile.seen::after{background:var(--gold)}
 .tiles.dt{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
 .tiles.dt .tile{font-size:17px}
 a.tile.nv{border:1.5px solid color-mix(in srgb,var(--tilefg) 45%,transparent)}
@@ -313,15 +311,15 @@ function tiles(s) {
   const nums = onlyBox.checked && s.vols.length ? s.slots.filter(n => have.has(n)) : s.slots;
   const hasNv = s.vols.some(v => v.nv);
   const legend = s.vols.length
-    ? `<div class="legend"><span><i class="done"></i>時間已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>時間為自動推估</span>${hasNv ? '<span><i class="nv"></i>無影片，只有文字稿</span>' : ''}</div>`
+    ? `<div class="legend"><span><i class="done"></i>已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>未校對</span>${hasNv ? '<span><i class="nv"></i>無影片，只有文字稿</span>' : ''}</div>`
     : `<div class="legend"><span>整理中，先列出全部 ${s.total} 卷，完成後會陸續上線。</span></div>`;
   return nums.map(n => {
     const v = have.get(n);
     if (!v) return `<span class="tile" aria-hidden="true">${n}</span>`;
-    if (v.nv) return `<a class="${['tile', 'nv', seen.has(v.p) ? 'seen' : ''].join(' ')}" href="${esc(v.p)}" title="沒有影片，只有文字稿" aria-label="${esc(s.name)} ${vname(n)}，沒有影片，只有文字稿${seen.has(v.p) ? '，看過' : ''}">${n}<small>無影片</small></a>`;
+    if (v.nv) return `<a class="${['tile', 'nv', ''].join(' ')}" href="${esc(v.p)}" title="沒有影片，只有文字稿" aria-label="${esc(s.name)} ${vname(n)}，沒有影片，只有文字稿${seen.has(v.p) ? '，看過' : ''}">${n}<small>無影片</small></a>`;
     const f = calib(v), st = f >= .9 ? 'done' : f > 0 ? 'part' : 'none';
-    const word = st === 'done' ? '時間已校對' : st === 'part' ? `時間校對中（${Math.round(f * 100)}%）` : '時間為自動推估';
-    const cls = ['tile', 'cal-' + st, seen.has(v.p) ? 'seen' : '', last && last.p === v.p ? 'last' : ''].join(' ');
+    const word = st === 'done' ? '已校對' : st === 'part' ? `校對中（${Math.round(f * 100)}%）` : '未校對';
+    const cls = ['tile', 'cal-' + st, '', last && last.p === v.p ? 'last' : ''].join(' ');
     return `<a class="${cls}" href="${esc(v.p)}"${st === 'part' ? ` style="--f:${f.toFixed(2)}"` : ''} title="${word}" aria-label="${esc(s.name)} ${vname(n)}，${word}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
   }).join('') + legend;
 }
