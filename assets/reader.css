@@ -282,11 +282,11 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 .thm button svg{flex:none}
 .thm-tt{margin:4px 12px 4px;font-size:13px;font-weight:600;color:var(--mute)}
 /* 不反白：校對模式以外都不顯示目前這句的底色 */
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"]):not(.calmode) span.seg.cur,body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"]):not(.calmode) div.seg.cur{background:none}
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"]):not(.calmode) .ben.cur{background:var(--tint);border-color:var(--line)}
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"]):not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) span.seg.cur,body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) div.seg.cur{background:none}
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .ben.cur{background:var(--tint);border-color:var(--line)}
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
 /* 底線捲動：目前這句畫底線代替反白 */
-body[data-follow="plain"]:not(.calmode) span.seg.cur,body[data-follow="plain"]:not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
+body:is([data-follow="plain"],[data-follow="ul"]):not(.calmode) span.seg.cur,body:is([data-follow="plain"],[data-follow="ul"]):not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
 @media(max-width:380px){.tlf span{display:none}.tlf{padding:0 9px}}
 .thm.flm{width:min(330px,calc(100vw - 16px))}
 /* 校對：移字、合併段落 */

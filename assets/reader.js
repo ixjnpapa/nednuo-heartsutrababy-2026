@@ -208,7 +208,7 @@ const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains(
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
-const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '畫底線（不反白），畫面跟著捲動', '底線捲動'], ['bare', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['off', '不反白，畫面也不動', '不反白']];
+const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '畫底線，畫面跟著捲動', '底線捲動'], ['bare', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['ul', '畫底線，畫面不動', '只底線'], ['off', '不反白，畫面也不動', '不反白']];
 const SCROLLS = m => m === 'scroll' || m === 'plain' || m === 'bare';
 /* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
 let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
@@ -253,6 +253,7 @@ document.querySelector('.vid').after(tl);
 const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
 {
   const IC = {
+    ul: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14" stroke-width="1.8"/><path d="M5 15h14" stroke-width="3"/></svg>',
     bare: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7" stroke-dasharray="2 3"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
     plain: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9" stroke-width="1.6"/><path d="M4 12.5h9" stroke-width="2.6"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
     scroll: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
@@ -263,7 +264,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   $('vhb').before(fb);
   const menu = document.createElement('div'); menu.className = 'thm flm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '影片播放時');
   menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + FOLLOW.map(([k, name]) => `<button role="menuitemradio" data-k="${k}">${IC[k]}${name}</button>`).join('')
-    + '<p class="thm-tip">選「只反白」或「不反白，畫面也不動」，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
+    + '<p class="thm-tip">選「畫面不動」的三種，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
   document.body.appendChild(menu);
   const show = () => {
     const m = fm(), f = FOLLOW.find(x => x[0] === m);
