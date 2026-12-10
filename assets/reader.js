@@ -639,12 +639,12 @@ $('nextb').onclick = () => {
 };
 /* 跳到還沒校對的地方：最後一個校對點的下一句 */
 {
-  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '跳到未校處';
+  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '跳到第一句未校';
   $('back5').before(jb);
   jb.onclick = () => {
-    const ks = Object.keys(anchors).map(Number);
-    let i = ks.length ? Math.max(...ks) + 1 : 0;
-    while (i < N && head[i] !== i) i++;
+    /* 從頭找第一句還沒校對的（不是最後校到的下一句），方便全卷確認時補漏 */
+    let i = 0;
+    while (i < N && (head[i] !== i || i in anchors)) i++;
     if (i >= N) return flash('全部都校對過了');
     lastUser = 0; follow(segs[i], true);
     document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
