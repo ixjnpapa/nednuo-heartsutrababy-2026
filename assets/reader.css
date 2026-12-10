@@ -341,3 +341,21 @@ html[data-ulc="lav"]{--ulc:#7b62a8}html:is([data-theme="black"],[data-theme="gra
 .ulc[data-c="teal"]{--sw:#2e8a7e}html:is([data-theme="black"],[data-theme="gray"]) .ulc[data-c="teal"]{--sw:#62c2b4}
 .ulc[data-c="sky"]{--sw:#3a75b0}html:is([data-theme="black"],[data-theme="gray"]) .ulc[data-c="sky"]{--sw:#80b6e6}
 .ulc[data-c="lav"]{--sw:#7b62a8}html:is([data-theme="black"],[data-theme="gray"]) .ulc[data-c="lav"]{--sw:#b7a2dc}
+/* 反白顏色（淺底／深底）；gold＝各底色原本的反白 */
+html[data-theme][data-hlc="peach"]{--hl:#f7cfa8}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="peach"]{--hl:#6a4526}
+html[data-theme][data-hlc="rose"]{--hl:#f3c9cc}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="rose"]{--hl:#643a40}
+html[data-theme][data-hlc="green"]{--hl:#d4e8b6}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="green"]{--hl:#3c5626}
+html[data-theme][data-hlc="mint"]{--hl:#c3e6dc}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="mint"]{--hl:#27544c}
+html[data-theme][data-hlc="blue"]{--hl:#cadff3}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="blue"]{--hl:#2b4766}
+html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data-theme="gray"])[data-hlc="lav"]{--hl:#45395f}
+.hlc[data-h="gold"]{--sw:#f0cf78}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="gold"]{--sw:#5a4714}
+.hlc[data-h="peach"]{--sw:#f7cfa8}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="peach"]{--sw:#6a4526}
+.hlc[data-h="rose"]{--sw:#f3c9cc}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="rose"]{--sw:#643a40}
+.hlc[data-h="green"]{--sw:#d4e8b6}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="green"]{--sw:#3c5626}
+.hlc[data-h="mint"]{--sw:#c3e6dc}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="mint"]{--sw:#27544c}
+.hlc[data-h="blue"]{--sw:#cadff3}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="blue"]{--sw:#2b4766}
+.hlc[data-h="lav"]{--sw:#ddd2f1}html:is([data-theme="black"],[data-theme="gray"]) .hlc[data-h="lav"]{--sw:#45395f}
+.thm .hlc i{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
+.thm .hlc{border-radius:9px}
+.ulc-r2{border-top:0;margin-top:0}
+.thm{max-height:calc(100dvh - 16px);overflow:auto}
