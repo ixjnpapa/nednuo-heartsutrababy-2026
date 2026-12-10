@@ -398,6 +398,7 @@ ed.innerHTML = `<div class="ed-in">
 </div>`;
 document.body.appendChild(ed);
 let edI = -1;
+let fitR2 = () => {};
 function openEd(i) {
   document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
   edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
@@ -412,7 +413,7 @@ function openEd(i) {
   $('edmt').hidden = !(last + 1 < N && linked(last) && len >= 2);
   $('edun').hidden = !g.some(k => pm.has(k));
   $('edmv').hidden = true; $('edcf').hidden = true;
-  ed.hidden = false; edRoom(); keepVisible();
+  ed.hidden = false; fitR2(); edRoom(); keepVisible();
 }
 function edRoom() { document.body.style.paddingBottom = ed.hidden ? '' : (ed.offsetHeight + 16) + 'px'; }
 function keepVisible() {
@@ -426,7 +427,7 @@ function placeEd() {
   const side = $('side'), txt = $('txt');
   const two = innerWidth >= 900 && !document.body.classList.contains('lay-top') && side && txt;
   ed.classList.toggle('ed-r', !!two);
-  ed.style.left = two ? Math.max(0, txt.getBoundingClientRect().left - 20) + 'px' : '';
+  ed.style.left = two ? Math.max(0, side.getBoundingClientRect().right + 12) + 'px' : '';   /* 從左欄右邊開始，面板寬一點才排得下兩排 */
 }
 addEventListener('resize', placeEd);
 if (window.ResizeObserver) { new ResizeObserver(edRoom).observe(ed); const ro = new ResizeObserver(placeEd); ['side', 'txt'].forEach(id => $(id) && ro.observe($(id))); }
@@ -682,6 +683,16 @@ if (EDIT) {
   top.className = 'ed-top'; row1.classList.add('r1'); row2.classList.add('r2');
   row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub);
   const jb = $('jumpb'); jb.className = 'btn sm'; $('eds').after(jb);      /* 至未校：放在儲存右邊 */
+  /* 第二排塞不下時改用短字（按鈕上滑鼠停一下會顯示完整說明），永遠維持兩排 */
+  const SHORT = { edd: '刪校對點', edjp: '併前句', edjn: '併後句', edmh: '頭移上句', edmt: '尾移下句', edun: '分回', edtx: '改字', edtr: '還原字' };
+  for (const id in SHORT) { const e = $(id); if (e) { e.dataset.l = e.textContent; e.dataset.s = SHORT[id]; e.title = e.textContent; } }
+  fitR2 = () => {
+    const bs = [...row2.children].filter(e => e.dataset.l);
+    bs.forEach(e => e.textContent = e.dataset.l);
+    const vis = bs.filter(e => e.offsetWidth); if (!vis.length) return;
+    if (new Set(vis.map(e => e.offsetTop)).size > 1) bs.forEach(e => e.textContent = e.dataset.s);
+  };
+  addEventListener('resize', () => { if (!ed.hidden) fitR2(); });
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {
