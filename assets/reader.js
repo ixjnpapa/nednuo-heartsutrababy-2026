@@ -340,7 +340,8 @@ setInterval(() => {
   const t = nowT();
   $('now').innerHTML = `<b>${fmt(t)}</b><span class="tot"> / ${fmt(dur)}</span>`;
   updSeek(t);
-  setCur(idxAt(t));
+  if (hold && !(t < hold.t && t > hold.t - PRE - 1.5)) hold = null;
+  setCur(hold ? hold.i : idxAt(t));
   if (playing() && Date.now() - lastSaved > 5000) {   /* 記住看到哪裡，首頁的「繼續觀看」會用到 */
     lastSaved = Date.now();
     const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
@@ -351,6 +352,8 @@ setInterval(() => {
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
 
 /* ---------- segment taps ---------- */
+const PRE = 1;      /* 一般模式點句子：提前幾秒開始播 */
+let hold = null;
 function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
   const i = head[+el.dataset.i] ?? +el.dataset.i;
@@ -360,7 +363,8 @@ function tap(el) {
     openEd(i); return;
   }
   if (!ready) return;
-  lastUser = 0; player.seekTo(S[i], true); player.playVideo();
+  /* 跟校對面板的 ▶ 一樣從前 1 秒開始播，句首的字才不會被吃掉；這 1 秒內反白先停在點的這句 */
+  lastUser = 0; hold = { i, t: S[i] }; player.seekTo(Math.max(0, S[i] - PRE), true); player.playVideo(); setCur(i);
 }
 /* ---------- 單句時間編輯 ---------- */
 function fmt1(t) { if (!isFinite(t)) return ''; t = Math.max(0, Math.round(t * 10) / 10); const m = Math.floor(t / 60), s = (t - m * 60).toFixed(1).padStart(4, '0'); return `${m}:${s}`; }
