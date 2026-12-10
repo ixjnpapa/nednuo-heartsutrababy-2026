@@ -17,7 +17,7 @@ const wt = s => s.replace(/[\s─━│┃┌┐└┘├┤┬┴┼═║╔�
 const W = []; const toc = []; let html = '', n = 0, nb = 0, qaDone = false;
 /* 表格用：半形空白固定半個字寬、框線字自己畫，排版才會和 Word 一樣整齊 */
 const BXC = { '─': 'xh', '━': 'xh', '│': 'xv', '┃': 'xv', '┌': 'xdr', '┐': 'xdl', '└': 'xur', '┘': 'xul', '├': 'xvr', '┤': 'xvl', '┼': 'xvh', '┬': 'xhd', '┴': 'xhu', '║': 'xvv' };   /* class 名加 x，避免和版面的 class 撞名 */
-const gfmt = s => [...String(s)].map(c => c === ' ' ? '<i class="hs"> </i>' : BXC[c] ? `<i class="bx ${BXC[c]}">${c}</i>` : esc(c)).join('');
+const gfmt = s => [...String(s)].map(c => c === ' ' ? '<i class="hs"> </i>' : /[0-9.\-]/.test(c) ? `<i class="hw">${c}</i>` : BXC[c] ? `<i class="bx ${BXC[c]}">${c}</i>` : esc(c)).join('');
 const spans = list => list.map(s => { W.push(wt(s)); return `<span class="seg" data-i="${n++}" tabindex="0">${fn(s)}</span>`; }).join('');
 for (const b of D.blocks) {
   if (b.t === 'text' || b.t === 'ben') {
@@ -26,6 +26,7 @@ for (const b of D.blocks) {
     let inner;
     if (b.t === 'text') inner = b.ref.map(x => `<p>${esc(x.split('｜')[0])}</p>`).join('');
     else inner = b.items.map(it => {
+      if (it.k === 'img') return `<figure class="bimg"><a href="${esc(it.src)}" target="_blank" rel="noopener" title="點開看大圖"><img src="${esc(it.src)}" alt="${esc(it.alt || '')}" loading="lazy"${it.w ? ` width="${it.w}" height="${it.h}"` : ''}></a>${it.alt ? `<figcaption>${esc(it.alt)}（點圖可放大）</figcaption>` : ''}</figure>`;   /* 課本的圖（掃描）：不計時 */
       if (it.k === 'tbl') { W.push(wt(it.text)); return `<div class="tbl seg" data-i="${n++}" tabindex="0">${esc(it.text)}</div>`; }
       if (it.k === 'grid') {          /* 照 Word 排的表：每一條可以單獨校時間 */
         const base = n; it.segs.forEach(s => W.push(wt(s))); n += it.segs.length;

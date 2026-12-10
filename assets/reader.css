@@ -255,6 +255,7 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 .grid .gl-b{flex:1;min-width:0;white-space:pre-wrap;line-break:auto;word-break:normal}
 .grid i{font-style:normal}
 .grid .hs{display:inline-block;width:.5em;white-space:pre}
+.grid .hw{display:inline-block;width:.5em;text-align:center}   /* 表裡的半形數字固定半個字寬，換字型也對得齊 */
 .grid .bx{display:inline-block;width:1em;min-height:1.7em;vertical-align:top;color:transparent;background-repeat:no-repeat;
   --H:linear-gradient(var(--ln),var(--ln));--y:calc(.85em - .6px)}
 .grid .gl-a>.bx{align-self:stretch}
@@ -364,3 +365,10 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 @media(max-width:899px){.bar>#fsb{margin-left:auto}.bar>#fsb[hidden]~.flb-bar{margin-left:auto}}
 .bar>.flb-bar{min-height:40px}
 .bar>.flb-bar.ico span{display:none}
+
+/* 課本的圖（掃描檔）：米色／白底用 multiply 融進底色，黑底／灰底反相 */
+.ben .bimg{margin:.6em 0 1em;text-align:center}
+.ben .bimg a{display:inline-block;max-width:100%}
+.ben .bimg img{display:block;max-width:100%;height:auto;max-height:85vh;width:auto;margin:0 auto;mix-blend-mode:multiply}
+html[data-theme=black] .ben .bimg img,html[data-theme=gray] .ben .bimg img{filter:invert(.9);mix-blend-mode:screen}
+.ben .bimg figcaption{font-size:.8em;color:var(--mute);margin-top:.2em}
