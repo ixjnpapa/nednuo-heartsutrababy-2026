@@ -653,7 +653,7 @@ $('nextb').onclick = () => {
   let i = done.length ? Math.max(...done) + 1 : 0;
   while (i < N && head[i] !== i) i++;
   if (i >= N) return flash('已經是最後一段');
-  setAnchor(i, t); flash(`第 ${ord[i]} 段記在 ${fmt(anchors[i])}`);
+  applyTime(i, t, $('edall').checked);   /* 跟點句子、用目前時間一樣看「全移」 */
   openEd(i);                      /* 小面板換成剛標的這一句 */
 };
 /* 跳到還沒校對的地方：最後一個校對點的下一句 */
@@ -679,10 +679,10 @@ if (EDIT) {
   ['jumpb'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
   /* 小面板右邊一欄：上「標記下一段」、下「復原」（標太早可以馬上復原再標） */
   const nb = $('nextb'), ub = $('undo'), cb = $('edc'), ck = $('edall').closest('.ed-chk');
-  const inn = ed.querySelector('.ed-in'), body = document.createElement('div'), main = document.createElement('div'), side = document.createElement('div');
-  body.className = 'ed-body'; main.className = 'ed-main'; side.className = 'ed-side';
-  [...inn.children].filter(e => !e.classList.contains('ed-h')).forEach(e => main.appendChild(e));
-  nb.className = 'btn'; cb.className = 'btn'; side.append(cb, nb, ck, ub); body.append(main, side); inn.appendChild(body);
+  /* 緊接在第一排（時間、±0.4、儲存、▶）後面，間距跟一般按鈕一樣 */
+  const row1 = $('edt').closest('.ed-row'), top = document.createElement('div'), side = document.createElement('div');
+  top.className = 'ed-top'; side.className = 'ed-side';
+  row1.before(top); nb.className = 'btn'; cb.className = 'btn'; side.append(cb, nb, ck, ub); top.append(row1, side);
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {
