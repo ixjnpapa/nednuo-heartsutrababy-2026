@@ -285,6 +285,8 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 body:is([data-follow="off"],[data-follow="plain"]):not(.calmode) span.seg.cur,body:is([data-follow="off"],[data-follow="plain"]):not(.calmode) div.seg.cur{background:none}
 body:is([data-follow="off"],[data-follow="plain"]):not(.calmode) .ben.cur{background:var(--tint);border-color:var(--line)}
 body:is([data-follow="off"],[data-follow="plain"]):not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
+/* 底線捲動：目前這句畫底線代替反白 */
+body[data-follow="plain"]:not(.calmode) span.seg.cur,body[data-follow="plain"]:not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
 @media(max-width:380px){.tlf span{display:none}.tlf{padding:0 9px}}
 .thm.flm{width:min(330px,calc(100vw - 16px))}
 /* 校對：移字、合併段落 */
