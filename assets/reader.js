@@ -209,11 +209,15 @@ const sideRO = new ResizeObserver(() => document.documentElement.style.setProper
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
 const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['hl', '只反白，畫面不動', '只反白'], ['off', '不反白，畫面也不動', '不反白']];
-let fmode = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmode)) fmode = 'scroll';
-document.body.dataset.follow = fmode;
+/* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
+let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
+let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
+const fm = () => calOn() ? fmodeC : fmodeR;
+let followShow = () => {};
+document.body.dataset.follow = fmodeR;
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
-  if (!force && (fmode !== 'scroll' || calOn() || Date.now() - lastUser < 6000)) return;
+  if (!force && (fm() !== 'scroll' || Date.now() - lastUser < 6000)) return;
   const r = el.getBoundingClientRect(), top = stick(), view = innerHeight - top;
   const dy = r.top - (top + view * 0.3);
   if (!force && Math.abs(dy) < 24) return;
@@ -250,9 +254,11 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     + '<p class="thm-tip">選「只反白」或「不反白」，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
   document.body.appendChild(menu);
   const show = () => {
-    const f = FOLLOW.find(x => x[0] === fmode);
-    fb.innerHTML = IC[fmode] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]);
-    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === fmode));
+    const m = fm(), f = FOLLOW.find(x => x[0] === m);
+    fb.innerHTML = IC[m] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]);
+    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === m));
+    menu.querySelector('.thm-tt').textContent = calOn() ? '校對時，影片播放時' : '影片播放時';
+    document.body.dataset.follow = m;
   };
   const close = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
   fb.onclick = e => {
@@ -265,13 +271,13 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   };
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    fmode = b.dataset.k; store.set('xj-follow', fmode); document.body.dataset.follow = fmode;
+    if (calOn()) { fmodeC = b.dataset.k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = b.dataset.k; store.set('xj-follow', fmodeR); }
     show(); close();
-    if (fmode === 'scroll' && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
+    if (fm() === 'scroll' && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== fb) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
-  show();
+  show(); followShow = show;
 }
 const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
 function updSeek(t) { if (dur > 0 && +seek.max !== Math.round(dur * 10) / 10) seek.max = Math.round(dur * 10) / 10; if (!seeking) { seek.value = t; paint(); } }
@@ -349,7 +355,7 @@ setInterval(() => {
     const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
     store.set('xj-last', JSON.stringify({ p: PAGE, n: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}`, t: Math.floor(t), s: tx.slice(0, 40), at: Date.now() }));
   }
-  $('backb').hidden = !(playing() && cur >= 0 && fmode !== 'off' && !inView(segs[cur]));
+  $('backb').hidden = !(playing() && cur >= 0 && fm() !== 'off' && !inView(segs[cur]));
 }, 250);
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
 
@@ -375,7 +381,7 @@ const ed = document.createElement('div');
 ed.className = 'ed'; ed.hidden = true;
 ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
-  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button><span class="ed-br"></span><button class="btn sm" id="edc" title="用目前播放時間">用目前時間</button><label class="ed-chk" title="之後全部一起移動"><input type="checkbox" id="edall">全移</label></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button><span class="ed-br"></span><button class="btn sm" id="edc" title="用目前播放時間（直接存）">用目前時間</button><label class="ed-chk" title="之後全部一起移動"><input type="checkbox" id="edall">全移</label></div>
   <div class="ed-row"><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edmh">開頭移到上一句</button><button class="btn sm" id="edmt">結尾移到下一句</button><button class="btn sm" id="edun">分回兩段</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
   <div class="ed-cf" id="edcf" hidden><p id="edcfm"></p><div class="ed-row"><button class="btn sm pri" id="edcfy">合併成一段</button><button class="btn sm" id="edcfn">取消</button></div></div>
   <div class="ed-mv" id="edmv" hidden>
@@ -433,7 +439,7 @@ const bump = d => { const v = parseT($('edt').value); $('edt').value = fmt1(Math
 $('edx').onclick = closeEd;
 $('edm').onclick = () => bump(-0.4);
 $('edp').onclick = () => bump(0.4);
-$('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
+$('edc').onclick = () => { if (!ready || edI < 0) return; applyTime(edI, nowT() - (playing() ? 0.4 : 0), $('edall').checked); openEd(edI); };   /* 直接存，不用再按儲存 */
 $('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - PRE), true); player.playVideo(); } };
 function applyTime(i, v, all) {
   if (all) {
@@ -638,7 +644,7 @@ if (D.doc && $('calx')) {
   $('now').before(hb);
   $('now').innerHTML = '<b>0:00</b><span class="tot"> / --:--</span>';
 }
-$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on);
+$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); followShow();
   if (on && ed.hidden) { const c = cur >= 0 ? (head[cur] ?? cur) : 0; openEd(c); } };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
@@ -669,12 +675,14 @@ $('nextb').onclick = () => {
 /* 校對按鈕併進同一個工具列：能塞就塞，每排左右對齊（不在校對模式時藏起來） */
 if (EDIT) {
   const bar = $('calb').parentElement; bar.classList.add('has-cal'); let at = $('calb');
-  ['jumpb', 'back5'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
+  $('back5').hidden = true;                      /* 倒退用鍵盤 ← 就好 */
+  ['jumpb'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
   /* 小面板右邊一欄：上「標記下一段」、下「復原」（標太早可以馬上復原再標） */
+  const nb = $('nextb'), ub = $('undo'), cb = $('edc'), ck = $('edall').closest('.ed-chk');
   const inn = ed.querySelector('.ed-in'), body = document.createElement('div'), main = document.createElement('div'), side = document.createElement('div');
   body.className = 'ed-body'; main.className = 'ed-main'; side.className = 'ed-side';
   [...inn.children].filter(e => !e.classList.contains('ed-h')).forEach(e => main.appendChild(e));
-  const nb = $('nextb'), ub = $('undo'); nb.className = 'btn pri'; side.append(nb, ub); body.append(main, side); inn.appendChild(body);
+  nb.className = 'btn pri'; cb.className = 'btn'; side.append(cb, nb, ck, ub); body.append(main, side); inn.appendChild(body);
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {

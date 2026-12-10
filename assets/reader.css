@@ -117,12 +117,16 @@ div.seg.cur{background:var(--hl)}
 .stp-l{padding:0 2px 0 9px;font-size:14px;color:var(--mute);white-space:nowrap}
 .ed-body{display:flex;gap:10px;align-items:flex-start}
 .ed-main{flex:1;min-width:0}
-.ed-side{display:flex;flex-direction:column;gap:6px;margin-top:6px;flex:none}
+.ed-side{display:grid;grid-template-columns:auto auto;gap:6px;margin-top:6px;flex:none;align-items:stretch}
 .ed-side .btn{min-height:40px;font-size:15px;padding:0 12px}
-.ed-side #nextb{flex:none;min-height:40px;font-size:16px}
+.ed-side #edc{grid-column:1;grid-row:1}
+.ed-side #nextb{grid-column:2;grid-row:1;min-height:50px;font-size:19px;padding:0 22px;letter-spacing:.04em}
+.ed-side #undo{grid-column:2;grid-row:2}
+.ed-side .ed-chk{grid-column:1;grid-row:2;justify-content:center;min-height:40px}
+.ed-side #nextb{padding:0 18px}
 .ed .ed-row .btn.sm{padding:0 8px}
 .ed .ed-row{gap:5px}
-@media(max-width:759px){.ed-body{flex-direction:column;gap:0}.ed-side{flex-direction:row;width:100%}.ed-side #nextb{flex:1}}
+@media(max-width:759px){.ed-body{flex-direction:column;gap:0}.ed-side{width:100%;grid-template-columns:auto 1fr auto}.ed-side #undo{grid-column:3;grid-row:1}.ed-side .ed-chk{grid-column:1;grid-row:2;justify-content:flex-start}}
 #fsb{display:inline-flex;align-items:center;justify-content:center;padding:0}
 #fsb[hidden]{display:none}
 /* 標點不提早換行：Safari 讓行尾標點懸掛在行外；其他瀏覽器允許任意處換行 */
