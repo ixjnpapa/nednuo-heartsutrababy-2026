@@ -398,11 +398,14 @@ ed.innerHTML = `<div class="ed-in">
 </div>`;
 document.body.appendChild(ed);
 let edI = -1;
-let fitR2 = () => {};
+let fitR2 = () => {}, cutOpen = false, cutI = -1;
 function openEd(i) {
   document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
   edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
-  const cut = $('edcut'); cut.hidden = g.length < 2;
+  /* 拆開區平常收起來（不然面板高度一直變，按鈕位置會跳）；按 ✂ 才打開，換句子就再收起 */
+  const cut = $('edcut'), can = g.length >= 2; if (i !== cutI) cutOpen = false; cutI = i;
+  cut.hidden = !(can && cutOpen);
+  if ($('cutb')) { $('cutb').disabled = !can; $('cutb').setAttribute('aria-pressed', String(can && cutOpen)); }
   if (g.length > 1) cut.innerHTML = g.map((k, n) => (n && segs[k].textContent ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
   $('edn').textContent = `第 ${ord[i]} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
@@ -683,14 +686,20 @@ if (EDIT) {
   top.className = 'ed-top'; row1.classList.add('r1'); row2.classList.add('r2');
   row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub);
   const jb = $('jumpb'); jb.className = 'btn sm'; $('eds').after(jb);      /* 至未校：放在儲存右邊 */
+  const kb = document.createElement('button'); kb.className = 'btn sm'; kb.id = 'cutb'; kb.type = 'button'; kb.title = '拆開這一句（顯示可拆的位置）'; kb.setAttribute('aria-label', kb.title);
+  kb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></svg>';
+  $('edplay').before(kb);
+  kb.onclick = () => { cutOpen = !cutOpen; openEd(edI); };
   /* 第二排塞不下時改用短字（按鈕上滑鼠停一下會顯示完整說明），永遠維持兩排 */
-  const SHORT = { edd: '刪校對點', edjp: '併前句', edjn: '併後句', edmh: '頭移上句', edmt: '尾移下句', edun: '分回', edtx: '改字', edtr: '還原字' };
-  for (const id in SHORT) { const e = $(id); if (e) { e.dataset.l = e.textContent; e.dataset.s = SHORT[id]; e.title = e.textContent; } }
+  const SHORT = { edm: '−0.4', edp: '＋0.4', edd: '刪校對點', edjp: '併前句', edjn: '併後句', edmh: '頭移上句', edmt: '尾移下句', edun: '分回', edtx: '改字', edtr: '還原字' };
+  for (const id in SHORT) { const e = $(id); if (e) { e.dataset.l = e.textContent; e.dataset.s = SHORT[id]; if (!e.title) e.title = e.textContent; } }
   fitR2 = () => {
-    const bs = [...row2.children].filter(e => e.dataset.l);
-    bs.forEach(e => e.textContent = e.dataset.l);
-    const vis = bs.filter(e => e.offsetWidth); if (!vis.length) return;
-    if (new Set(vis.map(e => e.offsetTop)).size > 1) bs.forEach(e => e.textContent = e.dataset.s);
+    for (const row of [row1, row2]) {
+      const bs = [...row.children].filter(e => e.dataset.l);
+      bs.forEach(e => e.textContent = e.dataset.l);
+      const vis = [...row.children].filter(e => e.offsetWidth); if (!vis.length) continue;
+      if (new Set(vis.map(e => e.offsetTop)).size > 1) bs.forEach(e => e.textContent = e.dataset.s);
+    }
   };
   addEventListener('resize', () => { if (!ed.hidden) fitR2(); });
 }
