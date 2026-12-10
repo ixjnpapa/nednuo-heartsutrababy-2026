@@ -53,7 +53,7 @@ body:not(.calmode) .calonly{display:none}
 .calx p{margin:0 0 10px;font-size:16px}
 .calx textarea{width:100%;height:110px;margin-top:8px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
 .msg{color:var(--acc)}
-.txt{font-size:var(--fs);line-height:var(--lh,1.95);padding-top:6px}
+.txt{font-size:var(--fs);line-height:var(--lh,1.95);padding-top:6px;font-family:var(--tf,inherit)}
 .est{margin:14px 0 4px;padding:10px 14px;border-radius:10px;background:var(--tint);font-size:15px;line-height:1.5;color:var(--mute)}
 .est[hidden]{display:none}
 .txt section,.txt .qa0{scroll-margin-top:calc(var(--stick) + 12px)}
@@ -173,7 +173,7 @@ div.seg.cur{background:var(--hl)}
   body:not(.lay-top) .side .bar>*{flex:1 1 auto;padding-inline:9px}
   body:not(.lay-top) .side .bar .now{margin-right:0;padding:0 4px;text-align:center;white-space:nowrap}
   body:not(.lay-top) .side .bar.has-cal>#thb,body:not(.lay-top) .side .bar.has-cal>#fsb{flex:none;width:44px;padding:0}
-  body:not(.lay-top) .side .bar>#lhb{flex:none;width:44px;padding:0}
+  body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#ffb{flex:none;width:44px;padding:0}
   body:not(.lay-top) .side .bar>#nextb{flex-grow:3}
   /* 像排版的「左右對齊」：塞滿的排撐到兩邊，最後一排照原本大小靠左 */
   body:not(.lay-top) .side .bar::after{content:'';flex:999 1 0;height:0;margin-left:-6px}
@@ -203,7 +203,9 @@ body.calmode .seg.edt{text-decoration:underline dotted var(--acc);text-decoratio
 .homeb{justify-content:center}
 .homeb svg{width:24px;height:24px;flex:none}
 @media(max-width:500px){.ed-row{gap:5px}.ed-row .btn.sm{padding:0 7px;min-width:40px}}
-@media(max-width:430px){.now .tot{display:none}.bar{gap:6px}.bar .btn{padding:0 10px}.homeb{padding:0 10px}}
+@media(max-width:430px){.now .tot{display:none}.bar{gap:5px}.bar .btn{padding:0 10px}.homeb{padding:0 10px}
+  /* 手機一排要放下：目錄、時間、字級、行距、字型、底色（全螢幕在手機上很少用，先收起） */
+  .bar>#fsb{display:none}.bar>.btn,.bar>.homeb{min-width:40px;min-height:40px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb{padding:0;width:40px}.bar .stp .btn{min-width:32px;min-height:40px;padding:0 6px}}
 
 /* 底色：自動（跟著手機）／白底／藍底／黑底。只換閱讀區，上方藍色蓮花橫幅不變 */
 html[data-theme="light"]{color-scheme:light}
@@ -224,6 +226,10 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 .lh-b{display:inline-flex;align-items:center;justify-content:center;padding:0}
 .lh-b svg{display:block;margin:auto}
 .lhm{min-width:150px}
+.ff-b{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ff-ic{font:700 22px/1 "DFKai-SB","BiauKai","BiauKaiTC","標楷體","LXGW WenKai TC",serif}
+.ffm{min-width:210px}
+.ffm button[data-f]{font-size:19px}
 .lhm .lh-n{display:inline-block;min-width:1.2em;font-size:19px;font-variant-numeric:tabular-nums}
 .lhm small{color:var(--mute);font-size:13px}
 .thm-tip{margin:6px 10px 4px;font-size:13px;line-height:1.5;color:var(--mute)}

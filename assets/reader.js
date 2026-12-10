@@ -796,6 +796,41 @@ function lhSet(n) { lh = Math.max(1, Math.min(LH.length, n)); document.documentE
   addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); lb.focus(); } });
 }
+/* 字型：5 種常用中文字型，預設是最接近標楷體的楷書；非預設的網路字型等選到才下載（記在這台裝置上） */
+{
+  const FONTS = [
+    ['kai', '標楷體（預設）', '', null],
+    ['wk', '霞鶩文楷', '"LXGW WenKai TC","DFKai-SB","BiauKai",serif', null],
+    ['ming', '思源宋體（明體）', '"Noto Serif TC","PMingLiU","Songti TC",serif', 'Noto+Serif+TC:wght@400;700'],
+    ['hei', '思源黑體（黑體）', '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Noto+Sans+TC:wght@400;700'],
+    ['yuan', '粉圓體（圓體）', '"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Huninn'] ];
+  const de = document.documentElement, loaded = new Set();
+  const load = f => { if (!f[3] || loaded.has(f[0])) return; loaded.add(f[0]); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`; document.head.appendChild(l); };
+  let cur = store.get('xj-font'); if (!FONTS.some(f => f[0] === cur)) cur = 'kai';
+  const apply = () => { const f = FONTS.find(x => x[0] === cur); load(f); if (f[2]) de.style.setProperty('--tf', f[2]); else de.style.removeProperty('--tf'); };
+  apply();
+  const fb = document.createElement('button'); fb.className = 'btn ff-b'; fb.id = 'ffb'; fb.type = 'button'; fb.title = '字型'; fb.setAttribute('aria-label', '字型'); fb.setAttribute('aria-haspopup', 'true');
+  fb.innerHTML = '<span class="ff-ic" aria-hidden="true">字</span>';
+  ($('lhb') || $('fsp').closest('.stp')).after(fb);
+  const menu = document.createElement('div'); menu.className = 'thm ffm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '字型');
+  menu.innerHTML = '<p class="thm-tt">字型</p>' + FONTS.map(f => `<button role="menuitemradio" data-f="${f[0]}"${f[2] ? ` style='font-family:${f[2]}'` : ''}>${f[1]}</button>`).join('') + '<p class="thm-tip">只換講記文字的字型；字型記在這台裝置上。</p>';
+  document.body.appendChild(menu);
+  const mark = () => menu.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-checked', b.dataset.f === cur));
+  const close = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
+  fb.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    FONTS.forEach(load);                    /* 選單裡每一種都用自己的字型顯示，方便比較 */
+    mark(); menu.hidden = false; fb.setAttribute('aria-expanded', 'true');
+    const r = fb.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; cur = b.dataset.f; store.set('xj-font', cur); apply(); mark(); close(); };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !fb.contains(e.target)) close(); });
+  addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
+}
 $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; applyFs(); };
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
 /* 底色：跟著手機／白底黑字／藍底白字／黑底白字（記在這台裝置上） */
@@ -805,7 +840,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   const cur = () => de.dataset.theme || 'sepia';
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-  ($('lhb') || $('fsp').closest('.stp')).after(tb);
+  ($('ffb') || $('lhb') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
   menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
