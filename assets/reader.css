@@ -147,6 +147,13 @@ div.seg.cur{background:var(--hl)}
   body.v-small:not(.lay-top){--vw:360px}
   body:not(.lay-top) .wrap{grid-template-columns:var(--vw) minmax(0,var(--tw,920px));max-width:none;gap:40px;padding:24px max(2vw,16px) 64px}
   body:not(.lay-top) .txt{max-width:var(--tw,920px)}
+  /* 左欄：閱讀／校對兩種模式寬度一樣（先留好捲軸的位置）；每排按鈕撐滿，左右兩邊對齊 */
+  body:not(.lay-top) .side{scrollbar-gutter:stable}
+  body:not(.lay-top) .side .bar>*,body:not(.lay-top) .side .cal .row>*{flex:1 1 auto}
+  body:not(.lay-top) .side .bar .now{margin-right:0;text-align:center;white-space:nowrap}
+  body:not(.lay-top) .side .stp{justify-content:space-between}
+  body:not(.lay-top) .side .stp>.btn{flex:1 1 auto}
+  body:not(.lay-top) .side .homeb{justify-content:center}
   /* 上下排版 */
   body.lay-top{--vh:clamp(220px,40vh,560px)}
   body.lay-top.v-small{--vh:200px}
