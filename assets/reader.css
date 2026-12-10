@@ -100,7 +100,8 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 body.calmode .seg.jn::before{display:none}
 .ed-cut{margin-top:8px;max-height:26vh;overflow:auto;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:2}
 .ed-cut[hidden]{display:none}
-.cut-h{display:block;font-size:14px;color:var(--mute);line-height:1.4;margin-bottom:2px}
+.ed-br{flex-basis:100%;height:0}
+@media(min-width:760px){.ed-br{display:none}.ed-in{max-width:1000px}.ed-cut{margin-top:6px;padding:4px 10px}}
 .cut{min-width:32px;min-height:32px;margin:0 3px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--acc);cursor:pointer;font-size:15px;vertical-align:middle}
 .cut:hover{background:var(--acc);color:var(--bg)}
 .ben.timed p.bp{margin:0 0 .6em;font-size:.95em;line-height:1.85}

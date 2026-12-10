@@ -373,9 +373,8 @@ const ed = document.createElement('div');
 ed.className = 'ed'; ed.hidden = true;
 ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
-  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button></div>
-  <div class="ed-row"><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
-  <div class="ed-row"><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edmh">開頭移到上一句</button><button class="btn sm" id="edmt">結尾移到下一句</button><button class="btn sm" id="edun">分回兩段</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button><span class="ed-br"></span><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
+  <div class="ed-row"><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edmh">開頭移到上一句</button><button class="btn sm" id="edmt">結尾移到下一句</button><button class="btn sm" id="edun">分回兩段</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
   <div class="ed-cf" id="edcf" hidden><p id="edcfm"></p><div class="ed-row"><button class="btn sm pri" id="edcfy">合併成一段</button><button class="btn sm" id="edcfn">取消</button></div></div>
   <div class="ed-mv" id="edmv" hidden>
     <p class="mv-h" id="edmvh"></p>
@@ -395,7 +394,7 @@ function openEd(i) {
   document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
   edI = i; const g = group(i); g.forEach(k => segs[k].classList.add('sel'));
   const cut = $('edcut'); cut.hidden = g.length < 2;
-  if (g.length > 1) cut.innerHTML = '<span class="cut-h">要從哪裡拆開？點 ✂</span>' + g.map((k, n) => (n && segs[k].textContent ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
+  if (g.length > 1) cut.innerHTML = g.map((k, n) => (n && segs[k].textContent ? `<button class="cut" data-k="${k}" aria-label="從這裡拆開">✂</button>` : '') + `<span>${esc(segs[k].textContent)}</span>`).join(''); $('edjp').hidden = i === 0; $('edjn').hidden = g[g.length-1] + 1 >= N;
   $('edn').textContent = `第 ${ord[i]} 句` + (i in anchors ? '（已校）' : '（推估）');
   const tx = group(i).map(k => segs[k].textContent).join(''); $('edq').textContent = tx;
   $('edt').value = fmt1(S[i]); $('edall').checked = store.get('xj-shiftall') === '1'; $('edd').hidden = !(i in anchors);
