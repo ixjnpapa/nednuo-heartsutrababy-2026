@@ -634,7 +634,7 @@ if (D.doc && $('calx')) {
 /* 工具列最左邊的「目錄」鍵：滑到哪裡都按得到 */
 {
   const hb = document.createElement('a'); hb.className = 'btn homeb'; hb.href = '../'; hb.title = '回到目錄'; hb.setAttribute('aria-label', '回到目錄');
-  hb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>目錄</span>';
+  hb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
   $('now').before(hb);
   $('now').innerHTML = '<b>0:00</b><span class="tot"> / --:--</span>';
 }
@@ -650,7 +650,7 @@ $('nextb').onclick = () => {
 };
 /* 跳到還沒校對的地方：最後一個校對點的下一句 */
 {
-  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '跳到第一句未校';
+  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '未校'; jb.title = '跳到第一句還沒校對的'; jb.setAttribute('aria-label', jb.title);
   $('back5').before(jb);
   jb.onclick = () => {
     /* 從頭找第一句還沒校對的（不是最後校到的下一句），方便全卷確認時補漏 */
@@ -685,6 +685,23 @@ if (EDIT) {
   fit();
 }
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
+/* 鍵盤（電腦）：← → 倒退／前進 5 秒，空白鍵播放／暫停。
+   點過影片後鍵盤會被 YouTube 拿走（它的 ← → 是 10 秒），所以馬上把焦點拿回網頁 */
+{
+  const STEP = 5;
+  addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'IFRAME') a.blur(); }, 0));
+  addEventListener('keydown', e => {
+    if (!ready || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target, tag = t && t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || (tag === 'INPUT' && t.type !== 'range')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault(); lastUser = 0;
+      player.seekTo(Math.max(0, nowT() + (e.key === 'ArrowRight' ? STEP : -STEP)), true);
+    } else if (e.key === ' ' && (tag === 'BODY' || tag === 'HTML' || tag === 'IFRAME')) {
+      e.preventDefault(); if (playing()) player.pauseVideo(); else player.playVideo();
+    }
+  });
+}
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
 const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); if (pm.size) o.pm = [...pm].sort((a,b) => a - b); return JSON.stringify(o); };
 $('exp').onclick = () => { $('io').hidden = false; $('iot').value = exportText(); flash('時間表在下面，可以按「複製」傳給 Claude'); };
@@ -721,9 +738,14 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   $('fsp').closest('.stp').after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><div class="thm-lh"><span>行距</span><button type="button" data-lh="-1" aria-label="行距變小">−</button><b class="lhv"></b><button type="button" data-lh="1" aria-label="行距變大">＋</button></div><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
+  /* 行距：5 段，預設第 3 段（記在這台裝置上） */
+  const LH = [1.6, 1.78, 1.95, 2.15, 2.4], lhv = menu.querySelector('.lhv');
+  let lh = +(store.get('xj-lh') || 3); if (!(lh >= 1 && lh <= LH.length)) lh = 3;
+  const applyLh = () => { de.style.setProperty('--lh', LH[lh - 1]); lhv.textContent = lh; menu.querySelector('[data-lh="-1"]').disabled = lh <= 1; menu.querySelector('[data-lh="1"]').disabled = lh >= LH.length; };
+  applyLh();
   const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); };
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
   tb.onclick = e => {
@@ -736,6 +758,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   };
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lh) { lh = Math.max(1, Math.min(LH.length, lh + +b.dataset.lh)); store.set('xj-lh', lh); applyLh(); return; }
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
     de.dataset.theme = k || 'sepia';
@@ -749,7 +772,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   const de = document.documentElement;
   const canFs = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
   const fb = document.createElement('button'); fb.className = 'btn'; fb.id = 'fsb'; fb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fb.setAttribute('aria-label', '全螢幕'); fb.title = '全螢幕'; fb.hidden = !canFs;
-  $('calb').before(fb);
+  ($('layb') || $('calb')).after(fb);
   const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
   fb.onclick = () => {
     try {
