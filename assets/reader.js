@@ -334,7 +334,7 @@ setInterval(() => {
   if (jumpTo) {                       /* 從首頁或搜尋帶來的位置：等影片長度確定後再跳 */
     if (!(dur > 0)) return;
     const target = jumpTo.s != null ? S[jumpTo.s] : jumpTo.t;
-    jumpTo = null; lastUser = 0; player.seekTo(Math.max(0, target - 1), true);
+    jumpTo = null; lastUser = 0; player.seekTo(Math.max(0, target - PRE), true);
     return;
   }
   const t = nowT();
@@ -352,7 +352,7 @@ setInterval(() => {
 $('backb').onclick = () => { lastUser = 0; if (cur >= 0) follow(segs[cur], true); };
 
 /* ---------- segment taps ---------- */
-const PRE = 1;      /* 一般模式點句子：提前幾秒開始播 */
+const PRE = 0.9;    /* 點句子、校對面板 ▶、搜尋跳轉：都提前 0.9 秒開始播 */
 let hold = null;
 function calOn() { return document.body.classList.contains('calmode'); }
 function tap(el) {
@@ -363,7 +363,7 @@ function tap(el) {
     openEd(i); return;
   }
   if (!ready) return;
-  /* 跟校對面板的 ▶ 一樣從前 1 秒開始播，句首的字才不會被吃掉；這 1 秒內反白先停在點的這句 */
+  /* 跟校對面板的 ▶ 一樣從前 0.9 秒開始播，句首的字才不會被吃掉；這段時間內反白先停在點的這句 */
   lastUser = 0; hold = { i, t: S[i] }; player.seekTo(Math.max(0, S[i] - PRE), true); player.playVideo(); setCur(i);
 }
 /* ---------- 單句時間編輯 ---------- */
@@ -423,7 +423,7 @@ $('edx').onclick = closeEd;
 $('edm').onclick = () => bump(-0.4);
 $('edp').onclick = () => bump(0.4);
 $('edc').onclick = () => { if (ready) $('edt').value = fmt1(nowT() - (playing() ? 0.4 : 0)); };
-$('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - 1), true); player.playVideo(); } };
+$('edplay').onclick = () => { const v = parseT($('edt').value); if (ready && isFinite(v)) { player.seekTo(Math.max(0, v - PRE), true); player.playVideo(); } };
 function applyTime(i, v, all) {
   if (all) {
     const d = Math.round((v - S[i]) * 10) / 10;
