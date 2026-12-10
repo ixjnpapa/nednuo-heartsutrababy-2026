@@ -759,12 +759,37 @@ $('clr').onclick = () => {
 const FS = [16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 38, 42, 46, 50];
 let fs = +(store.get('xj-fs') || 20); if (!(fs >= 16 && fs <= 50)) fs = 20;
 const fsl = document.createElement('span'); fsl.className = 'fsl'; fsl.id = 'fsl';
-{ const g = document.createElement('span'); g.className = 'stp'; g.title = '字級'; $('fsm').before(g); g.append($('fsm'), fsl, $('fsp')); }   /* 「A− 8 A＋」綁成一組 */
+{ const g = document.createElement('span'); g.className = 'stp fs-old'; g.title = '字級'; $('fsm').before(g); g.append($('fsm'), fsl, $('fsp')); }   /* 舊的「A− 8 A＋」（藏起來，留著給排版定位用） */
 const applyFs = () => {
   document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('xj-fs', fs);
   const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
   $('fsm').disabled = fs <= FS[0]; $('fsp').disabled = fs >= FS[FS.length - 1];
+  fsViews.forEach(f => f());
 };
+const fsViews = [];
+/* 字級按鈕「A＋」：按下去是 1～14 級的格子（兩排，每排 7 個），手機上一眼就能點選 */
+{
+  const zb = document.createElement('button'); zb.className = 'btn fz-b'; zb.id = 'fzb'; zb.type = 'button'; zb.title = '字級'; zb.setAttribute('aria-label', '字級'); zb.setAttribute('aria-haspopup', 'true');
+  zb.innerHTML = '<span class="fz-ic" aria-hidden="true">A<small>＋</small></span>';
+  $('fsp').closest('.stp').after(zb);
+  const menu = document.createElement('div'); menu.className = 'thm fzm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '字級');
+  menu.innerHTML = '<p class="thm-tt">字級（數字越大字越大）</p><div class="fz-g">' + FS.map((v, k) => `<button role="menuitemradio" data-z="${v}" aria-label="字級 ${k + 1}">${k + 1}</button>`).join('') + '</div>';
+  document.body.appendChild(menu);
+  fsViews.push(() => menu.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-checked', +b.dataset.z === fs)));
+  const close = () => { menu.hidden = true; zb.setAttribute('aria-expanded', 'false'); };
+  zb.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    fsViews.forEach(f => f()); menu.hidden = false; zb.setAttribute('aria-expanded', 'true');
+    const r = zb.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; fs = +b.dataset.z; applyFs(); close(); };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !zb.contains(e.target)) close(); });
+  addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); zb.focus(); } });
+}
 /* 行距：7 級，預設第 4 級（就是原本的行距），記在這台裝置上 */
 const LH = [1.5, 1.65, 1.8, 1.95, 2.1, 2.25, 2.45], lhViews = [];
 let lh = +(store.get('xj-lh2') || 0);
@@ -777,7 +802,7 @@ function lhSet(n) { lh = Math.max(1, Math.min(LH.length, n)); document.documentE
 {
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M2.5 6.5 5 4l2.5 2.5M2.5 17.5 5 20l2.5-2.5"/><path d="M11 6h10M11 12h10M11 18h10"/></svg>';
   const lb = document.createElement('button'); lb.className = 'btn lh-b'; lb.id = 'lhb'; lb.type = 'button'; lb.title = '行距'; lb.setAttribute('aria-label', '行距'); lb.setAttribute('aria-haspopup', 'true'); lb.innerHTML = ICON;
-  $('fsp').closest('.stp').after(lb);
+  ($('fzb') || $('fsp').closest('.stp')).after(lb);
   const menu = document.createElement('div'); menu.className = 'thm lhm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '行距');
   menu.innerHTML = '<p class="thm-tt">行距</p>' + LH.map((v, k) => `<button role="menuitemradio" data-n="${k + 1}"><span class="lh-n">${k + 1}</span>${k + 1 === 4 ? '<small>（預設）</small>' : ''}</button>`).join('');
   document.body.appendChild(menu);
