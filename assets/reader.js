@@ -307,6 +307,25 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
   show(); followShow = show;
 }
+/* 手機、平板直式：時間移到進度條右邊，「底線捲動」這類按鈕移到工具列，緊靠字級 A＋ 左邊 */
+{
+  const mq = matchMedia('(max-width: 899px)');
+  const arrange = () => {
+    const fb = $('flb'), now = $('now'), vhb = $('vhb'), home = document.querySelector('.bar .homeb');
+    if (!fb || !now || !vhb) return;
+    if (mq.matches) {
+      vhb.before(now); now.classList.add('now-tl'); ($('fzb') || home).before(fb); fb.classList.add('flb-bar');
+      /* 一排放不下（例如 Android 多了全螢幕鍵）就只留圖示 */
+      fb.classList.remove('ico'); const it = [...fb.parentElement.children].filter(e => e.offsetWidth);
+      if (new Set(it.map(e => Math.round(e.getBoundingClientRect().bottom / 8))).size > 1) fb.classList.add('ico');
+    }
+    else { vhb.before(fb); fb.classList.remove('flb-bar', 'ico'); (home ? home.after(now) : $('fsm').before(now)); now.classList.remove('now-tl'); }
+  };
+  setTimeout(arrange, 0);              /* 等工具列其他按鈕（目錄鍵等）都建好再搬 */
+  mq.addEventListener ? mq.addEventListener('change', arrange) : mq.addListener(arrange);
+  addEventListener('resize', () => { if (mq.matches) arrange(); });
+  window.__arrangeTl = arrange;
+}
 const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
 function updSeek(t) { if (dur > 0 && +seek.max !== Math.round(dur * 10) / 10) seek.max = Math.round(dur * 10) / 10; if (!seeking) { seek.value = t; paint(); } }
 seek.addEventListener('input', () => {

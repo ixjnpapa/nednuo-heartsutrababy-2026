@@ -359,3 +359,8 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 .thm .hlc{border-radius:9px}
 .ulc-r2{border-top:0;margin-top:0}
 .thm{max-height:calc(100dvh - 16px);overflow:auto}
+/* 手機：時間在進度條右邊，跟著捲動鈕在工具列（靠右、緊貼 A＋） */
+.now.now-tl{margin:0;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:899px){.bar>#fsb{margin-left:auto}.bar>#fsb[hidden]~.flb-bar{margin-left:auto}}
+.bar>.flb-bar{min-height:40px}
+.bar>.flb-bar.ico span{display:none}
