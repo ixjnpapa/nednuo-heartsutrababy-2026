@@ -252,7 +252,7 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 .grid .gl{display:flex;align-items:stretch;font-size:min(1em,calc(100cqi / (var(--gw,24) + .6)));line-height:1.7;--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
 .grid .gl-a{flex:none;display:flex;align-items:stretch;white-space:pre}
 .grid .gl-a>.seg{white-space:pre}
-.grid .gl-b{flex:1;min-width:0;white-space:pre-wrap;line-break:auto;word-break:normal}
+.grid .gl-b{flex:1;min-width:0;white-space:pre-wrap;line-break:auto;word-break:normal;text-align:left}
 .grid i{font-style:normal}
 .grid .hs{display:inline-block;width:.5em;white-space:pre}
 .grid .hw{display:inline-block;width:.5em;text-align:center}   /* 表裡的半形數字固定半個字寬，換字型也對得齊 */
