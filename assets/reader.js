@@ -305,9 +305,11 @@ seek.addEventListener('change', () => {
   const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800];
   const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
   const lb = mk('layb', 'wide-only', ''), cb = mk('colb', 'wide-only', '');
-  const wm = mk('twm', 'wide-only', '欄窄', '文字欄變窄'), wp = mk('twp', 'wide-only', '欄寬', '文字欄變寬');
-  const wl = document.createElement('span'); wl.className = 'fsl wide-only'; wl.id = 'twl';
-  $('fsm').before(lb, cb, wm, wl, wp);
+  const wm = mk('twm', '', '窄', '文字欄變窄'), wp = mk('twp', '', '寬', '文字欄變寬');
+  const wl = document.createElement('span'); wl.className = 'fsl'; wl.id = 'twl';
+  /* 「窄 5 寬」綁成一組，不會被拆到兩行 */
+  const wg = document.createElement('span'); wg.className = 'stp wide-only'; wg.title = '文字欄寬'; wg.append(wm, wl, wp);
+  $('fsm').before(lb, cb, wg);
   const isTop = () => store.get('xj-layout') === 'top';
   const key = () => isTop() ? 'xj-tw-top' : 'xj-tw-side';
   const getTw = () => { const v = +store.get(key()); return TW.includes(v) ? v : (isTop() ? 1100 : 920); };
@@ -681,7 +683,8 @@ $('clr').onclick = () => {
 /* ---------- font size ---------- */
 const FS = [16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 38, 42, 46, 50];
 let fs = +(store.get('xj-fs') || 20); if (!(fs >= 16 && fs <= 50)) fs = 20;
-const fsl = document.createElement('span'); fsl.className = 'fsl'; fsl.id = 'fsl'; $('fsm').after(fsl);
+const fsl = document.createElement('span'); fsl.className = 'fsl'; fsl.id = 'fsl';
+{ const g = document.createElement('span'); g.className = 'stp'; g.title = '字級'; $('fsm').before(g); g.append($('fsm'), fsl, $('fsp')); }   /* 「A− 8 A＋」綁成一組 */
 const applyFs = () => {
   document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('xj-fs', fs);
   const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
@@ -696,7 +699,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   const cur = () => de.dataset.theme || 'sepia';
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-  $('fsp').after(tb);
+  $('fsp').closest('.stp').after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
   menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
