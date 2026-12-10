@@ -413,7 +413,17 @@ function keepVisible() {
   const limit = innerHeight - ed.offsetHeight - 12;
   if (last.bottom > limit) window.scrollBy({ top: last.bottom - limit, behavior: 'auto' });
 }
-if (window.ResizeObserver) new ResizeObserver(edRoom).observe(ed);
+/* 電腦左右排版：面板只蓋在文字欄（從文字欄左邊到視窗右邊），左邊影片和按鈕都不被擋住 */
+function placeEd() {
+  const side = $('side'), txt = $('txt');
+  const two = innerWidth >= 900 && !document.body.classList.contains('lay-top') && side && txt;
+  ed.classList.toggle('ed-r', !!two);
+  ed.style.left = two ? Math.max(0, txt.getBoundingClientRect().left - 20) + 'px' : '';
+}
+addEventListener('resize', placeEd);
+if (window.ResizeObserver) { new ResizeObserver(edRoom).observe(ed); const ro = new ResizeObserver(placeEd); ['side', 'txt'].forEach(id => $(id) && ro.observe($(id))); }
+new MutationObserver(placeEd).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+placeEd();
 function closeEd() { ed.hidden = true; edRoom(); document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel')); edI = -1; }
 const sameP = (a, b) => segs[a].parentElement === segs[b].parentElement;
 function afterJoin(h, msg) { compute(); save(); cur = -1; flash(msg); openEd(h); }
