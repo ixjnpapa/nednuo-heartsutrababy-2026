@@ -220,6 +220,13 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 .thm button:hover{background:var(--tint)}
 .thm button[aria-checked="true"]{background:var(--tint);font-weight:700}
 .thm .sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #888}
+.thm-lh{display:flex;align-items:center;gap:6px;padding:4px 12px;font-size:17px}
+.thm-lh>span{flex:1}
+.thm .thm-lh button{width:44px;justify-content:center;border:1px solid var(--line);padding:0;font-size:20px}
+.thm .thm-lh button:disabled{opacity:.35;cursor:default}
+.thm-lh b{min-width:1.4em;text-align:center;font-weight:600}
+.stp.lh-tb{display:none}
+@media(min-width:600px){.stp.lh-tb{display:inline-flex}.thm-lh{display:none}}
 .thm-tip{margin:6px 10px 4px;font-size:13px;line-height:1.5;color:var(--mute)}
 @media(max-width:460px){.now .tot{display:none}}
 

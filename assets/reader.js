@@ -765,17 +765,21 @@ const applyFs = () => {
   const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
   $('fsm').disabled = fs <= FS[0]; $('fsp').disabled = fs >= FS[FS.length - 1];
 };
-/* 行距：「行距 − 3 ＋」跟字級排在一起（電腦），5 段，預設第 3 段 */
+/* 行距：7 段，預設第 4 段（就是原本的行距）。平板、電腦放在字級旁邊；手機放在 ◑ 底色選單裡（工具列不再變高） */
+const LH = [1.5, 1.65, 1.8, 1.95, 2.1, 2.25, 2.45], lhViews = [];
+let lh = +(store.get('xj-lh2') || 0);
+if (!(lh >= 1 && lh <= LH.length)) {                 /* 舊的 5 段設定換到最接近的新段 */
+  const OLD = [1.6, 1.78, 1.95, 2.15, 2.4], o = +store.get('xj-lh');
+  lh = o >= 1 && o <= 5 ? LH.reduce((b, v, k) => Math.abs(v - OLD[o - 1]) < Math.abs(LH[b] - OLD[o - 1]) ? k : b, 0) + 1 : 4;
+}
+function lhSet(n) { lh = Math.max(1, Math.min(LH.length, n)); document.documentElement.style.setProperty('--lh', LH[lh - 1]); store.set('xj-lh2', lh); lhViews.forEach(f => f()); }
 {
-  const LH = [1.6, 1.78, 1.95, 2.15, 2.4];
-  let lh = +(store.get('xj-lh') || 3); if (!(lh >= 1 && lh <= LH.length)) lh = 3;
-  const g = document.createElement('span'); g.className = 'stp wide-only'; g.id = 'lhg'; g.title = '行距';
+  const g = document.createElement('span'); g.className = 'stp lh-tb'; g.id = 'lhg'; g.title = '行距';
   g.innerHTML = '<span class="stp-l">行距</span><button class="btn" id="lhm" aria-label="行距變小">−</button><span class="fsl" id="lhl"></span><button class="btn" id="lhp" aria-label="行距變大">＋</button>';
   $('fsp').closest('.stp').after(g);
-  const apply = () => { document.documentElement.style.setProperty('--lh', LH[lh - 1]); $('lhl').textContent = lh; $('lhm').disabled = lh <= 1; $('lhp').disabled = lh >= LH.length; store.set('xj-lh', lh); };
-  $('lhm').onclick = () => { lh = Math.max(1, lh - 1); apply(); };
-  $('lhp').onclick = () => { lh = Math.min(LH.length, lh + 1); apply(); };
-  apply();
+  lhViews.push(() => { $('lhl').textContent = lh; $('lhm').disabled = lh <= 1; $('lhp').disabled = lh >= LH.length; });
+  $('lhm').onclick = () => lhSet(lh - 1);
+  $('lhp').onclick = () => lhSet(lh + 1);
 }
 $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; applyFs(); };
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
@@ -788,9 +792,11 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   ($('lhg') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><div class="thm-lh"><span>行距</span><button type="button" data-lh="-1" aria-label="行距變小">−</button><b class="lhv"></b><button type="button" data-lh="1" aria-label="行距變大">＋</button></div><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
+  lhViews.push(() => { menu.querySelector('.lhv').textContent = lh; menu.querySelector('[data-lh="-1"]').disabled = lh <= 1; menu.querySelector('[data-lh="1"]').disabled = lh >= LH.length; });
+  lhSet(lh);
   const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); };
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
   tb.onclick = e => {
@@ -803,6 +809,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   };
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lh) { lhSet(lh + +b.dataset.lh); return; }
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
     de.dataset.theme = k || 'sepia';
