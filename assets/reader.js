@@ -209,6 +209,10 @@ const sideRO = new ResizeObserver(() => document.documentElement.style.setProper
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
 const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '畫底線，畫面跟著捲動', '底線捲動'], ['bare', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['ul', '畫底線，畫面不動', '只底線'], ['off', '不反白，畫面也不動', '不反白']];
+/* 底線顏色：7 種較柔和護眼的顏色，預設金色（淺底、深底各有一組深淺，記在這台裝置上） */
+const ULC = [['gold', '金色'], ['amber', '琥珀'], ['rose', '豆沙紅'], ['green', '草綠'], ['teal', '湖水綠'], ['sky', '天藍'], ['lav', '薰衣草紫']];
+let ulc = store.get('xj-ulc'); if (!ULC.some(c => c[0] === ulc)) ulc = 'gold';
+document.documentElement.dataset.ulc = ulc;
 const SCROLLS = m => m === 'scroll' || m === 'plain' || m === 'bare';
 /* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
 let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
@@ -264,12 +268,14 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   $('vhb').before(fb);
   const menu = document.createElement('div'); menu.className = 'thm flm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '影片播放時');
   menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + FOLLOW.map(([k, name]) => `<button role="menuitemradio" data-k="${k}">${IC[k]}${name}</button>`).join('')
+    + '<div class="ulc-row"><span>底線顏色</span><div class="ulc-sw">' + ULC.map(([k, name]) => `<button type="button" class="ulc" data-c="${k}" aria-label="底線：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
     + '<p class="thm-tip">選「畫面不動」的三種，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
   document.body.appendChild(menu);
+  const markC = () => menu.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === ulc));
   const show = () => {
     const m = fm(), f = FOLLOW.find(x => x[0] === m);
     fb.innerHTML = IC[m] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]);
-    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === m));
+    menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === m)); markC();
     menu.querySelector('.thm-tt').textContent = calOn() ? '校對時，影片播放時' : '影片播放時';
     document.body.dataset.follow = m;
   };
@@ -283,7 +289,9 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
   };
   menu.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const c = e.target.closest('[data-c]');
+    if (c) { ulc = c.dataset.c; store.set('xj-ulc', ulc); document.documentElement.dataset.ulc = ulc; markC(); return; }   /* 選顏色不關選單，可以多比較 */
+    const b = e.target.closest('button[data-k]'); if (!b) return;
     if (calOn()) { fmodeC = b.dataset.k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = b.dataset.k; store.set('xj-follow', fmodeR); }
     show(); close();
     if (SCROLLS(fm()) && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
