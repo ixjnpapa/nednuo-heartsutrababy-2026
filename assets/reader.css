@@ -115,12 +115,12 @@ div.seg.cur{background:var(--hl)}
 .stp .btn{border:0;border-radius:9px;min-width:34px;padding:0 7px}
 .stp .fsl{min-width:1.2em}
 .stp-l{padding:0 2px 0 9px;font-size:14px;color:var(--mute);white-space:nowrap}
-.ed-body{display:flex;gap:10px;align-items:flex-start}
-.ed-main{flex:1;min-width:0}
+.ed-body{display:flex;gap:14px;align-items:flex-start}
+.ed-main{flex:0 1 500px;min-width:0}   /* 右欄緊靠左邊這塊，滑鼠移動距離短 */
 .ed-side{display:grid;grid-template-columns:auto auto;gap:6px;margin-top:6px;flex:none;align-items:stretch}
 .ed-side .btn{min-height:40px;font-size:15px;padding:0 12px}
 .ed-side #edc{grid-column:1;grid-row:1}
-.ed-side #nextb{grid-column:2;grid-row:1;min-height:50px;font-size:19px;padding:0 22px;letter-spacing:.04em}
+.ed-side #nextb{grid-column:2;grid-row:1;min-height:50px;font-size:19px;padding:0 22px;letter-spacing:.04em;font-weight:700}
 .ed-side #undo{grid-column:2;grid-row:2}
 .ed-side .ed-chk{grid-column:1;grid-row:2;justify-content:center;min-height:40px}
 .ed-side #nextb{padding:0 18px}
