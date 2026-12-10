@@ -679,10 +679,10 @@ if (EDIT) {
   ['jumpb'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
   /* 小面板右邊一欄：上「標記下一段」、下「復原」（標太早可以馬上復原再標） */
   const nb = $('nextb'), ub = $('undo'), cb = $('edc'), ck = $('edall').closest('.ed-chk');
-  /* 緊接在第一排（時間、±0.4、儲存、▶）後面，間距跟一般按鈕一樣 */
-  const row1 = $('edt').closest('.ed-row'), top = document.createElement('div'), side = document.createElement('div');
-  top.className = 'ed-top'; side.className = 'ed-side';
-  row1.before(top); nb.className = 'btn'; cb.className = 'btn'; side.append(cb, nb, ck, ub); top.append(row1, side);
+  /* 兩排按鈕：第一排後面接「用目前時間｜標記下一段」，第二排（到「修改文字」為止）後面接「全移｜復原」 */
+  const row1 = $('edt').closest('.ed-row'), row2 = $('edd').closest('.ed-row'), top = document.createElement('div');
+  top.className = 'ed-top'; row1.classList.add('r1'); row2.classList.add('r2');
+  row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub);
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {
