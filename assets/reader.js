@@ -218,8 +218,17 @@ document.body.dataset.follow = fmodeR;
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
   if (!force && (fm() !== 'scroll' || Date.now() - lastUser < 6000)) return;
-  const r = el.getBoundingClientRect(), top = stick(), view = innerHeight - top;
-  const dy = r.top - (top + view * 0.3);
+  /* 整句（含併在一起的小段）都要看得到：句首放在可視區 30% 處；句子長、底部會超出畫面時就往上提，
+     句子比畫面還高時從句首開始。校對面板開著時，面板蓋住的部分不算可視區 */
+  const h = head[+el.dataset.i] ?? +el.dataset.i;
+  let rt = Infinity, rb = -Infinity;
+  for (const k of (isFinite(h) ? group(h) : [])) { const e = segs[k]; if (!e) continue; const r = e.getBoundingClientRect(); if (r.height) { rt = Math.min(rt, r.top); rb = Math.max(rb, r.bottom); } }
+  if (!isFinite(rt)) { const r = el.getBoundingClientRect(); rt = r.top; rb = r.bottom; }
+  const pane = document.querySelector('.ed'), top = stick(), bot = innerHeight - (pane && !pane.hidden ? pane.offsetHeight : 0);
+  let want = top + (bot - top) * 0.3;
+  if (want + (rb - rt) > bot - 12) want = bot - 12 - (rb - rt);
+  if (want < top + 12) want = top + 12;
+  const dy = rt - want;
   if (!force && Math.abs(dy) < 24) return;
   window.scrollTo({ top: scrollY + dy, behavior: reduced ? 'auto' : 'smooth' });
 }
