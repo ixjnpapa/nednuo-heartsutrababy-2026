@@ -208,7 +208,8 @@ const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains(
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
-const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['hl', '只反白，畫面不動', '只反白'], ['off', '不反白，畫面也不動', '不反白']];
+const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['off', '不反白，畫面也不動', '不反白']];
+const SCROLLS = m => m === 'scroll' || m === 'plain';
 /* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
 let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
 let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
@@ -217,7 +218,7 @@ let followShow = () => {};
 document.body.dataset.follow = fmodeR;
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
-  if (!force && (fm() !== 'scroll' || Date.now() - lastUser < 6000)) return;
+  if (!force && (!SCROLLS(fm()) || Date.now() - lastUser < 6000)) return;
   /* 整句（含併在一起的小段）都要看得到：句首放在可視區 30% 處；句子長、底部會超出畫面時就往上提，
      句子比畫面還高時從句首開始。校對面板開著時，面板蓋住的部分不算可視區 */
   const h = head[+el.dataset.i] ?? +el.dataset.i;
@@ -252,6 +253,7 @@ document.querySelector('.vid').after(tl);
 const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
 {
   const IC = {
+    plain: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7" stroke-dasharray="2 3"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
     scroll: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
     hl: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="2" fill="currentColor" fill-opacity=".25"/><path d="M6 12.5h12"/></svg>',
     off: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 14h9"/><path d="M4 4l16 16"/></svg>' };
@@ -260,7 +262,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   $('vhb').before(fb);
   const menu = document.createElement('div'); menu.className = 'thm flm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '影片播放時');
   menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + FOLLOW.map(([k, name]) => `<button role="menuitemradio" data-k="${k}">${IC[k]}${name}</button>`).join('')
-    + '<p class="thm-tip">選「只反白」或「不反白」，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
+    + '<p class="thm-tip">選「只反白」或「不反白，畫面也不動」，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
   document.body.appendChild(menu);
   const show = () => {
     const m = fm(), f = FOLLOW.find(x => x[0] === m);
@@ -282,7 +284,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     const b = e.target.closest('button'); if (!b) return;
     if (calOn()) { fmodeC = b.dataset.k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = b.dataset.k; store.set('xj-follow', fmodeR); }
     show(); close();
-    if (fm() === 'scroll' && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
+    if (SCROLLS(fm()) && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== fb) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
