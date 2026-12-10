@@ -114,6 +114,15 @@ div.seg.cur{background:var(--hl)}
 .stp{display:inline-flex;align-items:center;flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .stp .btn{border:0;border-radius:9px;min-width:34px;padding:0 7px}
 .stp .fsl{min-width:1.2em}
+.stp-l{padding:0 2px 0 9px;font-size:14px;color:var(--mute);white-space:nowrap}
+.ed-body{display:flex;gap:10px;align-items:flex-start}
+.ed-main{flex:1;min-width:0}
+.ed-side{display:flex;flex-direction:column;gap:6px;margin-top:6px;flex:none}
+.ed-side .btn{min-height:40px;font-size:15px;padding:0 12px}
+.ed-side #nextb{flex:none;min-height:40px;font-size:16px}
+.ed .ed-row .btn.sm{padding:0 8px}
+.ed .ed-row{gap:5px}
+@media(max-width:759px){.ed-body{flex-direction:column;gap:0}.ed-side{flex-direction:row;width:100%}.ed-side #nextb{flex:1}}
 #fsb{display:inline-flex;align-items:center;justify-content:center;padding:0}
 #fsb[hidden]{display:none}
 /* 標點不提早換行：Safari 讓行尾標點懸掛在行外；其他瀏覽器允許任意處換行 */
@@ -193,18 +202,14 @@ html[data-theme="gray"]{color-scheme:dark;--bg:#202124;--ink:#d7d8da;--mute:#9da
 html[data-theme="gray"] body.home{background:#1b1c1f}
 html[data-theme="sepia"]{color-scheme:light;--bg:#f5ecd9;--ink:#433422;--mute:#64513c;--tint:#ece1c8;--line:#dccdab;--hl:#f0cf78;--card:#fbf5e8;--tilebg:#efe4ca;--tilebd:rgb(122 90 40 / .3);--tilefg:#6b4a14;--chev:#8a5a12;--gold:#8a5a12;--edge:rgb(90 60 20 / .12)}
 html[data-theme="sepia"] body.home{background:#efe5cf}
-.thm-b svg{display:block}
+.thm-b{display:inline-flex;align-items:center;justify-content:center}
+.thm-b svg{display:block;margin:auto}
 .thm{position:fixed;z-index:40;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgb(0 0 0 / .35)}
 .thm[hidden]{display:none}
 .thm button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
 .thm button:hover{background:var(--tint)}
 .thm button[aria-checked="true"]{background:var(--tint);font-weight:700}
 .thm .sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #888}
-.thm-lh{display:flex;align-items:center;gap:6px;padding:2px 12px;font-size:17px}
-.thm-lh>span{flex:1}
-.thm .thm-lh button{width:44px;justify-content:center;border:1px solid var(--line);padding:0;font-size:20px}
-.thm .thm-lh button:disabled{opacity:.35;cursor:default}
-.thm-lh b{min-width:1.4em;text-align:center;font-weight:600}
 .thm-tip{margin:6px 10px 4px;font-size:13px;line-height:1.5;color:var(--mute)}
 @media(max-width:460px){.now .tot{display:none}}
 

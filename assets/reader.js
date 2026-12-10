@@ -375,7 +375,7 @@ const ed = document.createElement('div');
 ed.className = 'ed'; ed.hidden = true;
 ed.innerHTML = `<div class="ed-in">
   <div class="ed-h"><b id="edn"></b><span class="ed-q" id="edq"></span><button class="btn sm" id="edx" aria-label="關閉">✕</button></div>
-  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button><span class="ed-br"></span><button class="btn sm" id="edc">用目前播放時間</button><label class="ed-chk"><input type="checkbox" id="edall">之後全部一起移動</label></div>
+  <div class="ed-row"><input id="edt" inputmode="decimal" autocomplete="off" aria-label="開始時間" placeholder="12:34.5"><button class="btn sm" id="edm">−0.4秒</button><button class="btn sm" id="edp">＋0.4秒</button><button class="btn sm pri" id="eds">儲存</button><button class="btn sm" id="edplay" aria-label="從這裡播放">▶</button><span class="ed-br"></span><button class="btn sm" id="edc" title="用目前播放時間">用目前時間</button><label class="ed-chk" title="之後全部一起移動"><input type="checkbox" id="edall">全移</label></div>
   <div class="ed-row"><button class="btn sm" id="edd">刪除校對點</button><button class="btn sm" id="edjp">併到前一句</button><button class="btn sm" id="edjn">併入後一句</button><button class="btn sm" id="edmh">開頭移到上一句</button><button class="btn sm" id="edmt">結尾移到下一句</button><button class="btn sm" id="edun">分回兩段</button><button class="btn sm" id="edtx">修改文字</button><button class="btn sm" id="edtr">還原原文</button></div>
   <div class="ed-cf" id="edcf" hidden><p id="edcfm"></p><div class="ed-row"><button class="btn sm pri" id="edcfy">合併成一段</button><button class="btn sm" id="edcfn">取消</button></div></div>
   <div class="ed-mv" id="edmv" hidden>
@@ -638,7 +638,8 @@ if (D.doc && $('calx')) {
   $('now').before(hb);
   $('now').innerHTML = '<b>0:00</b><span class="tot"> / --:--</span>';
 }
-$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); };
+$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on);
+  if (on && ed.hidden) { const c = cur >= 0 ? (head[cur] ?? cur) : 0; openEd(c); } };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
   const t = nowT() - (playing() ? 0.4 : 0);
@@ -647,10 +648,11 @@ $('nextb').onclick = () => {
   while (i < N && head[i] !== i) i++;
   if (i >= N) return flash('已經是最後一段');
   setAnchor(i, t); flash(`第 ${ord[i]} 段記在 ${fmt(anchors[i])}`);
+  openEd(i);                      /* 小面板換成剛標的這一句 */
 };
 /* 跳到還沒校對的地方：最後一個校對點的下一句 */
 {
-  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '未校'; jb.title = '跳到第一句還沒校對的'; jb.setAttribute('aria-label', jb.title);
+  const jb = document.createElement('button'); jb.className = 'btn'; jb.id = 'jumpb'; jb.textContent = '至未校'; jb.title = '跳到第一句還沒校對的'; jb.setAttribute('aria-label', jb.title);
   $('back5').before(jb);
   jb.onclick = () => {
     /* 從頭找第一句還沒校對的（不是最後校到的下一句），方便全卷確認時補漏 */
@@ -667,7 +669,12 @@ $('nextb').onclick = () => {
 /* 校對按鈕併進同一個工具列：能塞就塞，每排左右對齊（不在校對模式時藏起來） */
 if (EDIT) {
   const bar = $('calb').parentElement; bar.classList.add('has-cal'); let at = $('calb');
-  ['jumpb', 'nextb', 'back5', 'undo'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
+  ['jumpb', 'back5'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
+  /* 小面板右邊一欄：上「標記下一段」、下「復原」（標太早可以馬上復原再標） */
+  const inn = ed.querySelector('.ed-in'), body = document.createElement('div'), main = document.createElement('div'), side = document.createElement('div');
+  body.className = 'ed-body'; main.className = 'ed-main'; side.className = 'ed-side';
+  [...inn.children].filter(e => !e.classList.contains('ed-h')).forEach(e => main.appendChild(e));
+  const nb = $('nextb'), ub = $('undo'); nb.className = 'btn pri'; side.append(nb, ub); body.append(main, side); inn.appendChild(body);
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {
@@ -693,16 +700,20 @@ $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), t
   addEventListener('keydown', e => {
     if (!ready || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target, tag = t && t.tagName;
-    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || (tag === 'INPUT' && t.type !== 'range')) return;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || (tag === 'INPUT' && t.type !== 'range' && !(e.key === ' ' && playing()))) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault(); lastUser = 0;
       player.seekTo(Math.max(0, nowT() + (e.key === 'ArrowRight' ? STEP : -STEP)), true);
+    } else if (e.key === ' ' && playing()) {
+      e.preventDefault(); spaceEat = true; player.pauseVideo();          /* 播放中：空白鍵一律暫停（不會誤按到停在焦點上的按鈕） */
     } else if (e.key === ' ' && (tag === 'BODY' || tag === 'HTML' || tag === 'IFRAME')) {
-      e.preventDefault(); if (playing()) player.pauseVideo(); else player.playVideo();
+      e.preventDefault(); player.playVideo();
     }
   });
+  let spaceEat = false;
+  addEventListener('keyup', e => { if (e.key === ' ' && spaceEat) { e.preventDefault(); spaceEat = false; } }, true);
 }
-$('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
+$('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); if (!ed.hidden && edI >= 0) openEd(edI); };
 const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); if (pm.size) o.pm = [...pm].sort((a,b) => a - b); return JSON.stringify(o); };
 $('exp').onclick = () => { $('io').hidden = false; $('iot').value = exportText(); flash('時間表在下面，可以按「複製」傳給 Claude'); };
 $('imp').onclick = () => { $('io').hidden = false; $('iot').value = ''; $('iot').focus(); flash('把時間表貼進框裡，再按「套用」'); };
@@ -727,6 +738,18 @@ const applyFs = () => {
   const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
   $('fsm').disabled = fs <= FS[0]; $('fsp').disabled = fs >= FS[FS.length - 1];
 };
+/* 行距：「行距 − 3 ＋」跟字級排在一起（電腦），5 段，預設第 3 段 */
+{
+  const LH = [1.6, 1.78, 1.95, 2.15, 2.4];
+  let lh = +(store.get('xj-lh') || 3); if (!(lh >= 1 && lh <= LH.length)) lh = 3;
+  const g = document.createElement('span'); g.className = 'stp wide-only'; g.id = 'lhg'; g.title = '行距';
+  g.innerHTML = '<span class="stp-l">行距</span><button class="btn" id="lhm" aria-label="行距變小">−</button><span class="fsl" id="lhl"></span><button class="btn" id="lhp" aria-label="行距變大">＋</button>';
+  $('fsp').closest('.stp').after(g);
+  const apply = () => { document.documentElement.style.setProperty('--lh', LH[lh - 1]); $('lhl').textContent = lh; $('lhm').disabled = lh <= 1; $('lhp').disabled = lh >= LH.length; store.set('xj-lh', lh); };
+  $('lhm').onclick = () => { lh = Math.max(1, lh - 1); apply(); };
+  $('lhp').onclick = () => { lh = Math.min(LH.length, lh + 1); apply(); };
+  apply();
+}
 $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; applyFs(); };
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
 /* 底色：跟著手機／白底黑字／藍底白字／黑底白字（記在這台裝置上） */
@@ -736,16 +759,11 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   const cur = () => de.dataset.theme || 'sepia';
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-  $('fsp').closest('.stp').after(tb);
+  ($('lhg') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><div class="thm-lh"><span>行距</span><button type="button" data-lh="-1" aria-label="行距變小">−</button><b class="lhv"></b><button type="button" data-lh="1" aria-label="行距變大">＋</button></div><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
-  /* 行距：5 段，預設第 3 段（記在這台裝置上） */
-  const LH = [1.6, 1.78, 1.95, 2.15, 2.4], lhv = menu.querySelector('.lhv');
-  let lh = +(store.get('xj-lh') || 3); if (!(lh >= 1 && lh <= LH.length)) lh = 3;
-  const applyLh = () => { de.style.setProperty('--lh', LH[lh - 1]); lhv.textContent = lh; menu.querySelector('[data-lh="-1"]').disabled = lh <= 1; menu.querySelector('[data-lh="1"]').disabled = lh >= LH.length; };
-  applyLh();
   const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); };
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
   tb.onclick = e => {
@@ -758,7 +776,6 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   };
   menu.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.lh) { lh = Math.max(1, Math.min(LH.length, lh + +b.dataset.lh)); store.set('xj-lh', lh); applyLh(); return; }
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
     de.dataset.theme = k || 'sepia';
