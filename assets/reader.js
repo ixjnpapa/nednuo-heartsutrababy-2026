@@ -664,6 +664,26 @@ $('nextb').onclick = () => {
     flash(`第 ${ord[i]} 句，推估 ${fmt1(S[i])}，影片從前 3 秒開始`);
   };
 }
+/* 校對按鈕併進同一個工具列：能塞就塞，每排左右對齊（不在校對模式時藏起來） */
+if (EDIT) {
+  const bar = $('calb').parentElement; bar.classList.add('has-cal'); let at = $('calb');
+  ['jumpb', 'nextb', 'back5', 'undo'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
+}
+/* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
+{
+  const bar = $('calb').parentElement;
+  const fit = () => {
+    bar.classList.remove('fill');
+    const it = [...bar.children].filter(e => e.offsetWidth);
+    if (!it.length) return;
+    const top = Math.max(...it.map(e => e.offsetTop)), last = it.filter(e => Math.abs(e.offsetTop - top) < 4);
+    const used = last.reduce((w, e) => w + e.offsetWidth, 0) + 6 * (last.length - 1);
+    bar.classList.toggle('fill', last.length > 1 && used > bar.clientWidth * 0.7);
+  };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);
+  new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  fit();
+}
 $('back5').onclick = () => { if (ready) player.seekTo(Math.max(0, nowT() - 5), true); };
 $('undo').onclick = () => { if (!hist.length) return flash('沒有可以復原的步驟'); restore(hist.pop()); compute(); save(); cur = -1; flash('已復原'); };
 const exportText = () => { const o = { v: D.video, a: anchors, j: [...joins].sort((a,b) => a - b) }; if (Object.keys(edits).length) o.t = editsOut(); if (pm.size) o.pm = [...pm].sort((a,b) => a - b); return JSON.stringify(o); };

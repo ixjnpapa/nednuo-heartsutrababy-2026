@@ -46,7 +46,8 @@ button{font:inherit;color:inherit}
 .cal{margin-top:8px}
 .cal[hidden],.calx[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.cal .big{flex:1 1 160px;min-height:48px;font-size:18px}
+.cal .big,#nextb{flex:1 1 160px;min-height:48px;font-size:18px}
+body:not(.calmode) .calonly{display:none}
 .cnt{font-size:15px;color:var(--mute);margin-top:6px;line-height:1.4}
 .calx{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--tint);line-height:1.55}
 .calx p{margin:0 0 10px;font-size:16px}
@@ -149,10 +150,15 @@ div.seg.cur{background:var(--hl)}
   body:not(.lay-top) .txt{max-width:var(--tw,920px)}
   /* 左欄：閱讀／校對兩種模式寬度一樣（先留好捲軸的位置）；每排按鈕撐滿，左右兩邊對齊 */
   body:not(.lay-top) .side{scrollbar-gutter:stable}
-  body:not(.lay-top) .side .bar>*,body:not(.lay-top) .side .cal .row>*{flex:1 1 auto}
-  body:not(.lay-top) .side .bar .now{margin-right:0;text-align:center;white-space:nowrap}
-  body:not(.lay-top) .side .stp{justify-content:space-between}
-  body:not(.lay-top) .side .stp>.btn{flex:1 1 auto}
+  body:not(.lay-top) .side .bar{gap:8px 6px}
+  body:not(.lay-top) .side .bar>*{flex:1 1 auto;padding-inline:12px}
+  body:not(.lay-top) .side .bar .now{margin-right:0;padding:0 4px;text-align:center;white-space:nowrap}
+  body:not(.lay-top) .side .bar.has-cal>#thb,body:not(.lay-top) .side .bar.has-cal>#fsb{flex:none;width:44px;padding:0}
+  body:not(.lay-top) .side .bar>#nextb{flex-grow:3}
+  /* 像排版的「左右對齊」：塞滿的排撐到兩邊，最後一排照原本大小靠左 */
+  body:not(.lay-top) .side .bar::after{content:'';flex:999 1 0;height:0;margin-left:-6px}
+  body:not(.lay-top) .side .bar.fill::after{flex-grow:0}
+  body:not(.lay-top) .side .stp{justify-content:space-between;padding:0}
   body:not(.lay-top) .side .homeb{justify-content:center}
   /* 上下排版 */
   body.lay-top{--vh:clamp(220px,40vh,560px)}
