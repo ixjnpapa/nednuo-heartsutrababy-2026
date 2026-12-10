@@ -666,8 +666,7 @@ $('nextb').onclick = () => {
     while (i < N && (head[i] !== i || i in anchors)) i++;
     if (i >= N) return flash('全部都校對過了');
     lastUser = 0; follow(segs[i], true);
-    document.querySelectorAll('.seg.sel').forEach(e => e.classList.remove('sel'));
-    group(i).forEach(k => segs[k].classList.add('sel'));
+    openEd(i);                                   /* 小面板換成這一句 */
     if (ready) player.seekTo(Math.max(0, S[i] - 3), true);
     flash(`第 ${ord[i]} 句，推估 ${fmt1(S[i])}，影片從前 3 秒開始`);
   };
@@ -676,13 +675,13 @@ $('nextb').onclick = () => {
 if (EDIT) {
   const bar = $('calb').parentElement; bar.classList.add('has-cal'); let at = $('calb');
   $('back5').hidden = true;                      /* 倒退用鍵盤 ← 就好 */
-  ['jumpb'].forEach(id => { const e = $(id); if (e) { e.classList.add('calonly'); at.after(e); at = e; } });
   /* 小面板右邊一欄：上「標記下一段」、下「復原」（標太早可以馬上復原再標） */
   const nb = $('nextb'), ub = $('undo'), cb = $('edc'), ck = $('edall').closest('.ed-chk');
   /* 兩排按鈕：第一排後面接「用目前時間｜標記下一段」，第二排（到「修改文字」為止）後面接「全移｜復原」 */
   const row1 = $('edt').closest('.ed-row'), row2 = $('edd').closest('.ed-row'), top = document.createElement('div');
   top.className = 'ed-top'; row1.classList.add('r1'); row2.classList.add('r2');
   row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub);
+  const jb = $('jumpb'); jb.className = 'btn sm'; $('eds').after(jb);      /* 至未校：放在儲存右邊 */
 }
 /* 左欄工具列最後一排：快塞滿（剩不到三成）就也撐到兩邊，剩很多就照原本大小靠左 */
 {
