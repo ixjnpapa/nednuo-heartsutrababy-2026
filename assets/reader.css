@@ -136,10 +136,9 @@ div.seg.cur{background:var(--hl)}
 @media(max-width:759px){.ed-top{grid-template-columns:auto 1fr auto}.ed-top>.r1{grid-column:1/-1;grid-row:1}.ed-top>#edc{grid-column:1;grid-row:2}.ed-top>#nextb{grid-column:2;grid-row:2;min-height:48px}.ed-top>#undo{grid-column:3;grid-row:2}.ed-top>.ed-chk{grid-column:1/-1;grid-row:3;justify-content:flex-start}.ed-top>.r2{grid-column:1/-1;grid-row:4}.ed-top>#edtr{grid-column:2/-1;grid-row:3;justify-self:end}}
 #fsb{display:inline-flex;align-items:center;justify-content:center;padding:0}
 #fsb[hidden]{display:none}
-/* 標點不提早換行：左右對齊讓每行右邊切齊；Safari 讓行尾標點懸掛在行外。
-   其他瀏覽器照中文規則換行（「，。」不會跑到行首），多出的空間由左右對齊平均分掉 */
-.txt{line-break:auto;word-break:normal;overflow-wrap:anywhere;text-align:justify}
-@supports (hanging-punctuation: allow-end){.txt{line-break:auto;word-break:normal;hanging-punctuation:allow-end}}
+/* 每行一樣長（使用者 12/11 確認）：逗號、句號可以在行首，上下行左右都切齊、看起來對稱。
+   不用標點懸掛（hanging-punctuation）：iPhone 會把行尾標點和反白推到框外、行也變得長短不一 */
+.txt{line-break:anywhere;word-break:break-all;text-align:justify;hanging-punctuation:none}
 .tbl{line-break:auto;word-break:normal}
 
 /* 時間軸 */

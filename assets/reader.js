@@ -1148,6 +1148,17 @@ function onState(e) {
   }
 }
 
+/* 工具列選單一次只開一個：開別的選單、按別的按鍵或點畫面其他地方，原本開著的選單就收起來。
+   各按鍵自己會擋掉點擊往外傳，所以這裡在「捕捉階段」先處理 */
+document.addEventListener('click', e => {
+  const open = [...document.querySelectorAll('.thm:not([hidden])')];
+  if (!open.length || open.some(m => m.contains(e.target))) return;
+  const op = e.target.closest('[aria-haspopup][aria-expanded]');
+  if (op && op.getAttribute('aria-expanded') === 'true') return;   /* 再按同一個鍵：讓它自己收起 */
+  open.forEach(m => { m.hidden = true; });
+  document.querySelectorAll('[aria-haspopup][aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}, true);
+
 /* ---------- YouTube ---------- */
 if (!D.video) {                     /* 這一場沒有影片：只顯示文字稿 */
   document.body.classList.add('novid');
