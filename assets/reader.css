@@ -449,8 +449,10 @@ html:is([data-theme="black"],[data-theme="gray"]) .book.two::after{background:li
 body.bk-on .vnav{display:none}
 .bk-n{min-width:8.5em;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 /* 手機：卷的鍵和翻頁鍵之間至少留 10px 空隙，頁碼不佔太寬 */
-@media(max-width:480px){.bk-ft{gap:10px}.bk-n{min-width:5.2em;letter-spacing:0}}
-@media(max-width:380px){.bk-ft .bk-mid .btn{width:32px}.bk-mid{gap:4px}}
+/* 卷的鍵和翻頁鍵之間至少留 18px 空隙，免得按錯；窄畫面頁碼不佔太寬 */
+.bk-ft{gap:18px}
+@media(max-width:640px){.bk-ft .btn{width:38px}.bk-mid{gap:6px}.bk-n{min-width:5.2em;letter-spacing:0}}
+@media(max-width:380px){.bk-ft{gap:14px}.bk-ft .bk-mid .btn{width:32px}.bk-mid{gap:4px}}
 body.bk-on .txt>.est{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){.bk-leaf{display:none}}
 
