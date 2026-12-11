@@ -250,7 +250,7 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 /* 沒有影片的場次：影片框改成一行說明 */
 body.novid .vid,body.novid.lay-top .vid{aspect-ratio:auto;height:auto;background:var(--tint);border-radius:10px;margin:0 0 4px}
 body.novid .vmsg{position:static;color:var(--mute);font-size:15px;padding:12px 14px}
-body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #seek,body.novid #tip,body.novid #est,body.novid .tl{display:none!important}
+body.novid #ppb,body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #seek,body.novid #tip,body.novid #est,body.novid .tl{display:none!important}
 
 /* 照 Word 排的課本表格：每一行 = 前段（不換行）＋後段（太窄時換行，對齊在前段後面） */
 .ben .grid{container-type:inline-size;margin:.3em 0 .9em}
@@ -666,3 +666,10 @@ body.fcs .txt p{transition:opacity .4s}
 .rtoast:not(:has(a,button)) span{flex-basis:100%}
 .eye-rest-t{cursor:pointer}
 .eye-rest-t{padding:12px 18px}
+
+/* 12/11 進度條右端的播放／暫停鍵 */
+.ppb{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;min-width:0;padding:0;color:var(--ink);border-radius:50%}
+.ppb svg{display:block}
+.ppb:not(.on) svg{margin-left:2px}
+.ppb.on{background:var(--tint);border-color:var(--line)}
+@media(max-width:400px){.ppb{width:36px;height:36px;min-height:36px;min-width:0}}

@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='131',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='132',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -338,7 +338,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   const arrange = () => {
     const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
     if (!fb || !now || !seekEl || !bar) return;
-    seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
+    if ($('ppb')) { seekEl.after($('ppb')); $('ppb').after(now); } else seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
     const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('bmb'), $('layb'), $('colb'), $('fsb'), $('calb'), $('immb')];
     ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
     /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
@@ -1275,7 +1275,18 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   let starting = 0;
   const going = () => { try { const st = ready && player.getPlayerState(); return st === 1 || st === 3; } catch (e) { return false; } };   /* 播放中或緩衝中都算在播 */
   const playMode = () => !!(D.video && book && book.active() && !going() && Date.now() - starting > 2500);
+  /* 12/11 使用者要求：進度條右端、時間左邊放一顆「播放／暫停」鍵，一眼看得到、直接按。
+     播放中顯示兩條槓（暫停），停著時顯示 ▶；翻頁模式按 ▶ 從這一頁第一句開始，捲動閱讀就從影片停的地方接著播 */
+  const PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>';
+  const pp = document.createElement('button'); pp.className = 'btn ppb'; pp.id = 'ppb'; pp.type = 'button';
+  $('seek').after(pp);
+  const showPP = () => {
+    const on = going() || Date.now() - starting < 2500;
+    const lab = on ? '暫停' : (book && book.active() ? '從這一頁第一句開始播放' : '播放');
+    pp.innerHTML = on ? PAUSE : PLAY; pp.title = lab; pp.setAttribute('aria-label', lab); pp.classList.toggle('on', on);
+  };
   const show = () => {
+    showPP();
     const pm = playMode(), lab = pm ? '從這一頁第一句開始播放' : '播放速度、暫停、定時停止';
     b.classList.toggle('rt-play', pm); b.title = lab; b.setAttribute('aria-label', lab);
     if (pm) { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); } else b.setAttribute('aria-haspopup', 'true');
@@ -1294,7 +1305,21 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
   b.onclick = e => {
     e.stopPropagation();
-    if (menu.hidden && playMode()) {
+    if (menu.hidden && playMode()) { startPage(); return; }
+    if (!menu.hidden) return close();
+    paint(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  pp.onclick = e => {
+    e.stopPropagation(); close();
+    if (going() || Date.now() - starting < 2500) { try { player.pauseVideo(); } catch (x) {} starting = 0; show(); return; }
+    if (book && book.active()) { startPage(); return; }
+    if (!ready || !player.playVideo) { toast('<span>影片還在載入，請稍等一下再按 ▶。</span>', 4000); return; }
+    lastUser = 0; player.playVideo();
+  };
+  function startPage() {
       if (!ready || !player.playVideo) { toast('<span>影片還在載入，請稍等一下再按 ▶。</span>', 4000); return; }
       /* parked：還沒真的開始播之前，反白和頁面都停在這一頁的第一句（不會被時間 0:00 拉回第 1 頁）；
          萬一手機擋住播放、讀者改按影片上的播放鍵，也會從這句開始 */
@@ -1309,14 +1334,7 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
           toast('<span>影片沒有開始播放（有些手機要先在影片上按一次）。請按一下上方影片裡的播放鍵，會從這一頁第一句開始；之後就可以直接用 ▶ 鍵了。</span>', 9000);
         }
       }, 2600);
-      return;
-    }
-    if (!menu.hidden) return close();
-    paint(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
-    const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
-    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
-    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
-  };
+  }
   menu.onclick = e => {
     const x = e.target.closest('button'); if (!x) return;
     if (x.dataset.pause != null) { if (going()) player.pauseVideo(); starting = 0; }
