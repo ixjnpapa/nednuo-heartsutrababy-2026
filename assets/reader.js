@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='145',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='146',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1121,7 +1121,7 @@ let lastSaved = 0, jumpTo = null;
     else jumpTo = { t: +m[2] };
   }
   try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
-  setTimeout(() => { try { const o = JSON.parse(store.get('xj-log') || '{}')[PAGE]; logRead(o ? o.i : 0); } catch (e) {} }, 0);
+  setTimeout(() => { try { const o = jobj('xj-log')[PAGE]; logRead(o ? o.i : 0); } catch (e) {} }, 0);
 }
 
 /* ---------- 閱讀舒適：記住讀到哪裡、上一卷／下一卷、播放速度與定時停止 ---------- */
@@ -1167,10 +1167,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') hideToast(); });
 
 /* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
 const POSK = 'xj-pos';
+/* 12/11：存的東西壞掉（例如變成 null 或陣列）就當成空的重新開始，不然之後永遠記不進去 */
+const jobj = k => { try { const v = JSON.parse(store.get(k) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
 let parked = null;                 /* 回到上次讀到的句子：按播放時從這句開始 */
 function savePos(i, o) {
   try {
-    const m = JSON.parse(store.get(POSK) || '{}');
+    const m = jobj(POSK);
     if (i > 0) { m[PAGE] = { i, at: Date.now() }; if (o > 0) m[PAGE].o = o; } else delete m[PAGE];
     const ks = Object.keys(m); if (ks.length > 400) ks.sort((a, b) => m[a].at - m[b].at).slice(0, ks.length - 400).forEach(k => delete m[k]);
     store.set(POSK, JSON.stringify(m));
@@ -1180,7 +1182,7 @@ function savePos(i, o) {
 /* 12/11 使用者要求：首頁的「閱讀日誌」——記每一卷最後讀的時間、讀到第幾句、最遠讀到哪裡（只記在這台裝置上） */
 function logRead(i) {
   try {
-    const L = JSON.parse(store.get('xj-log') || '{}'), o = L[PAGE] || {}, h = Math.max(0, i || 0);
+    const L = jobj('xj-log'), o = (L[PAGE] && typeof L[PAGE] === 'object') ? L[PAGE] : {}, h = Math.max(0, i || 0);
     L[PAGE] = { at: Date.now(), i: h, n: N, mx: Math.max(o.mx || 0, h) };
     const ks = Object.keys(L); if (ks.length > 300) ks.sort((a, b) => L[a].at - L[b].at).slice(0, ks.length - 300).forEach(k => delete L[k]);
     store.set('xj-log', JSON.stringify(L));
