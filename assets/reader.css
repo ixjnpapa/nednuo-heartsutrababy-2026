@@ -646,3 +646,5 @@ body.fcs:not(.calmode) .txt p{transition:opacity .4s}
 /* 12/11 使用者要求：提示文字不要被「…」切掉，整句換行顯示（最多三行） */
 .rtoast span{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
 @media(max-width:899px),(max-height:540px){.rtoast{font-size:15px;width:max-content;max-width:calc(100vw - 24px)}}
+/* 12/11：較窄的手機橫放時，進度列只顯示目前時間，讓進度條夠長好拖 */
+@media(orientation:landscape) and (max-height:540px) and (max-width:899px){.tl .now .tot{display:none}}
