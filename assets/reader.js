@@ -1320,7 +1320,7 @@ window.onYouTubeIframeAPIReady = () => {
   /* 一頁／兩頁（記在這台裝置上）；兩頁只在畫面夠寬時才並排 */
   let pp = store.get('xj-pp') === '1' ? 1 : 2;
   let on = false, per = 1, P = 22, G = 44, pw = 300, IW = 300, H = 400, step = 344, cols = 1, spreads = 1, s = 0;
-  let pool = null, poolT = 0, anim = null, animEnd = null, sig = '', rq = 0;
+  let pool = null, poolT = 0, anim = null, animEnd = null, sig = '', rq = 0, curA = null;
   const show = () => { b.setAttribute('aria-pressed', pageOn ? 'true' : 'false'); document.body.classList.toggle('pg-on', pageOn); };
   const want = () => pageOn && !calOn();
   /* 某個字在第幾頁（從 0 算） */
@@ -1339,6 +1339,7 @@ window.onYouTubeIframeAPIReady = () => {
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
+    curA = first();   /* 記住這一頁開頭的句子：換畫面大小時，用它找回同一頁 */
     posToast();
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
@@ -1437,7 +1438,7 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const relayout = a => {
     if (!on) return; cancelAnim();
-    a = a || first(); layout();
+    a = a || (curA && curA.el.isConnected ? curA : null) || first(); layout();
     s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
     place(); align();
   };
@@ -1448,7 +1449,7 @@ window.onYouTubeIframeAPIReady = () => {
     layout(); s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
   };
   const disable = () => {
-    const a = first(); cancelAnim(); dropPool(); on = false;
+    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null;
     bk.before(body); bk.remove(); ft.remove(); body.classList.remove('bk-body'); body.style.transform = '';
     document.body.classList.remove('bk-on');
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
@@ -1462,7 +1463,7 @@ window.onYouTubeIframeAPIReady = () => {
     show: (el, force) => { if (!on || !el) return; const n = Math.floor(colOf(el) / per); if (n === s) { if (force) align(); return; } go(n, Math.abs(n - s) === 1 ? 'flip' : 'fade'); },
     relayout,
     go: n => go(n, 'fade'),
-    top: () => on ? first() : null,
+    top: () => on ? ((curA && curA.el.isConnected) ? curA : first()) : null,
   };
   /* 12/11 使用者要求：翻頁可選一頁或兩頁——翻頁鍵改成選單：捲動閱讀／翻頁・一頁／翻頁・兩頁 */
   b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
