@@ -56,11 +56,13 @@
     const show = () => {
       if (!el) {
         el = document.createElement('div'); el.className = 'eye-rest-t'; el.setAttribute('role', 'status');
-        el.innerHTML = '<span>已經看了 25 分鐘，看看遠方 20 秒，讓眼睛休息一下吧。</span><button type="button" aria-label="關閉">✕</button>';
-        el.querySelector('button').onclick = () => { el.hidden = true; };
+        el.innerHTML = '<span>已經看了 25 分鐘，看看遠方 20 秒，讓眼睛休息一下吧。</span>';
+        /* 12/11 使用者要求：提示不要 ✕，點一下畫面任何地方就收起（跳出來的 0.4 秒內不算） */
+        document.addEventListener('pointerdown', () => { if (!el.hidden && Date.now() - el._at > 400) el.hidden = true; }, true);
+        addEventListener('keydown', e => { if (e.key === 'Escape') el.hidden = true; });
         document.body.appendChild(el);
       }
-      el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 20000);
+      el._at = Date.now(); el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 20000);
     };
     setInterval(() => {
       if (ls.get('xj-rest') !== '1' || document.hidden) return;

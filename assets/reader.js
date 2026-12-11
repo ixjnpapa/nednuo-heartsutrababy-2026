@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='129',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='130',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -397,7 +397,7 @@ seek.addEventListener('change', () => {
     document.body.classList.toggle('imm', on); hb.hidden = !on;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
   };
-  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v && +(store.get('xj-imm-tip') || 0) < 2) setTimeout(() => { if (isImm()) { store.set('xj-imm-tip', String(+(store.get('xj-imm-tip') || 0) + 1)); toast('<span>已收起工具列。要用工具時，點右上角的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); } }, 60); else if (!v) setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
+  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v && +(store.get('xj-imm-tip') || 0) < 2) setTimeout(() => { if (isImm()) { store.set('xj-imm-tip', String(+(store.get('xj-imm-tip') || 0) + 1)); toast('<span>已收起工具列。要用工具時，點右上角的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span>', 5000); } }, 60); else if (!v) setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
   window.__imm = setImm;
   ib.onclick = () => setImm(true);
   hb.onclick = e => { e.preventDefault(); e.stopPropagation(); setImm(false); };
@@ -525,10 +525,15 @@ function tap(el) {
     if (ready && playing()) applyTime(i, nowT() - 0.4, store.get('xj-shiftall') === '1');
     openEd(i); return;
   }
-  if (!ready) return;
-  parked = null;
-  /* 跟校對面板的 ▶ 一樣從前 0.9 秒開始播，句首的字才不會被吃掉；這段時間內反白先停在點的這句 */
-  lastUser = 0; hold = { i, t: S[i] }; player.seekTo(Math.max(0, S[i] - PRE), true); player.playVideo(); setCur(i);
+  playFrom(i);
+}
+/* 從第 i 句開始播（點句子、翻頁模式的 ▶ 鍵共用）。
+   跟校對面板的 ▶ 一樣從前 0.9 秒開始播，句首的字才不會被吃掉；這段時間內反白先停在這句 */
+function playFrom(i) {
+  if (!ready) return false;
+  i = head[i] ?? i; let t = S[i]; for (let j = i; !isFinite(t) && j > 0;) t = S[--j]; if (!isFinite(t)) t = 0;
+  parked = null; lastUser = 0; hold = { i, t }; player.seekTo(Math.max(0, t - PRE), true); player.playVideo(); setCur(i);
+  return true;
 }
 /* ---------- 單句時間編輯 ---------- */
 function fmt1(t) { if (!isFinite(t)) return ''; t = Math.max(0, Math.round(t * 10) / 10); const m = Math.floor(t / 60), s = (t - m * 60).toFixed(1).padStart(4, '0'); return `${m}:${s}`; }
@@ -1147,13 +1152,18 @@ function posToast() { if (toastEl.hidden) return; const f = document.body.classL
   const b = parseFloat(getComputedStyle(toastEl).bottom) || 18; toastEl.style.setProperty('--tmax', Math.max(80, innerHeight - b - 12) + 'px'); }
 addEventListener('scroll', posToast, { passive: true }); addEventListener('resize', posToast);
 let toastY = 0;
-function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false; toastY = scrollY;
+let toastAt = 0;
+function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false; toastY = scrollY; toastAt = Date.now();
   posToast();
   clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
 /* 12/11 使用者要求：提示框會擋到文字——讀者翻下一頁（按鍵、點、滑都算）或往下捲了一段，就自動收掉 */
 function hideToast() { if (!toastEl.hidden) { toastEl.hidden = true; clearTimeout(toastT); } }
 addEventListener('scroll', () => { if (!toastEl.hidden && !document.body.classList.contains('bk-on') && Math.abs(scrollY - toastY) > Math.max(160, innerHeight * 0.35)) hideToast(); }, { passive: true });
-toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toastEl.hidden = true; clearTimeout(toastT); } });
+/* 12/11 使用者要求：提示框不要右上角的 ✕——點一下畫面任何地方（包括提示框本身）就收起；
+   提示框裡的「從頭開始」「下一卷」「回到第幾頁」這些鍵照常可以按。剛跳出來的 0.4 秒內不算，免得同一下點擊就把它關掉 */
+toastEl.addEventListener('click', e => { const a = e.target.closest('a,button'); if (!a || a.matches('[data-x]')) hideToast(); });
+document.addEventListener('pointerdown', e => { if (toastEl.hidden || toastEl.contains(e.target) || Date.now() - toastAt < 400) return; hideToast(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') hideToast(); });
 
 /* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
 const POSK = 'xj-pos';
@@ -1217,7 +1227,7 @@ function saveLast(i, reading) {
     setCur(i);
     requestAnimationFrame(go);
     if (document.fonts) document.fonts.ready.then(() => { if (lastUser <= t0) go(); });   /* 字型載入後版面會變，再對準一次 */
-    toast(`<span>已回到上次讀到的地方</span><button type="button" class="rt-x" id="rtop">從頭開始</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 7000);
+    toast(`<span>已回到上次讀到的地方</span><button type="button" class="rt-x" id="rtop">從頭開始</button>`, 7000);
     $('rtop').onclick = () => { parked = null; savePos(0); toastEl.hidden = true; if (book && book.active()) book.go(0); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); cur = -1; setCur(0); };
   }
 }
@@ -1258,20 +1268,46 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   const rl = r => (r === 1 ? '1' : String(r)) + '×';
   const b = document.createElement('button'); b.className = 'btn rt-b'; b.id = 'rateb'; b.type = 'button'; b.title = '播放速度、定時停止'; b.setAttribute('aria-label', '播放速度、定時停止'); b.setAttribute('aria-haspopup', 'true');
   ($('thb') || $('calb')).after(b);
-  const show = () => { b.innerHTML = `<span class="rt-v">${rl(rate)}</span>${sleepAt ? '<svg class="rt-m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>' : ''}`; };
+  /* 12/11 使用者要求：翻頁模式、沒在播放時，這顆鍵變成 ▶ 播放鍵——按下去從這一頁第一句開始播（速度用記住的，沒改過就是 1×）。
+     開始播放後變回速度鍵，選單最上面有「暫停」；暫停後又變回 ▶。捲動閱讀、校對模式照舊是速度鍵 */
+  const MOON = '<svg class="rt-m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  const PLAY = '<svg class="rt-p" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a.9.9 0 0 0 1.4.75l10.3-6.7a.9.9 0 0 0 0-1.5L9.4 4.55A.9.9 0 0 0 8 5.3z"/></svg>';
+  let starting = 0;
+  const going = () => { try { const st = ready && player.getPlayerState(); return st === 1 || st === 3; } catch (e) { return false; } };   /* 播放中或緩衝中都算在播 */
+  const playMode = () => !!(D.video && book && book.active() && !going() && Date.now() - starting > 2500);
+  const show = () => {
+    const pm = playMode(), lab = pm ? '從這一頁第一句開始播放' : '播放速度、暫停、定時停止';
+    b.classList.toggle('rt-play', pm); b.title = lab; b.setAttribute('aria-label', lab);
+    if (pm) { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); } else b.setAttribute('aria-haspopup', 'true');
+    b.innerHTML = pm ? PLAY + (sleepAt ? MOON : '') : `<span class="rt-v">${rl(rate)}</span>${sleepAt ? MOON : ''}`;
+  };
   const menu = document.createElement('div'); menu.className = 'thm rtm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '播放速度、定時停止');
   document.body.appendChild(menu);
   const left = () => Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000));
   const paint = () => {
     let avail = RATES;
     try { const a = ready && player.getAvailablePlaybackRates && player.getAvailablePlaybackRates(); if (a && a.length) { const f = RATES.filter(r => a.includes(r)); if (f.length >= 3) avail = f; } } catch (e) {}
-    menu.innerHTML = '<p class="thm-tt">播放速度</p><div class="rt-g' + (avail.length % 4 === 0 ? ' rt-g4' : '') + '">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
+    menu.innerHTML = (going() ? '<div class="rt-g rt-g1"><button type="button" data-pause><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>暫停</button></div>' : '') + '<p class="thm-tt">播放速度</p><div class="rt-g' + (avail.length % 4 === 0 ? ' rt-g4' : '') + '">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
       + '<p class="thm-tt">定時停止播放</p><div class="rt-g">' + SLEEP.map(m => `<button role="menuitemradio" data-s="${m}" aria-checked="${m ? 'false' : String(!sleepAt)}">${m ? m + '分' : '不定時'}</button>`).join('') + '</div>'
-      + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。</p>`;
+      + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。${book && book.active() && playing() ? '暫停後這個鍵會變回 ▶，再按就從當時那一頁的第一句開始播。' : ''}</p>`;
   };
   const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
   b.onclick = e => {
     e.stopPropagation();
+    if (menu.hidden && playMode()) {
+      if (!ready || !player.playVideo) { toast('<span>影片還在載入，請稍等一下再按 ▶。</span>', 4000); return; }
+      starting = Date.now(); playFrom(book.startIdx()); show();
+      /* 有些手機不讓網頁直接開始播：2.6 秒後還沒在播（也不是在緩衝），就請讀者按一次影片上的播放鍵 */
+      setTimeout(() => {
+        starting = 0; show();
+        let st = -1; try { st = player.getPlayerState(); } catch (x) {}
+        if (st !== 1 && st !== 3) {
+          if (document.body.classList.contains('v-hide') && $('vhb')) $('vhb').click();
+          toast('<span>這支手機不讓網頁直接開始播放。請按一下上方影片裡的播放鍵，之後就可以用 ▶ 鍵了。</span>', 9000);
+        }
+      }, 2600);
+      return;
+    }
     if (!menu.hidden) return close();
     paint(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
     const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
@@ -1280,8 +1316,9 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   };
   menu.onclick = e => {
     const x = e.target.closest('button'); if (!x) return;
-    if (x.dataset.r) { rate = +x.dataset.r; store.set('xj-rate', rate); applyRate(); }
-    else if (x.dataset.s != null) { const m = +x.dataset.s; sleepAt = m ? Date.now() + m * 60000 : 0; if (m) toast(`<span>${m} 分鐘後自動暫停播放</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 3500); }
+    if (x.dataset.pause != null) { if (going()) player.pauseVideo(); starting = 0; }
+    else if (x.dataset.r) { rate = +x.dataset.r; store.set('xj-rate', rate); applyRate(); }
+    else if (x.dataset.s != null) { const m = +x.dataset.s; sleepAt = m ? Date.now() + m * 60000 : 0; if (m) toast(`<span>${m} 分鐘後自動暫停播放</span>`, 3500); }
     show(); close();
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !b.contains(e.target)) close(); });
@@ -1290,7 +1327,7 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   setInterval(() => {
     if (!sleepAt || Date.now() < sleepAt) return;
     sleepAt = 0; show();
-    if (playing()) { player.pauseVideo(); toast('<span>定時到了，已暫停播放</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 60000); }
+    if (playing()) { player.pauseVideo(); toast('<span>定時到了，已暫停播放</span>', 60000); }
   }, 1000);
   show(); syncRateBtn = show;
 }
@@ -1306,7 +1343,7 @@ const wake = on => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && playing()) wake(true); });
 function onState(e) {
   document.body.classList.toggle('xj-pl', e.data === 1);
-  const pl = e.data === 1; document.body.classList.toggle('pl', pl); window.__xjPlaying = pl; wake(pl);
+  const pl = e.data === 1; document.body.classList.toggle('pl', pl); window.__xjPlaying = pl; wake(pl); syncRateBtn();
   if (e.data === 1) {
     applyRate();
     if (parked != null) {
@@ -1314,7 +1351,7 @@ function onState(e) {
       if (nowT() < 3 && S[i] > 3) { hold = { i, t: S[i] }; lastUser = 0; player.seekTo(Math.max(0, S[i] - PRE), true); }
     }
   } else if (e.data === 0 && nextVol) {
-    toast(`<span>這一卷播完了</span><a class="rt-x rt-go" href="${esc(nextVol.href)}">下一卷 ›</a><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 600000);
+    toast(`<span>這一卷播完了</span><a class="rt-x rt-go" href="${esc(nextVol.href)}">下一卷 ›</a>`, 600000);
   }
 }
 
@@ -1510,6 +1547,27 @@ window.onYouTubeIframeAPIReady = () => {
     a.onfinish = () => { if (anim !== a) return; const f = animEnd; anim = null; animEnd = null; f(); };
     return defer;
   };
+  /* 12/11 翻頁時聽經：▶ 的起點＝這一頁（兩頁時是左頁）第一個在這頁開頭的句子；整頁都是同一句的後半時，就從那句開始 */
+  const startIdx = () => {
+    const a = first();
+    if (a) for (let j = a.i; j < segs.length; j++) {
+      if ((head[j] ?? j) !== j || !segs[j].getClientRects().length) continue;
+      if (Math.floor(colOf(segs[j]) / per) !== s) break;
+      return j;
+    }
+    const p = posTop(); return p ? (head[p.i] ?? p.i) : 0;
+  };
+  /* 播放中自己翻頁（點、滑、翻頁鍵、至首頁／末頁）：停 0.7 秒沒再翻，語音就改從新這一頁的第一句接著播；
+     翻回正在講的那一頁就不動，照原本的地方繼續 */
+  let mvT = 0;
+  const moved = () => {
+    if (!playing()) return; clearTimeout(mvT);
+    mvT = setTimeout(() => {
+      if (!on || !playing()) return;
+      if (cur >= 0 && segs[cur] && Math.floor(colOf(segs[cur]) / per) === s) { lastUser = 0; return; }
+      playFrom(startIdx());
+    }, 700);
+  };
   const afterTurn = () => {
     if (playing()) return;
     const p = curP || posTop(); if (!p) return; const i = head[p.i] ?? p.i; savePos(p.i, p.o); if (i > 0) saveLast(i, true);
@@ -1529,11 +1587,11 @@ window.onYouTubeIframeAPIReady = () => {
     if (!on) return; lastUser = Date.now();
     if (d > 0 && s >= spreads - 1) {             /* 最後一頁再往後：提醒用右下角的「下一卷」 */
       if (nextVol) { nvol.classList.remove('pulse'); void nvol.offsetWidth; nvol.classList.add('pulse'); }
-      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」鍵。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 6000);
+      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」鍵。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span>`, 6000);
       return;
     }
     if (d < 0 && s <= 0) { align(); return; }
-    hideToast(); go(s + d, 'flip');
+    hideToast(); go(s + d, 'flip'); moved();
   };
   const relayout = a => {
     if (!on) return; cancelAnim();
@@ -1556,7 +1614,7 @@ window.onYouTubeIframeAPIReady = () => {
     document.body.classList.remove('bk-on');
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
   };
-  const sync = () => { const w = want(); if (w && !on) enable(); else if (!w && on) disable(); };
+  const sync = () => { const w = want(); if (w && !on) enable(); else if (!w && on) disable(); syncRateBtn(); };
   const sched = () => { if (!on || rq) return; rq = requestAnimationFrame(() => { rq = 0; if (!on) return; const { fs, lh, ff } = metrics(); if ([bk.clientWidth, stick(), innerHeight, fs, lh, ff, pp].join('|') !== sig) relayout(); }); };
   book = {
     active: () => on,
@@ -1567,6 +1625,7 @@ window.onYouTubeIframeAPIReady = () => {
     go: n => go(n, 'fade'),
     top: () => on ? ((curA && curA.el.isConnected) ? curA : first()) : null,
     pos: () => on ? (curP || posTop()) : null,
+    startIdx,
     showPos: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; go(Math.floor(n / per), 'none'); return true; },
   };
   /* 12/11 使用者要求：翻頁可選一頁或兩頁——翻頁鍵改成選單：捲動閱讀／翻頁・一頁／翻頁・兩頁 */
@@ -1594,16 +1653,16 @@ window.onYouTubeIframeAPIReady = () => {
     const k = c.dataset.p, was = pageOn; pclose();
     if (k === 'off') pageOn = false; else { pageOn = true; pp = +k; store.set('xj-pp', k); }
     store.set('xj-page', pageOn ? '1' : '0'); show(); sync(); if (on) relayout();
-    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。點書頁正中間可以收起或叫出工具列。要點句子跳影片，請改回「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
+    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。點書頁正中間可以收起或叫出工具列。想聽講經，按工具列的 ▶ 鍵，會從這一頁第一句開始播，講到下一頁會自動翻過去。</span>', 7000);
   };
   addEventListener('scroll', () => { if (!pm.hidden) pclose(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pm.hidden) { pclose(); b.focus(); } });
   /* 至首頁／至末頁；按錯了可以從提示回到剛才那頁 */
   const jump = (n, msg) => {
     if (!on) return; n = Math.max(0, Math.min(spreads - 1, n)); if (n === s) return; lastUser = Date.now();
-    const a = first(), from = s * per + 1; go(n, 'fade');
-    toast(`<span>${msg}</span><button type="button" class="rt-x" id="bkback">回到第 ${from} 頁</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 8000);
-    $('bkback').onclick = () => { toastEl.hidden = true; lastUser = Date.now(); if (a && on) go(Math.floor(colOf(a.el) / per), 'fade'); };
+    const a = first(), from = s * per + 1; go(n, 'fade'); moved();
+    toast(`<span>${msg}</span><button type="button" class="rt-x" id="bkback">回到第 ${from} 頁</button>`, 8000);
+    $('bkback').onclick = () => { toastEl.hidden = true; lastUser = Date.now(); if (a && on) { go(Math.floor(colOf(a.el) / per), 'fade'); moved(); } };
   };
   fb.onclick = () => jump(0, '已到第 1 頁');
   lb2.onclick = () => jump(spreads - 1, '已到最後一頁');
@@ -1649,7 +1708,7 @@ window.onYouTubeIframeAPIReady = () => {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) relayout(); });
   show(); sync();
   /* 預設就是翻頁：第一次來的讀者提示一次怎麼翻、怎麼改回捲動 */
-  if (pageOn && store.get('xj-page') === null && !store.get('xj-pg-tip') && !calOn()) { store.set('xj-pg-tip', '1'); setTimeout(() => toast('<span>現在是翻頁模式：點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。想上下捲動、點句子跳影片，可按工具列的翻頁鍵改成「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 8000), 900); }
+  if (pageOn && store.get('xj-page') === null && !store.get('xj-pg-tip') && !calOn()) { store.set('xj-pg-tip', '1'); setTimeout(() => toast('<span>現在是翻頁模式：點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。想聽講經，按工具列的 ▶ 鍵，會從這一頁第一句開始播。想上下捲動，可按翻頁鍵改成「捲動閱讀」。</span>', 8000), 900); }
 }
 /* 12/11 使用者要求：每句書籤和筆記——點一句（或讀到哪裡），按工具列的書籤鍵就能加書籤、寫筆記；
    清單點一下跳回那句。只記在這台裝置上（xj-bm），首頁「書籤與筆記」列出所有卷的書籤 */
