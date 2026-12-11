@@ -136,8 +136,9 @@ div.seg.cur{background:var(--hl)}
 @media(max-width:759px){.ed-top{grid-template-columns:auto 1fr auto}.ed-top>.r1{grid-column:1/-1;grid-row:1}.ed-top>#edc{grid-column:1;grid-row:2}.ed-top>#nextb{grid-column:2;grid-row:2;min-height:48px}.ed-top>#undo{grid-column:3;grid-row:2}.ed-top>.ed-chk{grid-column:1/-1;grid-row:3;justify-content:flex-start}.ed-top>.r2{grid-column:1/-1;grid-row:4}.ed-top>#edtr{grid-column:2/-1;grid-row:3;justify-self:end}}
 #fsb{display:inline-flex;align-items:center;justify-content:center;padding:0}
 #fsb[hidden]{display:none}
-/* 標點不提早換行：Safari 讓行尾標點懸掛在行外；其他瀏覽器允許任意處換行 */
-.txt{line-break:anywhere;word-break:break-all;text-align:justify}
+/* 標點不提早換行：左右對齊讓每行右邊切齊；Safari 讓行尾標點懸掛在行外。
+   其他瀏覽器照中文規則換行（「，。」不會跑到行首），多出的空間由左右對齊平均分掉 */
+.txt{line-break:auto;word-break:normal;overflow-wrap:anywhere;text-align:justify}
 @supports (hanging-punctuation: allow-end){.txt{line-break:auto;word-break:normal;hanging-punctuation:allow-end}}
 .tbl{line-break:auto;word-break:normal}
 
@@ -373,3 +374,40 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 .ben .bimg img{display:block;max-width:100%;height:auto;max-height:85vh;width:auto;margin:0 auto;mix-blend-mode:multiply}
 html[data-theme=black] .ben .bimg img,html[data-theme=gray] .ben .bimg img{filter:invert(.9);mix-blend-mode:screen}
 .ben .bimg figcaption{font-size:.8em;color:var(--mute);margin-top:.2em}
+
+/* ===== 閱讀舒適（2026-12） ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 手機橫放時字不會被自動放大 */
+.seg{-webkit-tap-highlight-color:transparent}
+/* 反白整句連成一條，小段之間不出現缺角 */
+span.seg.cur:not(.cur-s){border-start-start-radius:0;border-end-start-radius:0}
+span.seg.cur:not(.cur-e){border-start-end-radius:0;border-end-end-radius:0}
+/* 提示（回到上次讀到的地方、定時停止、播完） */
+.rtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border-radius:14px;background:var(--band);color:var(--bandink);font-size:16px;line-height:1.4;box-shadow:0 8px 24px rgb(0 0 0 / .3)}
+.rtoast[hidden]{display:none}
+.rtoast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-x{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:rgb(255 255 255 / .14);color:inherit;font:inherit;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.rt-x:hover{background:rgb(255 255 255 / .26)}
+.rt-x.rt-go{background:var(--foil);color:#3a2a08;font-weight:700}
+body.calmode .rtoast{display:none}
+/* 播放速度、定時停止 */
+.rt-b{display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 8px;font:600 16px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rt-m{flex:none;color:var(--acc)}
+body.calmode #rateb,body.novid #rateb{display:none}
+.rtm{min-width:250px}
+.rt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 8px 8px}
+.thm .rt-g button{justify-content:center;min-height:42px;padding:0 6px;border:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}
+.thm .rt-g button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+@media(min-width:900px){body:not(.lay-top) .side .bar>#rateb{flex:none;min-width:48px;padding:0 8px}}
+@media(max-width:430px){.bar>#rateb{min-width:40px;padding:0 5px;font-size:15px}}
+/* 卷末：上一卷／目錄／下一卷 */
+.vnav{margin:44px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-size:17px}
+.vn-h{margin:0 0 12px;text-align:center;color:var(--mute);font-size:15px}
+.vn-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px}
+.vn{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;background:var(--tint);color:var(--ink);text-decoration:none}
+.vn small{font-size:14px;color:var(--mute)}
+.vn b{font-size:19px}
+.vn.next{text-align:right;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.vn.home{text-align:center;background:transparent}
+.vn-none{visibility:hidden}
+a.vn:hover{background:color-mix(in srgb,var(--hl) 40%,var(--tint))}
+a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

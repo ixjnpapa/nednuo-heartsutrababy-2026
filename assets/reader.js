@@ -246,8 +246,10 @@ function group(h) { const g = [h]; while (g[g.length-1] + 1 < N && head[g[g.leng
 function setCur(i) {
   i = head[i] ?? i;
   if (i === cur) return;
-  document.querySelectorAll('.seg.cur').forEach(e => e.classList.remove('cur'));
-  cur = i; group(i).forEach(k => segs[k].classList.add('cur')); follow(segs[i]);
+  document.querySelectorAll('.seg.cur').forEach(e => e.classList.remove('cur', 'cur-s', 'cur-e'));
+  const g = group(i); cur = i; g.forEach(k => segs[k].classList.add('cur'));
+  segs[g[0]].classList.add('cur-s'); segs[g[g.length - 1]].classList.add('cur-e');   /* 整句頭尾才圓角，中間連成一條 */
+  follow(segs[i]);
   let sec = null; for (const [id] of toc) { const e = $(id); if (e && e.compareDocumentPosition(segs[i]) & Node.DOCUMENT_POSITION_FOLLOWING || e === segs[i]) sec = id; }
   document.querySelectorAll('.toc a').forEach(a => a.classList.toggle('on', a.dataset.go === sec));
 }
@@ -379,8 +381,8 @@ seek.addEventListener('change', () => {
   };
   lb.onclick = () => { store.set('xj-layout', isTop() ? 'side' : 'top'); apply(); };
   cb.onclick = () => { store.set('xj-vsmall', store.get('xj-vsmall') === '1' ? '0' : '1'); apply(); };
-  wm.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.max(0, i - 1)]); apply(); };
-  wp.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.min(TW.length - 1, i + 1)]); apply(); };
+  wm.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.max(0, i - 1)]); keepPlace(apply); };
+  wp.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.min(TW.length - 1, i + 1)]); keepPlace(apply); };
   apply();
 }
 setInterval(() => {
@@ -397,7 +399,7 @@ setInterval(() => {
   $('now').innerHTML = `<b>${fmt(t)}</b><span class="tot"> / ${fmt(dur)}</span>`;
   updSeek(t);
   if (hold && !(t < hold.t && t > hold.t - PRE - 1.5)) hold = null;
-  setCur(hold ? hold.i : idxAt(t));
+  setCur(hold ? hold.i : parked != null && !playing() ? parked : idxAt(t));   /* 回到上次讀到的地方：還沒播放前反白停在那句 */
   if (playing() && Date.now() - lastSaved > 5000) {   /* 記住看到哪裡，首頁的「繼續觀看」會用到 */
     lastSaved = Date.now();
     const h = head[idxAt(t)] ?? idxAt(t), tx = group(h).map(k => segs[k].textContent).join('');
@@ -419,6 +421,7 @@ function tap(el) {
     openEd(i); return;
   }
   if (!ready) return;
+  parked = null;
   /* 跟校對面板的 ▶ 一樣從前 0.9 秒開始播，句首的字才不會被吃掉；這段時間內反白先停在點的這句 */
   lastUser = 0; hold = { i, t: S[i] }; player.seekTo(Math.max(0, S[i] - PRE), true); player.playVideo(); setCur(i);
 }
@@ -837,12 +840,12 @@ const FS = [16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 38, 42, 46, 50];
 let fs = +(store.get('xj-fs') || 20); if (!(fs >= 16 && fs <= 50)) fs = 20;
 const fsl = document.createElement('span'); fsl.className = 'fsl'; fsl.id = 'fsl';
 { const g = document.createElement('span'); g.className = 'stp fs-old'; g.title = '字級'; $('fsm').before(g); g.append($('fsm'), fsl, $('fsp')); }   /* 舊的「A− 8 A＋」（藏起來，留著給排版定位用） */
-const applyFs = () => {
+const applyFs = () => keepPlace(() => {
   document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('xj-fs', fs);
   const i = FS.indexOf(fs); fsl.textContent = String((i < 0 ? FS.findIndex(x => x >= fs) : i) + 1); fsl.title = `字級 ${fsl.textContent}／${FS.length}`;
   $('fsm').disabled = fs <= FS[0]; $('fsp').disabled = fs >= FS[FS.length - 1];
   fsViews.forEach(f => f());
-};
+});
 const fsViews = [];
 /* 字級按鈕「A＋」：按下去是 1～14 級的格子（兩排，每排 7 個），手機上一眼就能點選 */
 {
@@ -874,7 +877,7 @@ if (!(lh >= 1 && lh <= LH.length)) {                 /* 舊的 5 段設定換到
   const OLD = [1.6, 1.78, 1.95, 2.15, 2.4], o = +store.get('xj-lh');
   lh = o >= 1 && o <= 5 ? LH.reduce((b, v, k) => Math.abs(v - OLD[o - 1]) < Math.abs(LH[b] - OLD[o - 1]) ? k : b, 0) + 1 : 4;
 }
-function lhSet(n) { lh = Math.max(1, Math.min(LH.length, n)); document.documentElement.style.setProperty('--lh', LH[lh - 1]); store.set('xj-lh2', lh); lhViews.forEach(f => f()); }
+function lhSet(n) { keepPlace(() => { lh = Math.max(1, Math.min(LH.length, n)); document.documentElement.style.setProperty('--lh', LH[lh - 1]); store.set('xj-lh2', lh); lhViews.forEach(f => f()); }); }   /* 換行距時正在看的句子不跑掉 */
 /* 行距按鈕（跟 Word 一樣的圖示），按下去列出 1～7 級 */
 {
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M2.5 6.5 5 4l2.5 2.5M2.5 17.5 5 20l2.5-2.5"/><path d="M11 6h10M11 12h10M11 18h10"/></svg>';
@@ -928,7 +931,7 @@ function lhSet(n) { lh = Math.max(1, Math.min(LH.length, n)); document.documentE
     menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
     menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
   };
-  menu.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; cur = b.dataset.f; store.set('xj-font', cur); apply(); mark(); close(); };
+  menu.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; cur = b.dataset.f; store.set('xj-font', cur); keepPlace(apply); mark(); close(); };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !fb.contains(e.target)) close(); });
   addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
@@ -937,14 +940,18 @@ $('fsm').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? FS[0]; ap
 $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; applyFs(); };
 /* 底色：跟著手機／白底黑字／藍底白字／黑底白字（記在這台裝置上） */
 {
-  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff']];
-  const de = document.documentElement;
-  const cur = () => de.dataset.theme || 'sepia';
+  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff'], ['auto', '自動（白天米色，晚上灰底）', 'linear-gradient(135deg,#f5ecd9 50%,#202124 50%)']];
+  const de = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
+  const resolve = k => k === 'auto' ? (dark.matches ? 'gray' : 'sepia') : (k || 'sepia');
+  const cur = () => store.get('xj-theme') === 'auto' ? 'auto' : de.dataset.theme || 'sepia';
+  /* 「自動」：手機或電腦切到深色模式（晚上）時換灰底，白天回到米色 */
+  const onDark = () => { if (store.get('xj-theme') === 'auto') de.dataset.theme = resolve('auto'); };
+  dark.addEventListener ? dark.addEventListener('change', onDark) : dark.addListener(onDark);
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   ($('ffb') || $('lhb') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。選「自動」會跟著手機的深色模式切換。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
   lhSet(lh);
@@ -962,7 +969,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
     const b = e.target.closest('button'); if (!b) return;
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
-    de.dataset.theme = k || 'sepia';
+    de.dataset.theme = resolve(k);
     store.set('xj-theme', k); close();
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
@@ -996,6 +1003,151 @@ let lastSaved = 0, jumpTo = null;
   try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
 }
 
+/* ---------- 閱讀舒適：記住讀到哪裡、上一卷／下一卷、播放速度與定時停止 ---------- */
+/* 畫面最上方（工具列下面）第一句看得到的句子 */
+function topSeg() {
+  if (!N) return null;
+  const top = stick() + 4;
+  let lo = 0, hi = N - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1, b = segs[m].getBoundingClientRect(); if (b.height && b.bottom > top) { r = m; hi = m - 1; } else lo = m + 1; }
+  return r < 0 ? null : { i: r, el: segs[r] };
+}
+/* 換字級、行距、字型、欄寬時，原本在看的那一句留在畫面同一個位置，不會跳走 */
+function keepPlace(fn) {
+  const a = scrollY > 40 ? topSeg() : null, y0 = a ? a.el.getBoundingClientRect().top : 0;
+  fn();
+  if (!a) return;
+  const fix = () => { const dy = a.el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollTo(0, scrollY + dy); };
+  fix(); requestAnimationFrame(fix);
+}
+const toastEl = document.createElement('div'); toastEl.className = 'rtoast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status');
+document.body.appendChild(toastEl);
+let toastT = 0;
+function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
+toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toastEl.hidden = true; clearTimeout(toastT); } });
+
+/* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
+const POSK = 'xj-pos';
+let parked = null;                 /* 回到上次讀到的句子：按播放時從這句開始 */
+function savePos(i) {
+  try {
+    const m = JSON.parse(store.get(POSK) || '{}');
+    if (i > 0) m[PAGE] = { i, at: Date.now() }; else delete m[PAGE];
+    const ks = Object.keys(m); if (ks.length > 400) ks.sort((a, b) => m[a].at - m[b].at).slice(0, ks.length - 400).forEach(k => delete m[k]);
+    store.set(POSK, JSON.stringify(m));
+  } catch (e) {}
+}
+function saveLast(i, reading) {
+  const h = head[i] ?? i, tx = group(h).map(k => segs[k].textContent).join('');
+  const o = { p: PAGE, n: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}`, t: Math.floor(S[h] || 0), s: tx.slice(0, 40), at: Date.now() };
+  if (reading) o.r = 1;
+  store.set('xj-last', JSON.stringify(o));
+}
+{
+  let posT = 0;
+  addEventListener('scroll', () => {
+    clearTimeout(posT);
+    posT = setTimeout(() => {
+      if (playing()) return;                       /* 播放中由下面的計時器記（記正在講的那句） */
+      const a = scrollY < 60 ? null : topSeg();
+      const i = a ? (head[a.i] ?? a.i) : 0;
+      savePos(i); if (i > 0) saveLast(i, true);
+    }, 700);
+  }, { passive: true });
+  setInterval(() => { if (playing() && cur >= 0) savePos(cur); }, 5000);
+  const m = (() => { try { return JSON.parse(store.get(POSK) || '{}')[PAGE]; } catch (e) { return null; } })();
+  if (!location.hash && m && m.i > 2 && segs[m.i]) {
+    const i = head[m.i] ?? m.i;
+    parked = i;
+    const go = () => { const r = segs[i].getBoundingClientRect(), top = stick(); window.scrollTo(0, Math.max(0, scrollY + r.top - top - Math.min(120, (innerHeight - top) * 0.2))); };
+    const t0 = Date.now(); lastUser = t0;   /* 先擋住「跟著讀」的自動捲動，免得把畫面拉回第一句 */
+    setCur(i);
+    requestAnimationFrame(go);
+    if (document.fonts) document.fonts.ready.then(() => { if (lastUser <= t0) go(); });   /* 字型載入後版面會變，再對準一次 */
+    toast(`<span>已回到上次讀到的地方</span><button type="button" class="rt-x" id="rtop">從頭開始</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 7000);
+    $('rtop').onclick = () => { parked = null; savePos(0); toastEl.hidden = true; window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); cur = -1; setCur(0); };
+  }
+}
+
+/* 上一卷／下一卷：從目錄頁讀出這一系列有哪些卷 */
+let nextVol = null;
+{
+  const vname = n => typeof n === 'number' ? `第${n}卷` : n;
+  fetch('../', { credentials: 'same-origin' }).then(r => r.ok ? r.text() : '').then(html => {
+    const m = html.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/); if (!m) return;
+    const C = JSON.parse(m[1]);
+    for (const s of C.series) {
+      const k = s.vols.findIndex(v => v.p === PAGE); if (k < 0) continue;
+      const pv = s.vols[k - 1], nv = s.vols[k + 1];
+      const card = (v, cls, lab) => v ? `<a class="vn ${cls}" href="../${esc(v.p)}"><small>${lab}</small><b>${esc(vname(v.n))}</b></a>` : `<span class="vn ${cls} vn-none"></span>`;
+      const nav = document.createElement('nav'); nav.className = 'vnav'; nav.setAttribute('aria-label', '上一卷、下一卷');
+      nav.innerHTML = `<p class="vn-h">${esc(s.name)}　${esc(vname(s.vols[k].n))}　讀完了</p><div class="vn-row">${card(pv, 'prev', '‹ 上一卷')}<a class="vn home" href="../"><small>回到</small><b>目錄</b></a>${card(nv, 'next', '下一卷 ›')}</div>`;
+      $('txt').appendChild(nav);
+      if (nv) nextVol = { href: '../' + nv.p, name: `${s.name} ${vname(nv.n)}` };
+      break;
+    }
+  }).catch(() => {});
+}
+
+/* 播放速度、定時停止（記在這台裝置上；定時只在這次有效） */
+let rate = +(store.get('xj-rate') || 1); if (!(rate >= 0.5 && rate <= 2)) rate = 1;
+let sleepAt = 0;
+const applyRate = () => { if (ready && player.setPlaybackRate) try { player.setPlaybackRate(rate); } catch (e) {} };
+{
+  const RATES = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
+  const SLEEP = [0, 15, 30, 45, 60, 90];
+  const rl = r => (r === 1 ? '1' : String(r)) + '×';
+  const b = document.createElement('button'); b.className = 'btn rt-b'; b.id = 'rateb'; b.type = 'button'; b.title = '播放速度、定時停止'; b.setAttribute('aria-label', '播放速度、定時停止'); b.setAttribute('aria-haspopup', 'true');
+  ($('thb') || $('calb')).after(b);
+  const show = () => { b.innerHTML = `<span class="rt-v">${rl(rate)}</span>${sleepAt ? '<svg class="rt-m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>' : ''}`; };
+  const menu = document.createElement('div'); menu.className = 'thm rtm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '播放速度、定時停止');
+  document.body.appendChild(menu);
+  const left = () => Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000));
+  const paint = () => {
+    let avail = RATES;
+    try { const a = ready && player.getAvailablePlaybackRates && player.getAvailablePlaybackRates(); if (a && a.length) { const f = RATES.filter(r => a.includes(r)); if (f.length >= 3) avail = f; } } catch (e) {}
+    menu.innerHTML = '<p class="thm-tt">播放速度</p><div class="rt-g">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
+      + '<p class="thm-tt">定時停止播放</p><div class="rt-g">' + SLEEP.map(m => `<button role="menuitemradio" data-s="${m}" aria-checked="${m ? 'false' : String(!sleepAt)}">${m ? m + '分' : '不定時'}</button>`).join('') + '</div>'
+      + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。</p>`;
+  };
+  const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    paint(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.r) { rate = +x.dataset.r; store.set('xj-rate', rate); applyRate(); }
+    else if (x.dataset.s != null) { const m = +x.dataset.s; sleepAt = m ? Date.now() + m * 60000 : 0; if (m) toast(`<span>${m} 分鐘後自動暫停播放</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 3500); }
+    show(); close();
+  };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !b.contains(e.target)) close(); });
+  addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); b.focus(); } });
+  setInterval(() => {
+    if (!sleepAt || Date.now() < sleepAt) return;
+    sleepAt = 0; show();
+    if (playing()) { player.pauseVideo(); toast('<span>定時到了，已暫停播放</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 60000); }
+  }, 1000);
+  show();
+}
+/* 影片狀態：開始播放時，從上次讀到的那句開始；播完時提示下一卷 */
+function onState(e) {
+  if (e.data === 1) {
+    applyRate();
+    if (parked != null) {
+      const i = parked; parked = null;
+      if (nowT() < 3 && S[i] > 3) { hold = { i, t: S[i] }; lastUser = 0; player.seekTo(Math.max(0, S[i] - PRE), true); }
+    }
+  } else if (e.data === 0 && nextVol) {
+    toast(`<span>這一卷播完了</span><a class="rt-x rt-go" href="${esc(nextVol.href)}">下一卷 ›</a><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 600000);
+  }
+}
+
 /* ---------- YouTube ---------- */
 if (!D.video) {                     /* 這一場沒有影片：只顯示文字稿 */
   document.body.classList.add('novid');
@@ -1009,7 +1161,8 @@ window.onYouTubeIframeAPIReady = () => {
     videoId: D.video,
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
     events: {
-      onReady: () => { ready = true; $('vmsg').remove(); },
+      onReady: () => { ready = true; $('vmsg').remove(); applyRate(); },
+      onStateChange: onState,
       onError: () => { $('vmsg').innerHTML = `影片無法在此播放，<a href="${esc($('ytl').href)}">改到 YouTube 觀看</a>`; }
     }
   });

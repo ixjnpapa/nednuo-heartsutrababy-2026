@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>(function(){var t='sepia',c='';try{t=localStorage.getItem('xj-theme')||'sepia';c=localStorage.getItem('xj-contrast')||''}catch(e){}if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';var d=document.documentElement;d.dataset.theme=t;if(c==='hi')d.dataset.contrast='hi'})()</script>
-<link rel="stylesheet" href="assets/reader.css?v=46">
+<script>(function(){var t='sepia',c='';try{t=localStorage.getItem('xj-theme')||'sepia';c=localStorage.getItem('xj-contrast')||''}catch(e){}if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'gray':'sepia';if(['black','gray','sepia','light'].indexOf(t)<0)t='sepia';var d=document.documentElement;d.dataset.theme=t;if(c==='hi')d.dataset.contrast='hi'})()</script>
+<link rel="stylesheet" href="assets/reader.css?v=90">
 <style>
 /* VOICE  calm and reverent, but quick to use: a library you search rather than scroll
    IDEA   a sutra library catalogue: each series is a drawer, each volume a numbered slot
@@ -290,9 +290,11 @@ const pages = new Map(); C.series.forEach(s => s.vols.forEach(v => pages.set(v.p
 let last = null; try { last = JSON.parse(store.get('xj-last') || 'null'); } catch (e) {}
 if (last && pages.has(last.p)) {
   const c = $('cont');
-  c.href = `${last.p}#t=${last.t}`;
-  c.innerHTML = `<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
-    <span class="ct"><span class="lb">繼續觀看</span><div class="tt">${esc(last.n)}<span class="tm">${fmt(last.t)}</span></div><div class="sn">${esc(last.s || '')}</div></span><span class="go" aria-hidden="true">›</span>`;
+  /* r：只是往下讀（沒播影片），打開那一卷就會自己回到讀到的句子 */
+  c.href = last.r ? last.p : `${last.p}#t=${last.t}`;
+  const ic = last.r ? '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  c.innerHTML = `<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ic}</svg></span>
+    <span class="ct"><span class="lb">${last.r ? '上次讀到' : '繼續觀看'}</span><div class="tt">${esc(last.n)}${last.r ? '' : `<span class="tm">${fmt(last.t)}</span>`}</div><div class="sn">${esc(last.s || '')}</div></span><span class="go" aria-hidden="true">›</span>`;
   c.hidden = false; $('spacer').hidden = true;
 }
 let seen = new Set(); try { seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); } catch (e) {}
@@ -494,10 +496,14 @@ async function copyOut(tx, msg) {
 }
 /* 底色：米色護眼／黑底白字／灰底白字／白底黑字（和閱讀頁共用，記在這台裝置上） */
 const thmMenu = (() => {
-  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff']];
-  const de = document.documentElement, cur = () => de.dataset.theme || 'sepia';
+  const THEMES = [['sepia', '米色護眼', '#f5ecd9'], ['black', '黑底白字', '#000'], ['gray', '灰底白字', '#202124'], ['light', '白底黑字', '#fff'], ['auto', '自動（白天米色，晚上灰底）', 'linear-gradient(135deg,#f5ecd9 50%,#202124 50%)']];
+  const de = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
+  const resolve = k => k === 'auto' ? (dark.matches ? 'gray' : 'sepia') : (k || 'sepia');
+  const cur = () => store.get('xj-theme') === 'auto' ? 'auto' : de.dataset.theme || 'sepia';
+  const onDark = () => { if (store.get('xj-theme') === 'auto') de.dataset.theme = resolve('auto'); };
+  dark.addEventListener ? dark.addEventListener('change', onDark) : dark.addListener(onDark);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '底色');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button type="button" role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button type="button" role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。選「自動」會跟著手機的深色模式切換。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
   let opener = null;
@@ -514,7 +520,7 @@ const thmMenu = (() => {
   };
   menu.onclick = e => { const b = e.target.closest('button'); if (!b) return;
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
-    de.dataset.theme = b.dataset.k; store.set('xj-theme', b.dataset.k); const o = opener; close(); if (o) o.focus(); };
+    de.dataset.theme = resolve(b.dataset.k); store.set('xj-theme', b.dataset.k); const o = opener; close(); if (o) o.focus(); };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !(opener && opener.contains(e.target))) close(); });
   addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { const o = opener; close(); if (o) o.focus(); } });
