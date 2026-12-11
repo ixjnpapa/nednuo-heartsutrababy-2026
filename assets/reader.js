@@ -1333,6 +1333,28 @@ window.onYouTubeIframeAPIReady = () => {
     while (lo <= hi) { const m = (lo + hi) >> 1; if (!segs[m].getClientRects().length) { lo = m + 1; continue; } if (colOf(segs[m]) >= c0) { r = m; hi = m - 1; } else lo = m + 1; }
     return r < 0 ? null : { i: r, el: segs[r] };
   };
+  const caretAt = (x, y) => {
+    try {
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r ? [r.startContainer, r.startOffset] : null; }
+      if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p ? [p.offsetNode, p.offset] : null; }
+    } catch (e) {}
+    return null;
+  };
+  let curC = null;
+  const markTop = () => {
+    curA = first(); curC = null;
+    const v = vp.getBoundingClientRect();
+    if (v.top < 0 || v.top > innerHeight) return;
+    const c = caretAt(v.left + 4, v.top + 10);
+    if (c && c[0] && c[0].nodeType === 3 && body.contains(c[0])) curC = c;
+  };
+  const colOfC = c => {
+    try {
+      const r = document.createRange(); r.setStart(c[0], Math.min(c[1], c[0].length)); r.collapse(true);
+      const q = r.getClientRects()[0]; if (!q || !q.height) return -1;
+      return Math.max(0, Math.floor((q.left - body.getBoundingClientRect().left + 2) / (pw + G)));
+    } catch (e) { return -1; }
+  };
   const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20; return { fs, lh: parseFloat(cs.lineHeight) || fs * 1.95, ff: cs.fontFamily }; };
   const place = () => {
     body.style.transform = `translate3d(${-s * step}px,0,0)`;
@@ -1340,7 +1362,7 @@ window.onYouTubeIframeAPIReady = () => {
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
-    curA = first();   /* 記住這一頁開頭的句子：換畫面大小時，用它找回同一頁 */
+    markTop();        /* 記住這一頁第一行是哪個字：換畫面大小、轉手機方向時，用它找回同一頁 */
     posToast();
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
@@ -1439,8 +1461,10 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const relayout = a => {
     if (!on) return; cancelAnim();
+    const c = !a && curC && curC[0].isConnected ? curC : null;
     a = a || (curA && curA.el.isConnected ? curA : null) || first(); layout();
-    s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
+    const n = c ? colOfC(c) : -1;
+    s = n >= 0 ? Math.min(spreads - 1, Math.floor(n / per)) : a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
     place(); align();
   };
   const enable = () => {
@@ -1450,7 +1474,7 @@ window.onYouTubeIframeAPIReady = () => {
     layout(); s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
   };
   const disable = () => {
-    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null;
+    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curC = null;
     bk.before(body); bk.remove(); ft.remove(); body.classList.remove('bk-body'); body.style.transform = '';
     document.body.classList.remove('bk-on');
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
