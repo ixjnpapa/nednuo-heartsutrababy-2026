@@ -1346,15 +1346,18 @@ window.onYouTubeIframeAPIReady = () => {
     const p = textPos(el, k); if (!p) return -1;
     try { const r = document.createRange(); r.setStart(p[0], p[1]); r.setEnd(p[0], Math.min(p[0].length, p[1] + 1)); const q = r.getClientRects()[0]; if (!q) return -1; return Math.max(0, Math.floor((q.left - body.getBoundingClientRect().left + 2) / (pw + G))); } catch (e) { return -1; }
   };
+  /* 這一頁最上面的第一個字：可能是上一句跨頁過來的後半，也可能是新的一句 */
   const posTop = () => {
     if (!segs.length) return null;
     const c0 = s * per; let lo = 0, hi = segs.length - 1, r = -1;
-    while (lo <= hi) { const m = (lo + hi) >> 1; if (!segs[m].getClientRects().length) { hi = m - 1; continue; } if (colOf(segs[m]) <= c0) { r = m; lo = m + 1; } else hi = m - 1; }
-    if (r < 0) return null;
-    const el = segs[r]; if (colOf(el) >= c0) return { i: r, o: 0 };
-    let a = 0, b = el.textContent.length - 1, k = -1;
-    while (a <= b) { const m = (a + b) >> 1, c = colOfK(el, m); if (c >= c0) { k = m; b = m - 1; } else a = m + 1; }
-    return k < 0 ? { i: r, o: 0 } : { i: r, o: k };
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (!segs[m].getClientRects().length) { hi = m - 1; continue; } if (colOf(segs[m]) < c0) { r = m; lo = m + 1; } else hi = m - 1; }
+    if (r >= 0) {
+      const el = segs[r]; let a = 0, b = el.textContent.length - 1, k = -1;
+      while (a <= b) { const m = (a + b) >> 1, c = colOfK(el, m); if (c >= c0) { k = m; b = m - 1; } else a = m + 1; }
+      if (k >= 0) return { i: r, o: k };
+    }
+    for (let j = r + 1; j < segs.length; j++) if (segs[j].getClientRects().length) return { i: j, o: 0 };
+    return r >= 0 ? { i: r, o: 0 } : null;
   };
   const colOfPos = p => p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
   let curP = null;
