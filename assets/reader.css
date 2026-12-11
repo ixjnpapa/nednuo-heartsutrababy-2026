@@ -286,7 +286,7 @@ body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-fol
 body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .ben.cur{background:var(--tint);border-color:var(--line)}
 body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
 /* 底線捲動：目前這句畫底線代替反白 */
-body:is([data-follow="plain"],[data-follow="ul"]):not(.calmode) span.seg.cur,body:is([data-follow="plain"],[data-follow="ul"]):not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--ulc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
+body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]):not(.calmode) span.seg.cur,body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]):not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--ulc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
 @media(max-width:380px){.tlf span{display:none}.tlf{padding:0 9px}}
 .thm.flm{width:min(330px,calc(100vw - 16px))}
 /* 校對：移字、合併段落 */
@@ -363,6 +363,25 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 .now.now-tl{margin:0;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar>.flb-bar{min-height:40px}
 .bar>.flb-bar.ico span{display:none}
+/* 12/11：工具列順序固定（目錄、底色、字型、字體大小、欄寬、行距、反白、速度、排版、校），反白鍵只放圖示 */
+.bar>#flb{min-height:44px;min-width:44px;padding:0;justify-content:center;border-radius:10px}
+.bar>#flb span{display:none}
+.bar>#flb svg{width:22px;height:22px}
+#calb{font-weight:600}
+@media(min-width:900px){
+  .btn.lay-b{display:inline-flex;align-items:center;justify-content:center;padding:0;width:44px}
+  body:not(.lay-top) .side .bar>#flb,body:not(.lay-top) .side .bar>#layb,body:not(.lay-top) .side .bar>#calb,body:not(.lay-top) .side .bar>#thb,body:not(.lay-top) .side .bar>#fsb,body:not(.lay-top) .side .bar>.homeb{flex:none;width:44px;padding:0}
+  .tl .now.now-tl{font-size:16px}
+  .now.now-tl .tot{color:var(--mute)}
+}
+/* 反白選單：三個勾選（捲動、反白、底線），勾了反白才出現反白顏色，勾了底線才出現底線顏色 */
+.ulc-row[hidden]{display:none}
+.thm .fck[aria-checked="true"]{background:transparent;font-weight:600}
+.thm .fck:hover{background:var(--tint)}
+.ckb{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;border:2px solid color-mix(in srgb,var(--mute) 70%,transparent);color:transparent}
+.fck[aria-checked="true"] .ckb{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.fck+.ulc-row{border-top:0;margin-top:-2px;padding-top:2px;padding-bottom:6px}
+.fck~.fck{border-top:1px solid var(--line);border-radius:0;margin-top:2px}
 
 /* 課本的圖（掃描檔）：米色／白底用 multiply 融進底色，黑底／灰底反相 */
 .ben .bimg{margin:.6em 0 1em;text-align:center}

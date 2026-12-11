@@ -209,7 +209,10 @@ const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains(
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
-const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '畫底線，畫面跟著捲動', '底線捲動'], ['bare', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['ul', '畫底線，畫面不動', '只底線'], ['off', '不反白，畫面也不動', '不反白']];
+/* 12/11 使用者要求：選單改成三個勾選「捲動、反白、底線」，可以自由組合（反白＋底線也行） */
+const FOLLOW = [['scroll', '反白，畫面跟著捲動', '跟著捲動'], ['plain', '畫底線，畫面跟著捲動', '底線捲動'], ['bare', '不反白，畫面跟著捲動', '只捲動'], ['hl', '只反白，畫面不動', '只反白'], ['ul', '畫底線，畫面不動', '只底線'], ['off', '不反白，畫面也不動', '不反白'], ['shu', '反白加底線，畫面跟著捲動', '反白底線捲動'], ['hu', '反白加底線，畫面不動', '反白底線']];
+const M2F = { scroll: 'sh', plain: 'su', bare: 's', hl: 'h', ul: 'u', off: '', shu: 'shu', hu: 'hu' };
+const F2M = Object.fromEntries(Object.entries(M2F).map(([m, f]) => [f, m]));
 /* 底線顏色：7 種較柔和護眼的顏色，預設金色（淺底、深底各有一組深淺，記在這台裝置上） */
 const ULC = [['gold', '金色'], ['amber', '琥珀'], ['rose', '豆沙紅'], ['green', '草綠'], ['teal', '湖水綠'], ['sky', '天藍'], ['lav', '薰衣草紫']];
 let ulc = store.get('xj-ulc'); if (!ULC.some(c => c[0] === ulc)) ulc = 'gold';
@@ -218,7 +221,7 @@ document.documentElement.dataset.ulc = ulc;
 const HLC = [['gold', '淡金黃'], ['peach', '杏桃'], ['rose', '淡粉'], ['green', '嫩綠'], ['mint', '薄荷'], ['blue', '淡藍'], ['lav', '淡紫']];
 let hlc = store.get('xj-hlc'); if (!HLC.some(c => c[0] === hlc)) hlc = 'gold';
 document.documentElement.dataset.hlc = hlc;
-const SCROLLS = m => m === 'scroll' || m === 'plain' || m === 'bare';
+const SCROLLS = m => M2F[m] != null && M2F[m].includes('s');
 /* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
 let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
 let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
@@ -270,20 +273,27 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     scroll: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7"/><path d="M17 5v13"/><path d="M13.5 14.5 17 18l3.5-3.5"/></svg>',
     hl: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><rect x="2.5" y="9" width="19" height="6.5" rx="1.5" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M5 12.2h14"/><path d="M4 19.5h11"/></svg>',
     off: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 14h9"/><path d="M4 4l16 16"/></svg>' };
+  IC.shu = IC.scroll; IC.hu = IC.hl;
+  const CK = '<span class="ckb" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  const FL = [['s', '捲動', IC.bare], ['h', '反白', IC.hl], ['u', '底線', IC.ul]];
   const fb = document.createElement('button'); fb.className = 'btn tlf'; fb.id = 'flb'; fb.type = 'button';
   fb.setAttribute('aria-haspopup', 'true'); fb.setAttribute('aria-expanded', 'false'); fb.title = '影片播放時，畫面要不要跟著走';
   $('vhb').before(fb);
   const menu = document.createElement('div'); menu.className = 'thm flm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '影片播放時');
-  menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + FOLLOW.map(([k, name]) => `<button role="menuitemradio" data-k="${k}">${IC[k]}${name}</button>`).join('')
-    + '<div class="ulc-row"><span>反白顏色</span><div class="ulc-sw">' + HLC.map(([k, name]) => `<button type="button" class="ulc hlc" data-h="${k}" aria-label="反白：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
-    + '<div class="ulc-row ulc-r2"><span>底線顏色</span><div class="ulc-sw">' + ULC.map(([k, name]) => `<button type="button" class="ulc" data-c="${k}" aria-label="底線：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
-    + '<p class="thm-tip">選「畫面不動」的三種，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
+  const ckb = ([f, name, ic]) => `<button type="button" role="menuitemcheckbox" class="fck" data-f="${f}">${CK}${ic}${name}</button>`;
+  menu.innerHTML = '<p class="thm-tt">影片播放時</p>' + ckb(FL[0]) + ckb(FL[1])
+    + '<div class="ulc-row fc-h"><span>反白顏色</span><div class="ulc-sw">' + HLC.map(([k, name]) => `<button type="button" class="ulc hlc" data-h="${k}" aria-label="反白：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
+    + ckb(FL[2])
+    + '<div class="ulc-row fc-u"><span>底線顏色</span><div class="ulc-sw">' + ULC.map(([k, name]) => `<button type="button" class="ulc" data-c="${k}" aria-label="底線：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
+    + '<p class="thm-tip">沒勾「捲動」時，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
   document.body.appendChild(menu);
   const markC = () => { menu.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === ulc)); menu.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === hlc)); };
   const show = () => {
     const m = fm(), f = FOLLOW.find(x => x[0] === m);
-    fb.innerHTML = IC[m] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]);
-    menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === m)); markC();
+    fb.innerHTML = IC[m] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]); fb.title = '影片播放時：' + f[1];
+    const fl = M2F[m];
+    menu.querySelectorAll('button[data-f]').forEach(b => b.setAttribute('aria-checked', fl.includes(b.dataset.f)));
+    menu.querySelector('.fc-h').hidden = !fl.includes('h'); menu.querySelector('.fc-u').hidden = !fl.includes('u'); markC();
     menu.querySelector('.thm-tt').textContent = calOn() ? '校對時，影片播放時' : '影片播放時';
     document.body.dataset.follow = m;
   };
@@ -301,30 +311,32 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     if (hb) { hlc = hb.dataset.h; store.set('xj-hlc', hlc); document.documentElement.dataset.hlc = hlc; markC(); return; }
     const c = e.target.closest('[data-c]');
     if (c) { ulc = c.dataset.c; store.set('xj-ulc', ulc); document.documentElement.dataset.ulc = ulc; markC(); return; }   /* 選顏色不關選單，可以多比較 */
-    const b = e.target.closest('button[data-k]'); if (!b) return;
-    if (calOn()) { fmodeC = b.dataset.k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = b.dataset.k; store.set('xj-follow', fmodeR); }
-    show(); close();
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    const was = M2F[fm()], fl = 'shu'.split('').filter(x => x === b.dataset.f ? !was.includes(x) : was.includes(x)).join(''), k = F2M[fl];
+    if (calOn()) { fmodeC = k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = k; store.set('xj-follow', fmodeR); }
+    show();                               /* 勾選不關選單，可以一次勾好幾個 */
     if (SCROLLS(fm()) && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== fb) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
   show(); followShow = show;
 }
-/* 手機、平板直式：時間移到進度條右邊，「底線捲動」這類按鈕移到工具列，緊靠字級 A＋ 左邊 */
+/* 12/11 使用者要求：每台裝置的工具列順序都一樣——
+   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度，電腦版接著 排版 → 校；
+   時間一律放在進度條右邊。新的按鈕請加在這串的最後面 */
 {
   const mq = matchMedia('(max-width: 899px)');
   const arrange = () => {
-    const fb = $('flb'), now = $('now'), vhb = $('vhb'), home = document.querySelector('.bar .homeb');
-    if (!fb || !now || !vhb) return;
-    if (mq.matches) {
-      vhb.before(now); now.classList.add('now-tl'); ($('fzb') || home).before(fb); fb.classList.add('flb-bar');
-      /* 一排放不下（例如 Android 多了全螢幕鍵）就只留圖示 */
-      fb.classList.remove('ico'); const it = [...fb.parentElement.children].filter(e => e.offsetWidth);
-      if (new Set(it.map(e => Math.round(e.getBoundingClientRect().bottom / 8))).size > 1) fb.classList.add('ico');
-    }
-    else { vhb.before(fb); fb.classList.remove('flb-bar', 'ico'); (home ? home.after(now) : $('fsm').before(now)); now.classList.remove('now-tl'); }
+    const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
+    if (!fb || !now || !seekEl || !bar) return;
+    seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
+    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('layb'), $('calb'), $('fsb'), $('colb')];
+    ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
+    /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
+    fb.classList.remove('ico');
+    if (mq.matches) { const it = [...bar.children].filter(e => e.offsetWidth); if (new Set(it.map(e => Math.round(e.getBoundingClientRect().bottom / 8))).size > 1) fb.classList.add('ico'); }
   };
-  setTimeout(arrange, 0);              /* 等工具列其他按鈕（目錄鍵等）都建好再搬 */
+  setTimeout(arrange, 0);              /* 等工具列其他按鈕都建好再排 */
   mq.addEventListener ? mq.addEventListener('change', arrange) : mq.addListener(arrange);
   addEventListener('resize', () => { if (mq.matches) arrange(); });
   window.__arrangeTl = arrange;
@@ -361,7 +373,9 @@ seek.addEventListener('change', () => {
 {
   const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800], FULL = 0;
   const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
-  const lb = mk('layb', 'wide-only', ''), cb = mk('colb', 'wide-only', '');
+  const lb = mk('layb', 'wide-only lay-b', ''), cb = mk('colb', 'wide-only', '');
+  const LAY_TOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="9" rx="1.6" fill="currentColor" fill-opacity=".28"/><path d="M4 16h16M4 20h16"/></svg>';
+  const LAY_SIDE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="9" height="14" rx="1.6" fill="currentColor" fill-opacity=".28"/><path d="M14.5 7h7M14.5 12h7M14.5 17h7"/></svg>';
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
   const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
   $('fsm').before(lb, cb, twb);
@@ -382,7 +396,9 @@ seek.addEventListener('change', () => {
     if (wide.matches) document.documentElement.style.setProperty('--tw', (tw === FULL ? 9999 : tw) + 'px');
     else document.documentElement.style.removeProperty('--tw');
     document.documentElement.style.setProperty('--twn', !wide.matches && tw !== FULL ? tw + 'px' : 'none');
-    lb.textContent = top ? '左右排版' : '上下排版'; cb.textContent = small ? '放大影片' : '縮小影片';
+    /* 12/11 使用者要求：排版鍵改成圖示——按下去會變成圖上的排法（上下：影片在上、文字在下；左右：影片在左、文字在右） */
+    lb.innerHTML = top ? LAY_SIDE : LAY_TOP; const ll = top ? '改成左右排版' : '改成上下排版'; lb.setAttribute('aria-label', ll); lb.title = ll;
+    cb.textContent = small ? '放大影片' : '縮小影片';
     document.documentElement.style.setProperty('--stick', stick() + 'px');
     if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
   };
@@ -726,6 +742,8 @@ if (D.doc && $('calx')) {
   $('now').before(hb);
   $('now').innerHTML = '<b>0:00</b><span class="tot"> / --:--</span>';
 }
+/* 12/11 使用者要求：「校對」鍵只寫一個「校」字 */
+$('calb').textContent = '校'; $('calb').setAttribute('aria-label', '校對');
 $('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); followShow();
   if (on && ed.hidden) { const c = cur >= 0 ? (head[cur] ?? cur) : 0; openEd(c); } };
 $('nextb').onclick = () => {
