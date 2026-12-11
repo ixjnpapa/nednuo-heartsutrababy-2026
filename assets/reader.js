@@ -1137,6 +1137,17 @@ function saveLast(i, reading) {
     }, 700);
   }, { passive: true });
   setInterval(() => { if (playing() && cur >= 0) savePos(cur); }, 5000);
+  /* 12/11 使用者要求：不小心按到「下一卷」，再按「上一卷」要回到剛才讀的地方——離開這一頁前先把讀到哪裡記下來 */
+  const saveNow = () => {
+    try {
+      if (playing() && cur >= 0) return savePos(cur);
+      const a = book && book.active() ? book.top() : (scrollY < 60 ? null : topSeg());
+      const i = a ? (head[a.i] ?? a.i) : 0;
+      savePos(i); if (i > 0) saveLast(i, true);
+    } catch (e) {}
+  };
+  addEventListener('pagehide', saveNow);
+  document.addEventListener('click', e => { if (e.target.closest('a.vn,a.bk-vol')) saveNow(); }, true);
   const m = (() => { try { return JSON.parse(store.get(POSK) || '{}')[PAGE]; } catch (e) { return null; } })();
   if (!location.hash && m && m.i > 2 && segs[m.i]) {
     const i = head[m.i] ?? m.i;
@@ -1152,7 +1163,7 @@ function saveLast(i, reading) {
 }
 
 /* 上一卷／下一卷：從目錄頁讀出這一系列有哪些卷 */
-let nextVol = null;
+let nextVol = null, prevVol = null, onVols = () => {};
 {
   const vname = n => typeof n === 'number' ? `第${n}卷` : n;
   fetch('../', { credentials: 'same-origin' }).then(r => r.ok ? r.text() : '').then(html => {
@@ -1166,6 +1177,8 @@ let nextVol = null;
       nav.innerHTML = `<p class="vn-h">${esc(s.name)}　${esc(vname(s.vols[k].n))}　讀完了</p><div class="vn-row">${card(pv, 'prev', '‹ 上一卷')}<a class="vn home" href="../"><small>回到</small><b>目錄</b></a>${card(nv, 'next', '下一卷 ›')}</div>`;
       $('txt').appendChild(nav);
       if (nv) nextVol = { href: '../' + nv.p, name: `${s.name} ${vname(nv.n)}` };
+      if (pv) prevVol = { href: '../' + pv.p, name: `${s.name} ${vname(pv.n)}` };
+      onVols();
       break;
     }
   }).catch(() => {});
@@ -1279,8 +1292,23 @@ window.onYouTubeIframeAPIReady = () => {
   const bk = document.createElement('div'); bk.className = 'book';
   const vp = document.createElement('div'); vp.className = 'bk-vp';
   const ft = document.createElement('div'); ft.className = 'bk-ft';
-  ft.innerHTML = '<button type="button" class="btn bk-pv" aria-label="上一頁">‹</button><span class="bk-n" aria-live="polite"></span><button type="button" class="btn bk-nx" aria-label="下一頁">›</button>';
-  const pv = ft.querySelector('.bk-pv'), nx = ft.querySelector('.bk-nx'), num = ft.querySelector('.bk-n');
+  /* 12/11 使用者要求：「上一卷」在上一頁鍵的左邊、「下一卷」在下一頁鍵的右邊，分開放在兩端免得誤按；加「回到第1頁」圖示鍵 */
+  const FIRST = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M19 6l-6 6 6 6"/><path d="M14 6l-6 6 6 6"/></svg>';
+  const DL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l-6 6 6 6"/><path d="M18 6l-6 6 6 6"/></svg>';
+  const DR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg>';
+  ft.innerHTML = `<a class="btn bk-vol bk-pvol" style="visibility:hidden">${DL}<span>上一卷</span></a>`
+    + `<span class="bk-mid"><button type="button" class="btn bk-first" aria-label="回到第 1 頁" title="回到第 1 頁">${FIRST}</button><button type="button" class="btn bk-pv" aria-label="上一頁">‹</button><span class="bk-n" aria-live="polite"></span><button type="button" class="btn bk-nx" aria-label="下一頁">›</button></span>`
+    + `<a class="btn bk-vol bk-nvol" style="visibility:hidden"><span>下一卷</span>${DR}</a>`;
+  const pv = ft.querySelector('.bk-pv'), nx = ft.querySelector('.bk-nx'), num = ft.querySelector('.bk-n'), fb = ft.querySelector('.bk-first');
+  const pvol = ft.querySelector('.bk-pvol'), nvol = ft.querySelector('.bk-nvol');
+  onVols = () => {
+    for (const [el, v, lab] of [[pvol, prevVol, '上一卷'], [nvol, nextVol, '下一卷']]) {
+      if (!v) continue; el.href = v.href; el.style.visibility = ''; el.title = `${lab}：${v.name}`; el.setAttribute('aria-label', `${lab}：${v.name}`);
+    }
+  };
+  onVols();
+  /* 一頁／兩頁（記在這台裝置上）；兩頁只在畫面夠寬時才並排 */
+  let pp = store.get('xj-pp') === '1' ? 1 : 2;
   let on = false, per = 1, P = 22, G = 44, pw = 300, IW = 300, H = 400, step = 344, cols = 1, spreads = 1, s = 0;
   let pool = null, poolT = 0, anim = null, animEnd = null, sig = '', rq = 0;
   const show = () => { b.setAttribute('aria-pressed', pageOn ? 'true' : 'false'); document.body.classList.toggle('pg-on', pageOn); };
@@ -1299,8 +1327,8 @@ window.onYouTubeIframeAPIReady = () => {
     body.style.transform = `translate3d(${-s * step}px,0,0)`;
     const a = s * per + 1, z = Math.min(cols, a + per - 1);
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
-    pv.disabled = s <= 0; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
-    nx.setAttribute('aria-label', s >= spreads - 1 ? '讀完了，到下一卷' : '下一頁');
+    pv.disabled = s <= 0; fb.disabled = s <= 0; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
+    nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
   const dropPool = () => { clearTimeout(poolT); if (pool) { if (pool.A) pool.A.remove(); pool.leaf.remove(); } pool = null; };
@@ -1311,7 +1339,7 @@ window.onYouTubeIframeAPIReady = () => {
     G = 2 * P;
     bk.style.setProperty('--bkp', P + 'px');
     const inner = Math.max(120, bk.clientWidth - 2 * P);
-    per = inner >= 2 * 16 * fs + G ? 2 : 1;                       /* 每頁至少放得下約 16 個字才兩頁攤開 */
+    per = pp === 2 && inner >= 2 * 16 * fs + G ? 2 : 1;           /* 選了兩頁、每頁又放得下約 16 個字才兩頁攤開 */
     pw = per === 2 ? Math.floor((inner - G) / 2) : Math.floor(inner);
     IW = per * pw + (per - 1) * G; step = IW + G;
     /* 12/11 使用者要求：每一頁都要整頁放進畫面，不用再拉捲軸——畫面很矮時先縮小書頁留白，行數最少 3 行 */
@@ -1325,7 +1353,7 @@ window.onYouTubeIframeAPIReady = () => {
     if (last) { const rs = last.getClientRects(); if (rs.length) ext = Math.max(ext, rs[rs.length - 1].right - b0.left); }
     cols = Math.max(1, Math.round((ext + G) / (pw + G)));
     spreads = Math.ceil(cols / per);
-    sig = [bk.clientWidth, stick(), innerHeight, fs, lh, ff].join('|');
+    sig = [bk.clientWidth, stick(), innerHeight, fs, lh, ff, pp].join('|');
     dropPool(); poolT = setTimeout(build, 500);
   };
   /* 翻頁動畫用的「紙頁」：把文字稿複製一份，只露出要的那一頁 */
@@ -1388,7 +1416,11 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const turn = d => {
     if (!on) return; lastUser = Date.now();
-    if (d > 0 && s >= spreads - 1) { const v = document.querySelector('.vnav'); if (v) v.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); return; }
+    if (d > 0 && s >= spreads - 1) {             /* 最後一頁再往後：提醒用右下角的「下一卷」 */
+      if (nextVol) { nvol.classList.remove('pulse'); void nvol.offsetWidth; nvol.classList.add('pulse'); }
+      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 6000);
+      return;
+    }
     if (d < 0 && s <= 0) { align(); return; }
     go(s + d, 'flip');
   };
@@ -1411,7 +1443,7 @@ window.onYouTubeIframeAPIReady = () => {
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
   };
   const sync = () => { const w = want(); if (w && !on) enable(); else if (!w && on) disable(); };
-  const sched = () => { if (!on || rq) return; rq = requestAnimationFrame(() => { rq = 0; if (!on) return; const { fs, lh, ff } = metrics(); if ([bk.clientWidth, stick(), innerHeight, fs, lh, ff].join('|') !== sig) relayout(); }); };
+  const sched = () => { if (!on || rq) return; rq = requestAnimationFrame(() => { rq = 0; if (!on) return; const { fs, lh, ff } = metrics(); if ([bk.clientWidth, stick(), innerHeight, fs, lh, ff, pp].join('|') !== sig) relayout(); }); };
   book = {
     active: () => on,
     first,
@@ -1419,10 +1451,43 @@ window.onYouTubeIframeAPIReady = () => {
     show: (el, force) => { if (!on || !el) return; const n = Math.floor(colOf(el) / per); if (n === s) { if (force) align(); return; } go(n, Math.abs(n - s) === 1 ? 'flip' : 'fade'); },
     relayout,
     go: n => go(n, 'fade'),
+    top: () => on ? first() : null,
   };
-  b.onclick = () => {
-    pageOn = !pageOn; store.set('xj-page', pageOn ? '1' : '0'); show(); sync();
-    if (pageOn) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。要點句子跳影片，請先關掉翻頁。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
+  /* 12/11 使用者要求：翻頁可選一頁或兩頁——翻頁鍵改成選單：捲動閱讀／翻頁・一頁／翻頁・兩頁 */
+  b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+  const IC1 = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="1.6"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>';
+  const ICS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 9.5h14M5 14h14M5 18.5h9"/></svg>';
+  const PGS = [['off', '捲動閱讀', '上下捲動，點句子可跳影片', ICS], ['1', '翻頁・一頁', '一次看一頁', IC1], ['2', '翻頁・兩頁', '像打開的書，左右兩頁', BOOK]];
+  const pm = document.createElement('div'); pm.className = 'thm laym pgm'; pm.hidden = true; pm.setAttribute('role', 'menu'); pm.setAttribute('aria-label', '閱讀方式');
+  document.body.appendChild(pm);
+  const fits2 = () => { const { fs } = metrics(), w = (on ? bk.clientWidth : txt.clientWidth) - 2 * P; return w >= 2 * 16 * fs + 2 * P; };
+  const pclose = () => { pm.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  const cur0 = () => !pageOn ? 'off' : String(pp);
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!pm.hidden) return pclose();
+    const f2 = fits2();
+    pm.innerHTML = '<p class="thm-tt">閱讀方式</p>' + PGS.map(([k, n, d, ic]) => `<button role="menuitemradio" data-p="${k}" aria-checked="${k === cur0()}">${ic}<span>${n}<small>${k === '2' && !f2 ? '這個畫面不夠寬，會先顯示一頁' : d}</small></span></button>`).join('');
+    pm.hidden = false; b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect(), w = pm.offsetWidth, h = pm.offsetHeight;
+    pm.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    pm.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  pm.onclick = e => {
+    const c = e.target.closest('[data-p]'); if (!c) return;
+    const k = c.dataset.p, was = pageOn; pclose();
+    if (k === 'off') pageOn = false; else { pageOn = true; pp = +k; store.set('xj-pp', k); }
+    store.set('xj-page', pageOn ? '1' : '0'); show(); sync(); if (on) relayout();
+    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。要點句子跳影片，請改回「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
+  };
+  addEventListener('scroll', () => { if (!pm.hidden) pclose(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pm.hidden) { pclose(); b.focus(); } });
+  /* 回到第 1 頁；按錯了可以從提示回到剛才那頁 */
+  fb.onclick = () => {
+    if (!on || s <= 0) return; lastUser = Date.now();
+    const a = first(), from = s * per + 1; go(0, 'fade');
+    toast(`<span>已回到第 1 頁</span><button type="button" class="rt-x" id="bkback">回到第 ${from} 頁</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 8000);
+    $('bkback').onclick = () => { toastEl.hidden = true; lastUser = Date.now(); if (a && on) go(Math.floor(colOf(a.el) / per), 'fade'); };
   };
   pv.onclick = () => turn(-1); nx.onclick = () => turn(1);
   let swT = 0;
