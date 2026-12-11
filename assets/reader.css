@@ -433,7 +433,7 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* 文字欄寬（12/11）：手機直放（窄於 600px）不顯示；手機橫放、平板直放時文字欄置中、寬度照選的 */
 @media(max-width:599px){#twb{display:none!important}}
 @media(min-width:600px) and (max-width:899px){.txt{max-width:var(--twn,none);margin-inline:auto}}
-.twm{min-width:250px;max-width:300px}
+.twm{min-width:250px;max-width:320px}
 .twm .tw-n{flex:none;width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
-.twm .tw-bar{flex:none;display:block;height:6px;max-width:140px;min-width:14px;border-radius:3px;background:currentColor;opacity:.45}
-.twm small{font-size:14px;color:var(--mute)}
+.twm .tw-bar{flex:none;display:block;height:6px;min-width:14px;border-radius:3px;background:currentColor;opacity:.45}
+.twm small{font-size:14px;color:var(--mute);white-space:nowrap;margin-left:auto}

@@ -392,8 +392,8 @@ seek.addEventListener('change', () => {
   document.body.appendChild(menu);
   const build = () => {
     const max = room(), opts = TW.filter(v => v < max - 20), cur0 = getTw(), d = dflt();
-    menu.innerHTML = '<p class="thm-tt">文字欄寬</p>' + opts.map((v, k) => `<button role="menuitemradio" data-w="${v}" aria-checked="${v === cur0}"><span class="tw-n">${k + 1}</span><i class="tw-bar" style="width:${Math.round(v / max * 100)}%"></i>${v === d ? '<small>（預設）</small>' : ''}</button>`).join('')
-      + `<button role="menuitemradio" data-w="0" aria-checked="${cur0 === FULL || (cur0 >= max - 20)}"><span class="tw-n">全</span><i class="tw-bar" style="width:100%"></i><small>填滿畫面${d === FULL ? '（預設）' : ''}</small></button>`
+    menu.innerHTML = '<p class="thm-tt">文字欄寬</p>' + opts.map((v, k) => `<button role="menuitemradio" data-w="${v}" aria-checked="${v === cur0}" aria-label="第 ${k + 1} 級，約畫面的 ${Math.round(v / max * 100)}%${v === d ? '（預設）' : ''}"><span class="tw-n">${k + 1}</span><i class="tw-bar" style="width:${Math.round(v / max * 130)}px"></i>${v === d ? '<small>預設</small>' : ''}</button>`).join('')
+      + `<button role="menuitemradio" data-w="0" aria-checked="${cur0 === FULL || (cur0 >= max - 20)}" aria-label="填滿畫面${d === FULL ? '（預設）' : ''}"><span class="tw-n">全</span><i class="tw-bar" style="width:130px"></i><small>${d === FULL ? '預設' : ''}</small></button>`
       + '<p class="thm-tip">只調講記文字這一欄的寬度；記在這台裝置上（橫放和直放、左右和上下排版各記各的）。</p>';
   };
   const close = () => { menu.hidden = true; twb.setAttribute('aria-expanded', 'false'); };
