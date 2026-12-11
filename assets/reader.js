@@ -368,7 +368,7 @@ seek.addEventListener('change', () => {
                       : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>收起影片';
     vb.setAttribute('aria-pressed', on ? 'true' : 'false'); setVid();
   };
-  vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
+  vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0 && !(book && book.active() && !playing())) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
   applyV();
 }
 /* ---------- 版面：左右／上下、影片大小、文字欄寬 ---------- */
@@ -410,7 +410,8 @@ seek.addEventListener('change', () => {
     lb.innerHTML = L[3]; lb.setAttribute('aria-label', '排版：' + L[1]); lb.title = '排版：' + L[1] + '（' + L[2] + '）';
     cb.innerHTML = VS(small); const cl = small ? '放大影片' : '縮小影片'; cb.setAttribute('aria-label', cl); cb.title = cl;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
-    if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
+    /* 翻頁模式又沒在播影片時，換排版或畫面大小就留在原來那一頁，不跳去反白的句子 */
+    if (cur >= 0 && !(book && book.active() && !playing())) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
   };
   {
     const lm = document.createElement('div'); lm.className = 'thm laym'; lm.hidden = true; lm.setAttribute('role', 'menu'); lm.setAttribute('aria-label', '排版');
