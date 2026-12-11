@@ -287,12 +287,12 @@ body.novid #vhb,body.novid #colb,body.novid #calb,body.novid #now,body.novid #se
 .tlf svg{flex:none}
 .thm button svg{flex:none}
 .thm-tt{margin:4px 12px 4px;font-size:13px;font-weight:600;color:var(--mute)}
-/* 不反白：校對模式以外都不顯示目前這句的底色 */
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) span.seg.cur,body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) div.seg.cur{background:none}
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .ben.cur{background:var(--tint);border-color:var(--line)}
-body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]):not(.calmode) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
+/* 不反白：不顯示目前這句的底色（12/11 起校對模式也一樣） */
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]) span.seg.cur,body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]) div.seg.cur{background:none}
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]) .ben.cur{background:var(--tint);border-color:var(--line)}
+body:is([data-follow="off"],[data-follow="plain"],[data-follow="bare"],[data-follow="ul"]) .grid .seg.cur .bx.xh{--ln:color-mix(in srgb,var(--ink) 55%,transparent)}
 /* 底線捲動：目前這句畫底線代替反白 */
-body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]):not(.calmode) span.seg.cur,body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]):not(.calmode) div.seg.cur{text-decoration:underline;text-decoration-color:var(--ulc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
+body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]) span.seg.cur,body:is([data-follow="plain"],[data-follow="ul"],[data-follow="shu"],[data-follow="hu"]) div.seg.cur{text-decoration:underline;text-decoration-color:var(--ulc);text-decoration-thickness:.09em;text-underline-offset:.28em;text-decoration-skip-ink:none}
 @media(max-width:380px){.tlf span{display:none}.tlf{padding:0 9px}}
 .thm.flm{width:min(330px,calc(100vw - 16px))}
 /* 校對：移字、合併段落 */
@@ -604,8 +604,8 @@ html[data-dim="1"]{--dim:.12}html[data-dim="2"]{--dim:.24}html[data-dim="3"]{--d
 /* 12/11 黑底白字：字不用純白，少一點刺眼的光暈（要更清楚可以開「字更清楚」） */
 html[data-theme="black"]{--ink:#d4d4d4;--mute:#959595}
 /* 12/11 專心模式：影片播放時，正在講的那段以外的文字淡一點 */
-body.fcs.pl:not(.calmode):not(.pg-on) .txt p:not(:has(.seg.cur)){opacity:.42}
-body.fcs:not(.calmode) .txt p{transition:opacity .4s}
+body.fcs.pl:not(.pg-on) .txt p:not(:has(.seg.cur)){opacity:.42}
+body.fcs .txt p{transition:opacity .4s}
 @media(prefers-reduced-motion:reduce){body.fcs .txt p{transition:none!important}}
 
 /* 12/11 每句書籤和筆記 */

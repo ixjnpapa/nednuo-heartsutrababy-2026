@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='126',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='127',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -225,10 +225,9 @@ const HLC = [['gold', '淡金黃'], ['peach', '杏桃'], ['rose', '淡粉'], ['g
 let hlc = store.get('xj-hlc'); if (!HLC.some(c => c[0] === hlc)) hlc = 'gold';
 document.documentElement.dataset.hlc = hlc;
 const SCROLLS = m => M2F[m] != null && M2F[m].includes('s');
-/* 閱讀和校對各記一份：校對模式預設「只反白」（點句子時畫面不會跑掉），要跟著捲動可自己切 */
+/* 12/11 使用者要求：不管閱讀或校對，反白、底線、捲動／不捲動都用同一個設定，表現完全一樣（以前校對另記一份，預設「只反白」） */
 let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmodeR = 'scroll';
-let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
-const fm = () => calOn() ? fmodeC : fmodeR;
+const fm = () => fmodeR;
 let followShow = () => {};
 let pageOn = store.get('xj-page') !== '0';   /* 翻頁模式（12/11）：點一下翻一頁，不用一直滑。12/11 使用者要求：預設改成「翻頁・一頁」（還沒選過的讀者）；選過的照原本的選擇 */
 let book = null;                              /* 翻頁模式的書（第十八輪）：開著時 book.active() 為真 */
@@ -302,7 +301,6 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     menu.querySelectorAll('button[data-f]').forEach(b => b.setAttribute('aria-checked', fl.includes(b.dataset.f)));
     menu.querySelector('.fcs-b').setAttribute('aria-checked', document.body.classList.contains('fcs'));
     menu.querySelector('.fc-h').hidden = !fl.includes('h'); menu.querySelector('.fc-u').hidden = !fl.includes('u'); markC();
-    menu.querySelector('.thm-tt').textContent = calOn() ? '校對時，影片播放時' : '影片播放時';
     document.body.dataset.follow = m;
   };
   const close = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
@@ -322,7 +320,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     if (e.target.closest('.fcs-b')) { const on = !document.body.classList.contains('fcs'); document.body.classList.toggle('fcs', on); store.set('xj-focus', on ? '1' : '0'); show(); return; }
     const b = e.target.closest('button[data-f]'); if (!b) return;
     const was = M2F[fm()], fl = 'shu'.split('').filter(x => x === b.dataset.f ? !was.includes(x) : was.includes(x)).join(''), k = F2M[fl];
-    if (calOn()) { fmodeC = k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = k; store.set('xj-follow', fmodeR); }
+    fmodeR = k; store.set('xj-follow', fmodeR);
     show();                               /* 勾選不關選單，可以一次勾好幾個 */
     if (SCROLLS(fm()) && cur >= 0) { lastUser = 0; follow(segs[cur], true); }
   };
