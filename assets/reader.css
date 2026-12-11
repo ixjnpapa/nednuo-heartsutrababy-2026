@@ -598,3 +598,24 @@ html[data-theme="black"]{--ink:#d4d4d4;--mute:#959595}
 body.fcs.pl:not(.calmode):not(.pg-on) .txt p:not(:has(.seg.cur)){opacity:.42}
 body.fcs:not(.calmode) .txt p{transition:opacity .4s}
 @media(prefers-reduced-motion:reduce){body.fcs .txt p{transition:none!important}}
+
+/* 12/11 每句書籤和筆記 */
+.bm-b{display:inline-flex;align-items:center;justify-content:center}
+.bm-b svg{display:block;margin:auto}
+.seg.bm:not(.cur){background:color-mix(in srgb,var(--gold,#c9a227) 18%,transparent);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg.bm-n:not(.cur){text-decoration:underline dotted color-mix(in srgb,var(--gold,#c9a227) 80%,var(--ink));text-decoration-thickness:.08em;text-underline-offset:.3em}
+.thm.bmm{width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+.bmm .bm-cur{margin:2px 6px 6px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.bmm .bm-nav{display:flex;align-items:center;gap:6px}
+.bmm .bm-nav button{flex:none;width:36px;min-height:36px;padding:0;justify-content:center;border:1px solid var(--line);font-size:22px;line-height:1}
+.bmm .bm-q{flex:1;min-width:0;font-size:16px;line-height:1.55;color:var(--ink)}
+.bmm .bm-t{display:block;box-sizing:border-box;width:100%;margin:8px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.bmm .bm-act{display:flex;gap:8px}
+.bmm .bm-act button{flex:1;justify-content:center;min-height:40px;border:1px solid var(--line);font-size:16px}
+.bmm .bm-add{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--bg)!important;font-weight:700}
+.bmm .bm-act button[hidden]{display:none}
+.bmm .bm-l{list-style:none;margin:0;padding:0 2px}
+.bmm .bm-l button{flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:8px 12px;font-size:16px;line-height:1.45}
+.bmm .bm-l button[aria-current="true"]{background:var(--tint)}
+.bmm .bm-nt{font-size:14px;color:var(--mute)}
+@media print{.seg.bm,.seg.bm-n{background:none;text-decoration:none}}

@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='113',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='114',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -332,7 +332,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   show(); followShow = show;
 }
 /* 12/11 使用者要求：每台裝置的工具列順序都一樣——
-   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁，電腦版接著 排版 → 影片大小 → 全螢幕，最後是「校」；
+   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁 ⑩ 書籤，電腦版接著 排版 → 影片大小 → 全螢幕，最後是「校」；
    時間一律放在進度條右邊。新的按鈕請加在這串的最後面 */
 {
   const mq = matchMedia('(max-width:899px),(max-height:540px)');
@@ -340,7 +340,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
     if (!fb || !now || !seekEl || !bar) return;
     seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
-    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('layb'), $('colb'), $('fsb'), $('calb')];
+    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('bmb'), $('layb'), $('colb'), $('fsb'), $('calb')];
     ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
     /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
     fb.classList.remove('ico');
@@ -1635,6 +1635,95 @@ window.onYouTubeIframeAPIReady = () => {
   new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-font'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) relayout(); });
   show(); sync();
+}
+/* 12/11 使用者要求：每句書籤和筆記——點一句（或讀到哪裡），按工具列的書籤鍵就能加書籤、寫筆記；
+   清單點一下跳回那句。只記在這台裝置上（xj-bm），首頁「書籤與筆記」列出所有卷的書籤 */
+{
+  const BMK = 'xj-bm';
+  const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.6L5.5 20.5v-16a1 1 0 0 1 1-1z"/></svg>';
+  const all = () => { try { const o = JSON.parse(store.get(BMK) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const txt = h => group(h).map(k => segs[k].textContent).join('');
+  const snip = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+  /* 字稿改過、句子重新切過時，用記下的開頭文字找回原本那句 */
+  const fix = b => {
+    const h = head[b.i] ?? b.i;
+    if (segs[h] && (!b.s || txt(h).startsWith(b.s.slice(0, 8)))) return h;
+    const k = b.s ? segs.findIndex((e, j) => head[j] === undefined || head[j] === j ? txt(j).startsWith(b.s.slice(0, 8)) : false) : -1;
+    return k >= 0 ? k : (segs[h] ? h : -1);
+  };
+  const list = () => (all()[PAGE] || []).map(b => ({ ...b, i: fix(b) })).filter(b => b.i >= 0).sort((a, b) => a.i - b.i);
+  const save = L => {
+    const o = all();
+    if (L.length) o[PAGE] = L.map(b => ({ i: b.i, s: txt(b.i).slice(0, 40), n: b.n || '', at: b.at || Date.now(), name: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}` }));
+    else delete o[PAGE];
+    store.set(BMK, JSON.stringify(o)); marks(L);
+  };
+  const marks = L => {
+    segs.forEach(e => e.classList.remove('bm', 'bm-n'));
+    (L || list()).forEach(b => group(b.i).forEach(k => { segs[k].classList.add('bm'); if (b.n) segs[k].classList.add('bm-n'); }));
+  };
+  const vis = el => { if (!el) return false; if (book && book.active()) return book.inView(el); const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > stick() && r.top < innerHeight; };
+  /* 「這一句」：正在播放或剛點的那句（還在畫面上時），不然就是畫面最上面那句 */
+  const pick = () => { if (cur >= 0 && segs[cur] && (playing() || vis(segs[cur]))) return head[cur] ?? cur; const a = topSeg(); return a ? (head[a.i] ?? a.i) : 0; };
+  const go = i => {
+    const h = head[i] ?? i; if (!segs[h]) return;
+    if (!calOn() && ready && playing()) tap(segs[h]);
+    else {
+      parked = h; lastUser = Date.now(); setCur(h);
+      if (book && book.active()) book.show(segs[h], true);
+      else { const r = segs[h].getBoundingClientRect(); window.scrollTo({ top: Math.max(0, scrollY + r.top - stick() - Math.min(120, innerHeight * .2)), behavior: reduced ? 'auto' : 'smooth' }); }
+    }
+    group(h).forEach(k => segs[k].classList.add('sel')); setTimeout(() => group(h).forEach(k => segs[k].classList.remove('sel')), 3000);
+  };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn bm-b'; b.id = 'bmb'; b.innerHTML = ICON;
+  b.title = '書籤與筆記'; b.setAttribute('aria-label', '書籤與筆記'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+  ($('pgb') || $('rateb') || $('flb')).after(b);
+  const menu = document.createElement('div'); menu.className = 'thm bmm'; menu.hidden = true; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', '書籤與筆記');
+  menu.innerHTML = `<p class="thm-tt">書籤與筆記</p>
+    <div class="bm-cur"><div class="bm-nav"><button type="button" class="bm-pv" aria-label="上一句">‹</button><q class="bm-q"></q><button type="button" class="bm-nx" aria-label="下一句">›</button></div>
+    <textarea class="bm-t" rows="2" maxlength="500" placeholder="筆記（可以不寫）" aria-label="這一句的筆記"></textarea>
+    <div class="bm-act"><button type="button" class="bm-add">加書籤</button><button type="button" class="bm-del">刪除書籤</button></div></div>
+    <p class="thm-tt bm-lt"></p><ol class="bm-l"></ol>
+    <p class="thm-tip">先點一句（或讀到那裡），再按書籤鍵。用 ‹ › 可以換前後句。只記在這台裝置上；首頁「書籤與筆記」可看所有卷的書籤。</p>`;
+  document.body.appendChild(menu);
+  const q = menu.querySelector('.bm-q'), ta = menu.querySelector('.bm-t'), add = menu.querySelector('.bm-add'), del = menu.querySelector('.bm-del');
+  let at = 0;
+  const show = () => {
+    const L = list(), m = L.find(x => x.i === at);
+    q.textContent = snip(txt(at), 60);
+    if (document.activeElement !== ta) ta.value = m ? m.n || '' : '';
+    add.textContent = m ? '儲存筆記' : '加書籤'; del.hidden = !m;
+    menu.querySelector('.bm-lt').textContent = L.length ? `這一卷的書籤（${L.length}）` : '這一卷還沒有書籤';
+    menu.querySelector('.bm-l').innerHTML = L.map(x => `<li><button type="button" data-i="${x.i}"${x.i === at ? ' aria-current="true"' : ''}><span class="bm-s">${esc(snip(txt(x.i), 30))}</span>${x.n ? `<span class="bm-nt">${esc(snip(x.n, 40))}</span>` : ''}</button></li>`).join('');
+  };
+  const place = () => {
+    const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    at = pick(); show(); menu.hidden = false; b.setAttribute('aria-expanded', 'true'); place();
+  };
+  const step = d => { let j = at; do { j += d; } while (j > 0 && j < N && head[j] !== undefined && head[j] !== j); if (j >= 0 && j < N) { at = head[j] ?? j; ta.value = ''; show(); } };
+  menu.onclick = e => {
+    const t = e.target;
+    if (t.closest('.bm-pv')) return step(-1);
+    if (t.closest('.bm-nx')) return step(1);
+    if (t.closest('.bm-add')) {
+      const L = list(), m = L.find(x => x.i === at), n = ta.value.trim();
+      if (m) m.n = n; else L.push({ i: at, n, at: Date.now() });
+      save(L); ta.blur(); show(); toast(m ? '筆記已儲存' : '已加書籤', 2500); return;
+    }
+    if (t.closest('.bm-del')) { save(list().filter(x => x.i !== at)); ta.value = ''; show(); toast('已刪除書籤', 2500); return; }
+    const it = t.closest('[data-i]'); if (it) { close(); go(+it.dataset.i); }
+  };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !b.contains(e.target)) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); b.focus(); } });
+  addEventListener('resize', () => { if (!menu.hidden && document.activeElement !== ta) place(); });
+  marks();
 }
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 setTimeout(() => { if (!ready && $('vmsg')) $('vmsg').innerHTML = `影片載入不了（這個檔案要放到網站上才能播放）。<br>文字稿仍可閱讀，或<a href="${esc($('ytl').href)}">到 YouTube 觀看</a>`; }, 9000);
