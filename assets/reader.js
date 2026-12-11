@@ -1468,7 +1468,8 @@ window.onYouTubeIframeAPIReady = () => {
     a = a || (curA && curA.el.isConnected ? curA : null) || first(); layout();
     const n = p ? colOfPos(p) : -1;
     s = n >= 0 ? Math.min(spreads - 1, Math.floor(n / per)) : a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
-    place(); align();
+    place(); if (n >= 0) curP = p;   /* 只換畫面大小時，記號還是原來那頁的第一個字，換來換去都回到同一頁 */
+    align();
   };
   const enable = () => {
     const a = topSeg();
