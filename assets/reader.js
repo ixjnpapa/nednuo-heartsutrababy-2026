@@ -1318,6 +1318,7 @@ window.onYouTubeIframeAPIReady = () => {
     const sel = getSelection && getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) return;   /* 正在選字複製時不翻頁 */
     e.preventDefault(); e.stopPropagation();
     const r = txt.getBoundingClientRect();
+    const ae = document.activeElement; if (ae && ae !== document.body && txt.contains(ae)) ae.blur();
     lastUser = Date.now(); turn(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
   }, true);
   addEventListener('keydown', e => {
