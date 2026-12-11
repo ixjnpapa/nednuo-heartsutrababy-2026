@@ -45,24 +45,41 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
 .kicker{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.lead{margin:6px 0 14px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
-.search{position:relative;max-width:640px;margin:0 auto;text-align:left}
-.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
-.search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 30 / .35);outline:none;-webkit-appearance:none;appearance:none}
+.lead{margin:6px 0 4px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
+/* 12/11 使用者要求：搜尋欄背後單純的底色（黑底時就是黑色），不放藍色和蓮花；「搜尋範圍」做成搜尋欄裡的按鈕；搜尋欄可列出最近七筆搜尋紀錄 */
+.sband{padding:18px max(4vw,16px) 0}
+.htools{max-width:640px;margin:0 auto}
+.search{position:relative;text-align:left;z-index:6}
+.search>svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:58px;padding:0 100px 0 52px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 6px 18px rgb(0 0 0 / .14);outline:none;-webkit-appearance:none;appearance:none}
 .search input::-webkit-search-cancel-button{display:none}
-.search input:focus-visible{box-shadow:0 0 0 3px var(--foil),0 10px 30px rgb(0 0 30 / .35)}
-.search .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
+.search input:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.search .qx{position:absolute;right:54px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
 .search .qx[hidden]{display:none}
-.sscope{max-width:640px;margin:10px auto 0;text-align:center}
-#ssb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid rgb(255 255 255 / .35);border-radius:999px;background:rgb(255 255 255 / .08);color:#fff8e7;font:inherit;font-size:16px;cursor:pointer}
-#ssb b{color:var(--foil);font-weight:600}
-#ssb[aria-expanded=true] svg{transform:rotate(180deg)}
-.ssp{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-.ssp[hidden]{display:none}
-.ssp label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid rgb(255 255 255 / .4);border-radius:999px;background:rgb(255 255 255 / .1);color:#fff8e7;font-size:16px;cursor:pointer;user-select:none}
+#ssb{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-left:1px solid var(--line);border-radius:0 12px 12px 0;background:transparent;color:var(--mute);cursor:pointer}
+#ssb svg{width:22px;height:22px}
+#ssb.on{color:var(--gold)}
+#ssb.on::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--card)}
+#ssb[aria-expanded=true]{color:var(--gold)}
+.sspw{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.sspw[hidden]{display:none}
+.ssh{font-family:var(--sans);font-size:15px;color:var(--mute);margin:0 2px 10px}
+.ssh b{color:var(--gold);font-weight:600}
+.ssp{display:flex;flex-wrap:wrap;gap:8px}
+.ssp label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:16px;cursor:pointer;user-select:none}
 .ssp label:has(input:checked){background:var(--foil);border-color:var(--foil);color:#2b1d05}
 .ssp input{width:18px;height:18px;margin:0;accent-color:#7a2f3b}
 .ssp .ssall{font-weight:700}
+.shist{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px 0;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 14px 34px rgb(0 0 0 / .28)}
+.shist[hidden]{display:none}
+.shist .shh{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 6px;font-family:var(--sans);font-size:14px;color:var(--mute)}
+.shist .shc{border:0;background:transparent;color:var(--gold);font:inherit;font-size:14px;padding:6px 4px;cursor:pointer}
+.shist li.shi{display:flex;align-items:center}
+.shist .shq{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:46px;padding:0 6px 0 16px;border:0;background:transparent;color:inherit;font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.shist .shq svg{flex:none;width:18px;height:18px;color:var(--mute)}
+.shist .shq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shist .shd{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
+.shist .shq:hover,.shist .shq:focus-visible{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:none}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
@@ -72,17 +89,21 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
     <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡</p>
     </div>
+  </div>
+</header>
+<div class="sband">
     <div class="htools">
       <form class="search" role="search" onsubmit="return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
-        <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
+        <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容" aria-controls="shist">
         <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
+        <button type="button" id="ssb" aria-expanded="false" aria-controls="sspw" aria-label="搜尋範圍：全部系列" title="搜尋範圍"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg></button>
+        <ul class="shist" id="shist" hidden aria-label="最近的搜尋"></ul>
       </form>
-      <div class="sscope"><button type="button" id="ssb" aria-expanded="false" aria-controls="ssp">搜尋範圍：<b id="ssl">全部系列</b><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="ssp" id="ssp" hidden role="group" aria-label="勾選要搜尋的系列"></div></div>
+      <div class="sspw" id="sspw" hidden><p class="ssh">搜尋範圍：<b id="ssl">全部系列</b></p>
+        <div class="ssp" id="ssp" role="group" aria-label="勾選要搜尋的系列"></div></div>
     </div>
-  </div>
-</header>
+</div>
 
 <style>
 .main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 56px;position:relative}
@@ -274,7 +295,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><h2 id="sh">系列</h2><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>底色</button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
+    <div class="sec-h"><h2 id="sh">系列</h2><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
@@ -414,9 +435,34 @@ function plain(h) { const c = ctx(h); return kdLab(h) + (c.lead ? '…' : '') + 
 let qT = 0, RG = [], RS = [], openK = -1, lastRaw = '';
 /* 搜尋範圍：勾選要搜尋的系列，預設全部（不記住，下次打開又是全部） */
 const SSER = C.series.filter(s => s.vols.length), SEL = new Set(SSER.map(s => s.id));
-function ssLabel() { $('ssl').textContent = SEL.size === SSER.length ? '全部系列' : !SEL.size ? '未選系列' : SEL.size === 1 ? SSER.find(s => SEL.has(s.id)).name : `${SEL.size} 個系列`; }
+function ssLabel() { const t = SEL.size === SSER.length ? '全部系列' : !SEL.size ? '未選系列' : SEL.size === 1 ? SSER.find(s => SEL.has(s.id)).name : `${SEL.size} 個系列`; $('ssl').textContent = t; $('ssb').setAttribute('aria-label', '搜尋範圍：' + t); $('ssb').classList.toggle('on', SEL.size !== SSER.length); }
 $('ssp').innerHTML = `<label class="ssall"><input type="checkbox" id="ssall" checked>全部</label>` + SSER.map(s => `<label><input type="checkbox" data-sid="${esc(s.id)}" checked>${esc(s.name)}</label>`).join('');
-$('ssb').addEventListener('click', () => { const o = $('ssp').hidden; $('ssp').hidden = !o; $('ssb').setAttribute('aria-expanded', o); });
+$('ssb').addEventListener('click', () => { const o = $('sspw').hidden; $('sspw').hidden = !o; $('ssb').setAttribute('aria-expanded', o); if (o) hideHist(); });
+/* 最近七筆搜尋紀錄（記在這台裝置上）：搜尋欄空白時點一下就列出來，點了重新搜尋，× 刪掉一筆 */
+const HK = 'xj-shist', HN = 7;
+const getHist = () => { try { const a = JSON.parse(store.get(HK) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x).slice(0, HN) : []; } catch (e) { return []; } };
+const setHist = a => store.set(HK, JSON.stringify(a.slice(0, HN)));
+function addHist(q) { q = (q || '').trim().replace(/\s+/g, ' '); if (!q || q.length > 60) return; setHist([q, ...getHist().filter(x => x !== q)]); }
+function hideHist() { $('shist').hidden = true; }
+function showHist() {
+  const a = getHist(), ul = $('shist');
+  if (!a.length || $('q').value.trim()) { ul.hidden = true; return; }
+  const ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  ul.innerHTML = `<li class="shh"><span>最近的搜尋</span><button type="button" class="shc" data-hclr>清除全部</button></li>` + a.map((x, i) => `<li class="shi"><button type="button" class="shq" data-hq="${i}">${ic}<span>${esc(x)}</span></button><button type="button" class="shd" data-hdel="${i}" aria-label="刪除「${esc(x)}」">×</button></li>`).join('');
+  ul.hidden = false; $('sspw').hidden = true; $('ssb').setAttribute('aria-expanded', false);
+}
+$('shist').addEventListener('pointerdown', e => e.preventDefault());
+$('shist').addEventListener('click', e => {
+  const a = getHist(), q = e.target.closest('[data-hq]'), d = e.target.closest('[data-hdel]');
+  if (e.target.closest('[data-hclr]')) { setHist([]); hideHist(); $('q').focus(); return; }
+  if (d) { a.splice(+d.dataset.hdel, 1); setHist(a); showHist(); $('q').focus(); return; }
+  if (q) { const v = a[+q.dataset.hq]; if (v == null) return; $('q').value = v; addHist(v); hideHist(); search(); $('q').blur(); }
+});
+$('q').addEventListener('focus', showHist);
+$('q').addEventListener('click', showHist);
+$('q').addEventListener('blur', () => { addHist($('q').value); setTimeout(hideHist, 120); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { addHist($('q').value); hideHist(); $('q').blur(); } else if (e.key === 'Escape') hideHist(); });
+document.addEventListener('click', e => { if (!e.target.closest('.search') && !e.target.closest('#sspw')) { hideHist(); if (!$('sspw').hidden && !e.target.closest('#sspw')) { $('sspw').hidden = true; $('ssb').setAttribute('aria-expanded', false); } } });
 $('ssp').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'ssall') SSER.forEach(s => t.checked ? SEL.add(s.id) : SEL.delete(s.id));
@@ -579,7 +625,7 @@ $('results').addEventListener('click', e => {
   const sw = e.target.closest('[data-cite]');
   if (sw) { cite = !cite; store.set('xj-scite', cite ? '1' : '0'); sw.setAttribute('aria-checked', cite); toast(cite ? '複製時會附上出處' : '複製時只有句子，不附出處'); }
 });
-$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); });
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(search, 220); if ($('q').value.trim()) hideHist(); else showHist(); });
 $('q').addEventListener('focus', () => { loadAll(); }, { once: true });
 $('qx').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
 /* 往下看結果時，上方的搜尋列：改搜尋字、目錄、回到最上面、清除 */
