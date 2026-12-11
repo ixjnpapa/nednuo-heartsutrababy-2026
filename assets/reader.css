@@ -515,11 +515,11 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
 @media(max-width:899px),(max-height:540px){
   .bar{gap:6px;flex-wrap:nowrap}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#immb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
   .bar>#calb{flex:none;margin-left:auto}
   .bar>.flb-bar span{display:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#immb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
   .bar>#fzb .fz-ic{font-size:clamp(17px,5.2vw,23px)}
   .bar>#ffb .ff-ic{font-size:clamp(19px,5.8vw,25px)}
   .bar>#rateb{font-size:clamp(14px,4.3vw,18px)}
@@ -561,8 +561,8 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   .side>.bar{flex:0 1 auto;padding-top:6px}
   .vid{aspect-ratio:auto;height:min(56.25vw,34vh)}
   .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(56.25vw,34vh) * 16 / 9));transform:translateX(-50%)}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:0 0 40px;width:40px;height:40px;max-width:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:22px;height:22px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#immb{flex:0 0 40px;width:40px;height:40px;max-width:none}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#immb>svg{width:22px;height:22px}
   .bar>#fzb .fz-ic{font-size:19px}.bar>#ffb .ff-ic{font-size:21px}.bar>#rateb{font-size:15px}
   .bar>#calb{min-height:40px;height:40px}
   /* 翻頁模式：影片再矮一點，書頁才放得下更多行 */
@@ -573,6 +573,9 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    要用工具時點右上角的小鍵（翻頁時也可以點書頁正中間）就會再出現。每台裝置都一樣，校對模式不受影響 */
 .tl .tli{display:inline-flex;flex:none;width:40px;min-width:40px;padding:0;justify-content:center}
 .tl .tli svg{width:20px;height:20px}
+/* 收起工具列鍵放在工具列最右邊（12/11 使用者要求） */
+.bar>#immb{display:inline-flex;align-items:center;justify-content:center;padding:0}
+@media(min-width:900px) and (min-height:541px){.bar>#immb{flex:none;width:44px;min-width:44px}.bar>#immb svg{width:20px;height:20px}}
 body.imm:not(.calmode) .side{position:fixed!important;top:0!important;left:0;right:0;margin:0!important;transform:translateY(-110%);visibility:hidden;pointer-events:none}
 body.imm:not(.calmode) .wrap{display:block!important;max-width:none!important;padding-top:4px}
 body.imm:not(.calmode) .txt{max-width:var(--tw,var(--twn,none));margin-inline:auto}

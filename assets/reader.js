@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='118',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='119',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -332,15 +332,16 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   show(); followShow = show;
 }
 /* 12/11 使用者要求：每台裝置的工具列順序都一樣——
-   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁 ⑩ 書籤，電腦版接著 排版 → 影片大小 → 全螢幕，最後是「校」；
-   時間一律放在進度條右邊。新的按鈕請加在這串的最後面 */
+   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁 ⑩ 書籤，電腦版接著 排版 → 影片大小 → 全螢幕，再來是「校」，
+   最右邊一律是「收起工具列」鍵（12/11 使用者要求：慣用右手比較好按，每台裝置、直放橫放都一樣）；
+   時間一律放在進度條右邊。新的按鈕請加在「收起工具列」前面 */
 {
   const mq = matchMedia('(max-width:899px),(max-height:540px)');
   const arrange = () => {
     const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
     if (!fb || !now || !seekEl || !bar) return;
     seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
-    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('bmb'), $('layb'), $('colb'), $('fsb'), $('calb')];
+    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('bmb'), $('layb'), $('colb'), $('fsb'), $('calb'), $('immb')];
     ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
     /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
     fb.classList.remove('ico');
