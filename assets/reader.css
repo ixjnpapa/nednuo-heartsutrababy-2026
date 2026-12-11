@@ -607,9 +607,12 @@ html[data-dim="1"]{--dim:.12}html[data-dim="2"]{--dim:.24}html[data-dim="3"]{--d
 /* 12/11 黑底白字：字不用純白，少一點刺眼的光暈（要更清楚可以開「字更清楚」） */
 html[data-theme="black"]{--ink:#d4d4d4;--mute:#959595}
 /* 12/11 專心模式：影片播放時，正在講的那段以外的文字淡一點 */
-body.fcs.pl:not(.pg-on) .txt p:not(:has(.seg.cur)){opacity:.42}
-body.fcs .txt p{transition:opacity .4s}
-@media(prefers-reduced-motion:reduce){body.fcs .txt p{transition:none!important}}
+/* 12/11 淡化其他段落：一般、翻頁、校對模式都有效；翻頁動畫的紙頁用 .fcx 標出正在講的那段 */
+body.fcs.pl .txt :is(p,.gl):not(:has(.seg.cur)):not(.bk-face *){opacity:.42}
+body.fcs.pl .txt .bk-face :is(p,.gl):not(.fcx){opacity:.42}
+body.fcs .txt :is(p,.gl){transition:opacity .4s}
+body.fcs .txt .bk-face :is(p,.gl){transition:none}
+@media(prefers-reduced-motion:reduce){body.fcs .txt :is(p,.gl){transition:none!important}}
 
 /* 12/11 每句書籤和筆記 */
 .bm-b{display:inline-flex;align-items:center;justify-content:center}

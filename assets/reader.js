@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='134',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='135',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1547,8 +1547,14 @@ window.onYouTubeIframeAPIReady = () => {
   const setCol = (f, col) => { if (f._c) f._c.style.transform = `translate3d(${-col * (pw + G)}px,0,0)`; };
   const cancelAnim = () => { if (!anim) return; const a = anim, f = animEnd; anim = null; animEnd = null; try { a.cancel(); } catch (e) {} f(); };
   /* 翻書：兩頁時，右頁翻到左邊（往回就左頁翻到右邊）；一頁時，這頁往左掀起來 */
+  /* 淡化其他段落：紙頁是早先複製的，翻之前把「正在講的那段」標上 */
+  const syncFx = () => {
+    if (!pool || !document.body.classList.contains('fcs')) return;
+    const src = body.querySelectorAll('p,.gl');
+    [pool.A, pool.B, pool.C].forEach(f => { if (f && f._c) f._c.querySelectorAll('p,.gl').forEach((e, k) => e.classList.toggle('fcx', !!(src[k] && src[k].querySelector('.seg.cur')))); });
+  };
   const flip = (from, d) => {
-    build(); const { A, B, C, leaf } = pool; if (!leaf.animate) return false;
+    build(); const { A, B, C, leaf } = pool; if (!leaf.animate) return false; syncFx();
     const sp = pw + 2 * P; let kf, defer = false;
     if (per === 2) {
       const L = from * 2, R = L + 1;
