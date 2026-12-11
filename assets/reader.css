@@ -184,6 +184,12 @@ div.seg.cur{background:var(--hl)}
   /* 上下排版 */
   body.lay-top{--vh:clamp(220px,40vh,560px)}
   body.lay-top.v-small{--vh:200px}
+  /* 12/11 使用者要求：上下排版開翻頁模式時，影片自動矮一點，讓每一頁文字剛好放進畫面、不用再拉捲軸（螢幕越矮影片越小，至少 160px） */
+  body.lay-top.pg-on:not(.calmode){--vh:clamp(160px,calc(100vh - 560px),clamp(220px,40vh,560px))}
+  body.lay-top.pg-on.v-small:not(.calmode){--vh:min(200px,clamp(160px,calc(100vh - 560px),clamp(220px,40vh,560px)))}
+  /* 12/11 使用者要求：電腦、平板橫放的上下排版也能「收起影片／顯示影片」（跟手機一樣：影片捲上去，時間軸和按鈕留在最上面） */
+  body.lay-top .tlb{display:inline-flex}
+  body.lay-top.v-hide .side{top:calc(-1 * var(--vidh,0px))}
   body.lay-top .wrap{display:block;max-width:none;padding:0 max(2vw,16px) 64px}
   body.lay-top .side{position:sticky;top:0;max-height:none;overflow:visible;margin:0 calc(-1 * max(2vw,16px));padding:0 max(2vw,16px) 8px;border-bottom:1px solid var(--line);background:var(--bg)}
   body.lay-top .vid{aspect-ratio:auto;height:var(--vh);border-radius:0;margin:0 calc(-1 * max(2vw,16px));transition:height .25s ease}

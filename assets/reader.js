@@ -205,7 +205,7 @@ const vidH = () => { const v = document.querySelector('.vid'); return v ? v.offs
 const LAND = '(max-width:899px) and (orientation:landscape) and (max-height:540px)';
 const sideBy = () => !phoneW() || matchMedia(LAND).matches;
 const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains('lay-top'))) ? 0
-  : side.getBoundingClientRect().height - (phoneW() && document.body.classList.contains('v-hide') ? vidH() : 0);
+  : side.getBoundingClientRect().height - (document.body.classList.contains('v-hide') ? vidH() : 0);
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
 /* 影片播放時：反白＋畫面跟著走／只反白／不反白（記在這台裝置上） */
@@ -1306,14 +1306,18 @@ window.onYouTubeIframeAPIReady = () => {
   const dropPool = () => { clearTimeout(poolT); if (pool) { if (pool.A) pool.A.remove(); pool.leaf.remove(); } pool = null; };
   const layout = () => {
     const { fs, lh, ff } = metrics();
-    P = Math.round(Math.max(14, Math.min(34, fs * 1.15))); G = 2 * P;
+    P = Math.round(Math.max(14, Math.min(34, fs * 1.15)));
+    { const r0 = innerHeight - stick() - 8 - (ft.offsetHeight || 48) - 10; if (r0 - 2 * P < lh * 6) P = Math.max(8, Math.min(P, Math.floor((r0 - lh * 4) / 2))); }
+    G = 2 * P;
     bk.style.setProperty('--bkp', P + 'px');
     const inner = Math.max(120, bk.clientWidth - 2 * P);
     per = inner >= 2 * 16 * fs + G ? 2 : 1;                       /* 每頁至少放得下約 16 個字才兩頁攤開 */
     pw = per === 2 ? Math.floor((inner - G) / 2) : Math.floor(inner);
     IW = per * pw + (per - 1) * G; step = IW + G;
-    const ftH = ft.offsetHeight || 48, avail = innerHeight - stick() - 8 - 2 * P - ftH - 10;
-    H = Math.max(Math.ceil(lh * 5), Math.floor(avail / lh) * lh + 1);   /* 高度剛好是整數行 */
+    /* 12/11 使用者要求：每一頁都要整頁放進畫面，不用再拉捲軸——畫面很矮時先縮小書頁留白，行數最少 3 行 */
+    const ftH = ft.offsetHeight || 48, room = innerHeight - stick() - 8 - ftH - 10;
+    const avail = room - 2 * P;
+    H = Math.max(Math.ceil(lh * 3), Math.floor(avail / lh) * lh + 1);   /* 高度剛好是整數行 */
     bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--iw', IW + 'px'); bk.style.setProperty('--bh', H + 'px'); bk.style.setProperty('--g', G + 'px');
     bk.classList.toggle('two', per === 2);
     const b0 = body.getBoundingClientRect(), last = segs.length ? segs[segs.length - 1] : body.lastElementChild;
