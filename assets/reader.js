@@ -1552,7 +1552,7 @@ window.onYouTubeIframeAPIReady = () => {
     const k = c.dataset.p, was = pageOn; pclose();
     if (k === 'off') pageOn = false; else { pageOn = true; pp = +k; store.set('xj-pp', k); }
     store.set('xj-page', pageOn ? '1' : '0'); show(); sync(); if (on) relayout();
-    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。要點句子跳影片，請改回「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
+    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。點書頁正中間可以收起或叫出工具列。要點句子跳影片，請改回「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
   };
   addEventListener('scroll', () => { if (!pm.hidden) pclose(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pm.hidden) { pclose(); b.focus(); } });

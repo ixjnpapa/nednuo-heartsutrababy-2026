@@ -551,7 +551,7 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(orientation:landscape) and (max-height:540px){
   .side{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
   .side>*{flex:1 0 100%;min-width:0}
-  .side>.tl{flex:1 1 260px}
+  .side>.tl{flex:1 1 220px}
   .tl #vhb{font-size:0;gap:0;width:40px;min-width:40px;padding:0;justify-content:center}
   .tl #vhb svg{width:18px;height:18px}
   .bar{gap:5px}
@@ -562,6 +562,9 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:22px;height:22px}
   .bar>#fzb .fz-ic{font-size:19px}.bar>#ffb .ff-ic{font-size:21px}.bar>#rateb{font-size:15px}
   .bar>#calb{min-height:40px;height:40px}
+  /* 翻頁模式：影片再矮一點，書頁才放得下更多行 */
+  body.pg-on:not(.calmode):not(.novid) .vid{height:min(56.25vw,24vh)}
+  body.pg-on:not(.calmode):not(.novid) .vid iframe,body.pg-on:not(.calmode):not(.novid) .vid #yt{width:min(100%,calc(min(56.25vw,24vh) * 16 / 9))}
 }
 /* 12/11 使用者要求：像電子書——進度列旁的小鍵可以收起影片和工具列，整個畫面只留文字；
    要用工具時點最上面中間的小鍵（翻頁時也可以點書頁正中間）就會再出現。每台裝置都一樣，校對模式不受影響 */
