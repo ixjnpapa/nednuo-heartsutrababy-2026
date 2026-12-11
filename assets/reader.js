@@ -1096,7 +1096,7 @@ function topSeg() {
 }
 /* 換字級、行距、字型、欄寬時，原本在看的那一句留在畫面同一個位置，不會跳走 */
 function keepPlace(fn) {
-  if (book && book.active()) { const b = book.first(); fn(); book.relayout(b); return; }
+  if (book && book.active()) { fn(); book.relayout(); return; }   /* 翻頁時記號是這一頁的第一個字，換排版後回到有這個字的那一頁 */
   const a = scrollY > 40 ? topSeg() : null, y0 = a ? a.el.getBoundingClientRect().top : 0;
   fn();
   if (!a) return;
