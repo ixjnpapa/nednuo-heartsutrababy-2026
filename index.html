@@ -35,18 +35,15 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <style>
 .hero{--lh:clamp(54px,14vw,120px);--lh2:clamp(62px,17vw,136px);--px:max(4vw,16px);position:relative;overflow:hidden;color:#fff8e7;background:radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(14px,3vw,36px) max(4vw,16px) clamp(14px,2vw,24px)}
 .hero-in{position:relative;max-width:1100px;margin:0 auto;text-align:center}
-/* 12/11 使用者要求：只要兩排完整的蓮花——第一排在「心經講記」左右兩邊（牌匾後面不放），第二排在主講者那兩行後面；搜尋欄不放背景圖。
+/* 12/11 使用者要求：「心經講記」牌匾兩旁和後面都不放蓮花；只在主講者那一行後面放一排完整的蓮花，字放在蓮花正中間；搜尋欄不放背景圖。
    space＝只排得下幾朵完整的就排幾朵，不會切掉半朵 */
 .hrow1{display:flex;align-items:center;justify-content:center;gap:8px}
-.hrow1 .hl{flex:1 1 0;min-width:calc(var(--lh) * 112 / 67);height:var(--lh);background:var(--lotus1) center/auto 100% space no-repeat}
-.hrow1 .hl:first-child{background-position:right center}.hrow1 .hl:last-child{background-position:left center}
-/* 12/11：蓮花放大；「南天台…主講」放在第二排蓮花的正中間，「影片與逐字稿同步」移到蓮花下面，不碰到蓮花 */
+/* 12/11：蓮花放大；「南天台…主講」放在蓮花的正中間；「影片與逐字稿同步」移到下方「系列」右邊 */
 .hrow2{display:flex;align-items:center;justify-content:center;min-height:var(--lh2);margin:6px calc(-1 * var(--px)) 0;padding:0 var(--px);background:var(--lotus1) center/auto var(--lh2) space no-repeat}
-.hpanel{display:inline-block;flex:none;position:relative;margin:0;font-size:clamp(28px,calc((100vw - 2 * var(--px) - 3.35 * var(--lh) - 16px) / 5.5),74px);line-height:1.15;letter-spacing:.1em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .45em .3em .55em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+.hpanel{display:inline-block;flex:none;position:relative;margin:0;font-size:clamp(30px,8.4vw,64px);line-height:1.15;letter-spacing:.1em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .45em .3em .55em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
 .kicker{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.lead{margin:8px 0 0;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
 /* 12/11 使用者要求：搜尋欄背後單純的底色（黑底時就是黑色），不放藍色和蓮花；「搜尋範圍」做成搜尋欄裡的按鈕；搜尋欄可列出最近七筆搜尋紀錄 */
 .sband{padding:18px max(4vw,16px) 0}
 .htools{max-width:640px;margin:0 auto}
@@ -84,12 +81,11 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
-  <div class="hrow1"><span class="hl" aria-hidden="true"></span><h1 class="hpanel">心經講記</h1><span class="hl" aria-hidden="true"></span></div>
+  <div class="hrow1"><h1 class="hpanel">心經講記</h1></div>
   <div class="hero-in">
     <div class="hrow2">
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
     </div>
-    <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡</p>
   </div>
 </header>
 <div class="sband">
@@ -245,7 +241,11 @@ body.searching .results{margin-top:22px}
 
 <style>
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
-.sec-h h2{margin:0;font-size:28px}
+.sec-h h2{margin:0;font-size:28px;flex:none}
+/* 12/11 使用者要求：「影片與逐字稿同步」從藍色橫幅移到「系列」右邊，分兩行、不用破折號 */
+.sec-ttl{display:flex;align-items:center;gap:14px;min-width:0}
+.tagl{display:flex;flex-direction:column;margin:0;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--gold) 70%,transparent);font-size:15px;line-height:1.5;color:var(--mute);letter-spacing:.04em}
+.sec-tools{margin-left:auto}
 .sec-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
 .only{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:15px;color:var(--mute);min-height:44px;cursor:pointer}
 .only input{width:20px;height:20px;accent-color:var(--maroon)}
@@ -296,7 +296,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><h2 id="sh">系列</h2><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
+    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p></div><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
