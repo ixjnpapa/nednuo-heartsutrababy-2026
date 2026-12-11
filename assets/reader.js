@@ -1105,7 +1105,9 @@ function keepPlace(fn) {
 const toastEl = document.createElement('div'); toastEl.className = 'rtoast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status');
 document.body.appendChild(toastEl);
 let toastT = 0;
-function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
+function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false;
+  { const f = document.body.classList.contains('bk-on') && document.querySelector('.bk-ft'), r = f && f.getBoundingClientRect(); toastEl.style.bottom = r && r.height && r.top < innerHeight ? Math.max(18, innerHeight - r.top + 10) + 'px' : ''; }  /* 翻頁模式時提示放在翻頁鍵上方，不擋住鍵 */
+  clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
 toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toastEl.hidden = true; clearTimeout(toastT); } });
 
 /* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
@@ -1293,13 +1295,18 @@ window.onYouTubeIframeAPIReady = () => {
   const vp = document.createElement('div'); vp.className = 'bk-vp';
   const ft = document.createElement('div'); ft.className = 'bk-ft';
   /* 12/11 使用者要求：「上一卷」在上一頁鍵的左邊、「下一卷」在下一頁鍵的右邊，分開放在兩端免得誤按；加「回到第1頁」圖示鍵 */
-  const FIRST = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M19 6l-6 6 6 6"/><path d="M14 6l-6 6 6 6"/></svg>';
-  const DL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l-6 6 6 6"/><path d="M18 6l-6 6 6 6"/></svg>';
-  const DR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg>';
-  ft.innerHTML = `<a class="btn bk-vol bk-pvol" style="visibility:hidden">${DL}<span>上一卷</span></a>`
-    + `<span class="bk-mid"><button type="button" class="btn bk-first" aria-label="回到第 1 頁" title="回到第 1 頁">${FIRST}</button><button type="button" class="btn bk-pv" aria-label="上一頁">‹</button><span class="bk-n" aria-live="polite"></span><button type="button" class="btn bk-nx" aria-label="下一頁">›</button></span>`
-    + `<a class="btn bk-vol bk-nvol" style="visibility:hidden"><span>下一卷</span>${DR}</a>`;
-  const pv = ft.querySelector('.bk-pv'), nx = ft.querySelector('.bk-nx'), num = ft.querySelector('.bk-n'), fb = ft.querySelector('.bk-first');
+  /* 12/11 使用者要求：六個圖示鍵，由左至右：上一卷、至首頁、上一頁、（頁碼）、下一頁、至末頁、下一卷；卷的鍵放在最兩邊，跟翻頁鍵隔開，免得按錯 */
+  const SV = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I_PVOL = SV('<path d="M19 4.5v7a3.5 3.5 0 0 1-3.5 3.5H6"/><path d="M10 11l-4 4 4 4"/>');
+  const I_NVOL = SV('<path d="M5 4.5v7A3.5 3.5 0 0 0 8.5 15H18"/><path d="M14 11l4 4-4 4"/>');
+  const I_FIRST = SV('<path d="M5.5 5v14"/><path d="M19 12H9.5"/><path d="M13.5 7.5L9 12l4.5 4.5"/>');
+  const I_LAST = SV('<path d="M18.5 5v14"/><path d="M5 12h9.5"/><path d="M10.5 7.5L15 12l-4.5 4.5"/>');
+  const I_PV = SV('<path d="M19 12H5.5"/><path d="M10.5 7L5.5 12l5 5"/>');
+  const I_NX = SV('<path d="M5 12h13.5"/><path d="M13.5 7l5 5-5 5"/>');
+  ft.innerHTML = `<a class="btn bk-vol bk-pvol" style="visibility:hidden" aria-label="上一卷" title="上一卷">${I_PVOL}</a>`
+    + `<span class="bk-mid"><button type="button" class="btn bk-first" aria-label="至首頁（第 1 頁）" title="至首頁（第 1 頁）">${I_FIRST}</button><button type="button" class="btn bk-pv" aria-label="上一頁" title="上一頁">${I_PV}</button><span class="bk-n" aria-live="polite"></span><button type="button" class="btn bk-nx" aria-label="下一頁" title="下一頁">${I_NX}</button><button type="button" class="btn bk-last" aria-label="至末頁" title="至末頁">${I_LAST}</button></span>`
+    + `<a class="btn bk-vol bk-nvol" style="visibility:hidden" aria-label="下一卷" title="下一卷">${I_NVOL}</a>`;
+  const pv = ft.querySelector('.bk-pv'), nx = ft.querySelector('.bk-nx'), num = ft.querySelector('.bk-n'), fb = ft.querySelector('.bk-first'), lb2 = ft.querySelector('.bk-last');
   const pvol = ft.querySelector('.bk-pvol'), nvol = ft.querySelector('.bk-nvol');
   onVols = () => {
     for (const [el, v, lab] of [[pvol, prevVol, '上一卷'], [nvol, nextVol, '下一卷']]) {
@@ -1327,7 +1334,7 @@ window.onYouTubeIframeAPIReady = () => {
     body.style.transform = `translate3d(${-s * step}px,0,0)`;
     const a = s * per + 1, z = Math.min(cols, a + per - 1);
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
-    pv.disabled = s <= 0; fb.disabled = s <= 0; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
+    pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
@@ -1418,7 +1425,7 @@ window.onYouTubeIframeAPIReady = () => {
     if (!on) return; lastUser = Date.now();
     if (d > 0 && s >= spreads - 1) {             /* 最後一頁再往後：提醒用右下角的「下一卷」 */
       if (nextVol) { nvol.classList.remove('pulse'); void nvol.offsetWidth; nvol.classList.add('pulse'); }
-      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 6000);
+      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」鍵。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 6000);
       return;
     }
     if (d < 0 && s <= 0) { align(); return; }
@@ -1482,13 +1489,15 @@ window.onYouTubeIframeAPIReady = () => {
   };
   addEventListener('scroll', () => { if (!pm.hidden) pclose(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pm.hidden) { pclose(); b.focus(); } });
-  /* 回到第 1 頁；按錯了可以從提示回到剛才那頁 */
-  fb.onclick = () => {
-    if (!on || s <= 0) return; lastUser = Date.now();
-    const a = first(), from = s * per + 1; go(0, 'fade');
-    toast(`<span>已回到第 1 頁</span><button type="button" class="rt-x" id="bkback">回到第 ${from} 頁</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 8000);
+  /* 至首頁／至末頁；按錯了可以從提示回到剛才那頁 */
+  const jump = (n, msg) => {
+    if (!on) return; n = Math.max(0, Math.min(spreads - 1, n)); if (n === s) return; lastUser = Date.now();
+    const a = first(), from = s * per + 1; go(n, 'fade');
+    toast(`<span>${msg}</span><button type="button" class="rt-x" id="bkback">回到第 ${from} 頁</button><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>`, 8000);
     $('bkback').onclick = () => { toastEl.hidden = true; lastUser = Date.now(); if (a && on) go(Math.floor(colOf(a.el) / per), 'fade'); };
   };
+  fb.onclick = () => jump(0, '已到第 1 頁');
+  lb2.onclick = () => jump(spreads - 1, '已到最後一頁');
   pv.onclick = () => turn(-1); nx.onclick = () => turn(1);
   let swT = 0;
   txt.addEventListener('click', e => {

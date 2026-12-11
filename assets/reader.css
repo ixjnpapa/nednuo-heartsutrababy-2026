@@ -428,27 +428,29 @@ html:is([data-theme="black"],[data-theme="gray"]) .book.two::after{background:li
 .bk-leaf.bwd .bk-back::after{background:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,0) 22%)}
 .bk-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;color:var(--mute);font-size:15px}
 .bk-mid{display:flex;align-items:center;justify-content:center;gap:14px;min-width:0}
-.bk-ft .btn{width:46px;height:36px;padding:0;font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.bk-ft .btn{width:44px;height:38px;padding:0;font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.bk-ft .btn svg{width:22px;height:22px;flex:none}
 .bk-ft .btn:disabled{opacity:.35}
 .bk-ft .bk-nx.end{color:var(--acc)}
+.bk-mid{gap:10px}
 /* 12/11 使用者要求：「上一卷」「下一卷」放在翻頁鍵兩端（離 ‹ › 遠一點免得誤按）；「回到第1頁」用圖示 */
-.bk-ft .bk-vol{width:auto;height:36px;padding:0 12px;gap:4px;font-size:15px;white-space:nowrap;text-decoration:none;color:var(--ink);flex:none}
+.bk-ft .bk-vol{text-decoration:none;color:var(--ink);flex:none}
 .bk-ft .bk-vol svg{flex:none}
-.bk-ft .bk-first{width:40px}
-.bk-ft .bk-first svg{width:20px;height:20px}
 .bk-n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .bk-ft .bk-vol.pulse{animation:bkpulse 1.6s ease-out}
 @keyframes bkpulse{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 35%,transparent);border-color:var(--acc);color:var(--acc)}}
 @media(max-width:480px){
   .bk-ft{gap:6px}.bk-mid{gap:6px}
-  .bk-ft .bk-mid .btn{width:36px}
-  .bk-ft .bk-vol{padding:0 7px;font-size:14px;gap:1px}
-  .bk-ft .bk-vol svg{width:13px;height:13px}
+  .bk-ft .btn{width:36px}
+  .bk-ft .btn svg{width:20px;height:20px}
   .bk-n{font-size:13px}
 }
 /* 翻頁時下面那排「上一卷／下一卷」已經在翻頁鍵兩旁，就不再重複 */
 body.bk-on .vnav{display:none}
 .bk-n{min-width:8.5em;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+/* 手機：卷的鍵和翻頁鍵之間至少留 10px 空隙，頁碼不佔太寬 */
+@media(max-width:480px){.bk-ft{gap:10px}.bk-n{min-width:5.2em;letter-spacing:0}}
+@media(max-width:380px){.bk-ft .bk-mid .btn{width:32px}.bk-mid{gap:4px}}
 body.bk-on .txt>.est{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){.bk-leaf{display:none}}
 
