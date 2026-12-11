@@ -551,7 +551,7 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(orientation:landscape) and (max-height:540px){
   .side{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
   .side>*{flex:1 0 100%;min-width:0}
-  .side>.tl{flex:1 1 190px}
+  .side>.tl{flex:999 1 190px}
   .tl .now.now-tl{font-size:14px}
   /* 兩邊留白縮小（有瀏海的手機照瀏海留），進度列才夠長 */
   .wrap{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
