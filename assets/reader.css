@@ -551,7 +551,10 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(orientation:landscape) and (max-height:540px){
   .side{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
   .side>*{flex:1 0 100%;min-width:0}
-  .side>.tl{flex:1 1 220px}
+  .side>.tl{flex:1 1 240px}
+  /* 兩邊留白縮小（有瀏海的手機照瀏海留），進度列才夠長 */
+  .wrap{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .side{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left),env(safe-area-inset-right)));padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
   .tl #vhb{font-size:0;gap:0;width:40px;min-width:40px;padding:0;justify-content:center}
   .tl #vhb svg{width:18px;height:18px}
   .bar{gap:5px}
