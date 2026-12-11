@@ -204,9 +204,7 @@ body.calmode .seg.edt{text-decoration:underline dotted var(--acc);text-decoratio
 .homeb{justify-content:center}
 .homeb svg{width:24px;height:24px;flex:none}
 @media(max-width:500px){.ed-row{gap:5px}.ed-row .btn.sm{padding:0 7px;min-width:40px}}
-@media(max-width:430px){.now .tot{display:none}.bar{gap:5px}.bar .btn{padding:0 10px}.homeb{padding:0 10px}
-  /* 手機一排放下：目錄、時間、全螢幕、字級、行距、字型、底色 */
-  .bar>.btn,.bar>.homeb{min-width:40px;min-height:40px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#fzb,.bar>#fsb{padding:0;width:40px}.bar .stp .btn{min-width:32px;min-height:40px;padding:0 6px}}
+@media(max-width:430px){.bar .stp .btn{min-width:32px;min-height:40px;padding:0 6px}}
 
 /* 底色：自動（跟著手機）／白底／藍底／黑底。只換閱讀區，上方藍色蓮花橫幅不變 */
 html[data-theme="light"]{color-scheme:light}
@@ -241,7 +239,6 @@ html[data-theme="sepia"] body.home{background:#efe5cf}
 .lhm .lh-n{display:inline-block;min-width:1.2em;font-size:19px;font-variant-numeric:tabular-nums}
 .lhm small{color:var(--mute);font-size:13px}
 .thm-tip{margin:6px 10px 4px;font-size:13px;line-height:1.5;color:var(--mute)}
-@media(max-width:460px){.now .tot{display:none}}
 
 /* 沒有影片的場次：影片框改成一行說明 */
 body.novid .vid,body.novid.lay-top .vid{aspect-ratio:auto;height:auto;background:var(--tint);border-radius:10px;margin:0 0 4px}
@@ -363,7 +360,6 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 .thm{max-height:calc(100dvh - 16px);overflow:auto}
 /* 手機：時間在進度條右邊，跟著捲動鈕在工具列（靠右、緊貼 A＋） */
 .now.now-tl{margin:0;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:899px){.bar>#fsb{margin-left:auto}.bar>#fsb[hidden]~.flb-bar{margin-left:auto}}
 .bar>.flb-bar{min-height:40px}
 .bar>.flb-bar.ico span{display:none}
 
@@ -397,7 +393,6 @@ body.calmode #rateb,body.novid #rateb{display:none}
 .thm .rt-g button{justify-content:center;min-height:42px;padding:0 6px;border:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}
 .thm .rt-g button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
 @media(min-width:900px){body:not(.lay-top) .side .bar>#rateb{flex:none;min-width:48px;padding:0 8px}}
-@media(max-width:430px){.bar>#rateb{min-width:40px;padding:0 5px;font-size:15px}}
 /* 卷末：上一卷／目錄／下一卷 */
 .vnav{margin:44px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-size:17px}
 .vn-h{margin:0 0 12px;text-align:center;color:var(--mute);font-size:15px}
@@ -411,5 +406,25 @@ body.calmode #rateb,body.novid #rateb{display:none}
 a.vn:hover{background:color-mix(in srgb,var(--hl) 40%,var(--tint))}
 a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* 手機窄螢幕（375 左右）：多了速度鍵也要一排放下，按鍵略縮、間距略小 */
-@media(max-width:400px){.bar{gap:4px}.bar>.btn,.bar>.homeb{min-width:38px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#fzb,.bar>#fsb{width:38px}.bar>#rateb{min-width:38px;padding:0 4px;font-size:14px}}
-@media(max-width:360px){.bar>.btn,.bar>.homeb{min-width:34px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#fzb,.bar>#fsb{width:34px}.bar>#rateb{min-width:34px}}
+
+/* 手機、平板直式工具列（使用者 12/11）：每顆鍵一樣大的方塊、間距一樣，圖示放大且大小一致；
+   一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
+@media(max-width:899px){
+  .bar{gap:6px;flex-wrap:nowrap}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#rateb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>#fsb[hidden]{display:none}
+  .bar>#calb{flex:none;margin-left:auto}
+  .bar>.flb-bar span{display:none}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#thb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
+  .bar>#fzb .fz-ic{font-size:clamp(17px,5.2vw,23px)}
+  .bar>#ffb .ff-ic{font-size:clamp(19px,5.8vw,25px)}
+  .bar>#rateb{font-size:clamp(14px,4.3vw,18px)}
+  .bar>#rateb .rt-m{width:12px;height:12px;margin-left:1px}
+  /* 進度列：時間顯示「目前 / 總長」，和「收起影片」鍵同高 */
+  .tl{gap:8px}
+  .now.now-tl{font-size:15px}
+  .now.now-tl .tot{color:var(--mute)}
+  .tlb{min-height:40px;border-radius:12px;padding:0 10px}
+}
+@media(max-width:400px){.bar{gap:5px}.tl{gap:6px}.now.now-tl{font-size:14px}.tlb{padding:0 8px;font-size:14px}}
+@media(max-width:360px){.tlb span,.tlb .lbl{font-size:13px}}
