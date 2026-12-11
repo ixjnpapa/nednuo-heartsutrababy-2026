@@ -174,7 +174,7 @@ div.seg.cur{background:var(--hl)}
   body:not(.lay-top) .side .bar>*{flex:1 1 auto;padding-inline:9px}
   body:not(.lay-top) .side .bar .now{margin-right:0;padding:0 4px;text-align:center;white-space:nowrap}
   body:not(.lay-top) .side .bar.has-cal>#thb,body:not(.lay-top) .side .bar.has-cal>#fsb{flex:none;width:44px;padding:0}
-  body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#ffb,body:not(.lay-top) .side .bar>#fzb{flex:none;width:44px;padding:0}
+  body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#ffb,body:not(.lay-top) .side .bar>#fzb,body:not(.lay-top) .side .bar>#twb{flex:none;width:44px;padding:0}
   body:not(.lay-top) .side .bar>#nextb{flex-grow:3}
   /* 像排版的「左右對齊」：塞滿的排撐到兩邊，最後一排照原本大小靠左 */
   body:not(.lay-top) .side .bar::after{content:'';flex:999 1 0;height:0;margin-left:-6px}
@@ -412,11 +412,11 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
 @media(max-width:899px){
   .bar{gap:6px;flex-wrap:nowrap}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#rateb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
   .bar>#calb{flex:none;margin-left:auto}
   .bar>.flb-bar span{display:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#thb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
   .bar>#fzb .fz-ic{font-size:clamp(17px,5.2vw,23px)}
   .bar>#ffb .ff-ic{font-size:clamp(19px,5.8vw,25px)}
   .bar>#rateb{font-size:clamp(14px,4.3vw,18px)}
@@ -429,3 +429,11 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 }
 @media(max-width:400px){.bar{gap:5px}.tl{gap:6px}.now.now-tl{font-size:14px}.tlb{padding:0 8px;font-size:14px}}
 @media(max-width:360px){.tlb span,.tlb .lbl{font-size:13px}}
+
+/* 文字欄寬（12/11）：手機直放（窄於 600px）不顯示；手機橫放、平板直放時文字欄置中、寬度照選的 */
+@media(max-width:599px){#twb{display:none!important}}
+@media(min-width:600px) and (max-width:899px){.txt{max-width:var(--twn,none);margin-inline:auto}}
+.twm{min-width:250px;max-width:300px}
+.twm .tw-n{flex:none;width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.twm .tw-bar{flex:none;display:block;height:6px;max-width:140px;min-width:14px;border-radius:3px;background:currentColor;opacity:.45}
+.twm small{font-size:14px;color:var(--mute)}

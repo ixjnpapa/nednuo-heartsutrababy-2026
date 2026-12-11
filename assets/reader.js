@@ -356,33 +356,60 @@ seek.addEventListener('change', () => {
   vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
   applyV();
 }
-/* ---------- 版面：左右／上下、影片大小、文字欄寬（電腦） ---------- */
+/* ---------- 版面：左右／上下、影片大小、文字欄寬 ---------- */
+/* 12/11 使用者要求：手機橫放、平板、電腦都能調文字欄寬，用「兩條直線＋雙箭頭＋三行字」的圖示鍵，按下去選寬度（手機直放不顯示） */
 {
-  const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800];
-  const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
+  const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800], FULL = 0;
+  const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
   const lb = mk('layb', 'wide-only', ''), cb = mk('colb', 'wide-only', '');
-  const wm = mk('twm', '', '窄', '文字欄變窄'), wp = mk('twp', '', '寬', '文字欄變寬');
-  const wl = document.createElement('span'); wl.className = 'fsl'; wl.id = 'twl';
-  /* 「窄 5 寬」綁成一組，不會被拆到兩行 */
-  const wg = document.createElement('span'); wg.className = 'stp wide-only'; wg.title = '文字欄寬'; wg.append(wm, wl, wp);
-  $('fsm').before(lb, cb, wg);
+  const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
+  const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
+  $('fsm').before(lb, cb, twb);
+  const wide = matchMedia('(min-width:900px)');
   const isTop = () => store.get('xj-layout') === 'top';
-  const key = () => isTop() ? 'xj-tw-top' : 'xj-tw-side';
-  const getTw = () => { const v = +store.get(key()); return TW.includes(v) ? v : (isTop() ? 1100 : 920); };
+  const key = () => !wide.matches ? 'xj-tw-n' : isTop() ? 'xj-tw-top' : 'xj-tw-side';
+  const dflt = () => !wide.matches ? FULL : isTop() ? 1100 : 920;
+  const getTw = () => { const r = store.get(key()); const v = r == null ? NaN : +r; return v === FULL || TW.includes(v) ? v : dflt(); };
+  /* 這個畫面文字欄最寬能到多少（超過的寬度選了也一樣，就不列出來） */
+  const room = () => {
+    const pad = 2 * Math.max(16, innerWidth * (wide.matches ? .02 : .04));
+    if (wide.matches && !isTop()) { const sd = document.querySelector('.side'); return innerWidth - pad - (sd ? sd.offsetWidth : 400) - 40; }
+    return innerWidth - pad;
+  };
   const apply = () => {
     const top = isTop(), small = store.get('xj-vsmall') === '1', tw = getTw();
     document.body.classList.toggle('lay-top', top); document.body.classList.toggle('v-small', small);
-    document.documentElement.style.setProperty('--tw', tw + 'px');
+    if (wide.matches) document.documentElement.style.setProperty('--tw', (tw === FULL ? 9999 : tw) + 'px');
+    else document.documentElement.style.removeProperty('--tw');
+    document.documentElement.style.setProperty('--twn', !wide.matches && tw !== FULL ? tw + 'px' : 'none');
     lb.textContent = top ? '左右排版' : '上下排版'; cb.textContent = small ? '放大影片' : '縮小影片';
-    const i = TW.indexOf(tw); wl.textContent = String(i + 1); wl.title = `文字欄寬 ${i + 1}／${TW.length}`;
-    wm.disabled = i <= 0; wp.disabled = i >= TW.length - 1;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
     if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
   };
   lb.onclick = () => { store.set('xj-layout', isTop() ? 'side' : 'top'); apply(); };
   cb.onclick = () => { store.set('xj-vsmall', store.get('xj-vsmall') === '1' ? '0' : '1'); apply(); };
-  wm.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.max(0, i - 1)]); keepPlace(apply); };
-  wp.onclick = () => { const i = TW.indexOf(getTw()); store.set(key(), TW[Math.min(TW.length - 1, i + 1)]); keepPlace(apply); };
+  const menu = document.createElement('div'); menu.className = 'thm twm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '文字欄寬');
+  document.body.appendChild(menu);
+  const build = () => {
+    const max = room(), opts = TW.filter(v => v < max - 20), cur0 = getTw(), d = dflt();
+    menu.innerHTML = '<p class="thm-tt">文字欄寬</p>' + opts.map((v, k) => `<button role="menuitemradio" data-w="${v}" aria-checked="${v === cur0}"><span class="tw-n">${k + 1}</span><i class="tw-bar" style="width:${Math.round(v / max * 100)}%"></i>${v === d ? '<small>（預設）</small>' : ''}</button>`).join('')
+      + `<button role="menuitemradio" data-w="0" aria-checked="${cur0 === FULL || (cur0 >= max - 20)}"><span class="tw-n">全</span><i class="tw-bar" style="width:100%"></i><small>填滿畫面${d === FULL ? '（預設）' : ''}</small></button>`
+      + '<p class="thm-tip">只調講記文字這一欄的寬度；記在這台裝置上（橫放和直放、左右和上下排版各記各的）。</p>';
+  };
+  const close = () => { menu.hidden = true; twb.setAttribute('aria-expanded', 'false'); };
+  twb.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    build(); menu.hidden = false; twb.setAttribute('aria-expanded', 'true');
+    const r = twb.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  };
+  menu.onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; store.set(key(), +b.dataset.w); keepPlace(apply); close(); };
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !twb.contains(e.target)) close(); });
+  addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); twb.focus(); } });
+  (wide.addEventListener ? wide.addEventListener('change', () => keepPlace(apply)) : wide.addListener(() => keepPlace(apply)));
   apply();
 }
 setInterval(() => {
@@ -920,6 +947,7 @@ function lhSet(n) { keepPlace(() => { lh = Math.max(1, Math.min(LH.length, n)); 
   const fb = document.createElement('button'); fb.className = 'btn ff-b'; fb.id = 'ffb'; fb.type = 'button'; fb.title = '字型'; fb.setAttribute('aria-label', '字型'); fb.setAttribute('aria-haspopup', 'true');
   fb.innerHTML = '<span class="ff-ic" aria-hidden="true">字</span>';
   ($('lhb') || $('fsp').closest('.stp')).after(fb);
+  if ($('twb')) fb.after($('twb'));       /* 文字欄寬鍵排在字型鍵後面 */
   const menu = document.createElement('div'); menu.className = 'thm ffm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '字型');
   menu.innerHTML = '<p class="thm-tt">字型</p>' + FONTS.map(f => `<button role="menuitemradio" data-f="${f[0]}"><span class="ff-n"${f[3] ? ` style='font-family:${f[3]}'` : ''}>${f[1]}</span><small>${f[2]}</small></button>`).join('') + '<p class="thm-tip">只換講記文字的字型；字型記在這台裝置上。</p>';
   document.body.appendChild(menu);
@@ -952,7 +980,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   dark.addEventListener ? dark.addEventListener('change', onDark) : dark.addListener(onDark);
   const tb = document.createElement('button'); tb.className = 'btn thm-b'; tb.id = 'thb'; tb.title = '底色'; tb.setAttribute('aria-label', '底色'); tb.setAttribute('aria-haspopup', 'true');
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-  ($('ffb') || $('lhb') || $('fsp').closest('.stp')).after(tb);
+  ($('twb') || $('ffb') || $('lhb') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
   menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。選「自動」會跟著手機的深色模式切換。看不清楚小字時，可以打開「字更清楚」。</p>';
   document.body.appendChild(menu);
