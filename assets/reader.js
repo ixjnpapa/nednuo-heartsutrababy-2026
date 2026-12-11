@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='116',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='117',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -378,7 +378,7 @@ seek.addEventListener('change', () => {
   vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0 && !(book && book.active() && !playing())) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
   applyV();
 }
-/* 12/11 使用者要求：像電子書——收起影片和工具列，整個畫面只留文字；要用時點最上面中間的小鍵（翻頁時也可點書頁正中間）再叫出來。
+/* 12/11 使用者要求：像電子書——收起影片和工具列，整個畫面只留文字；要用時點右上角的小鍵（翻頁時也可點書頁正中間）再叫出來。
    每台裝置、直放橫放都一樣；記在這台裝置上。校對模式時一律顯示工具列 */
 {
   const ib = $('immb'), hb = document.createElement('button');
@@ -390,10 +390,10 @@ seek.addEventListener('change', () => {
     document.body.classList.toggle('imm', on); hb.hidden = !on;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
   };
-  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v) setTimeout(() => { if (isImm()) toast('<span>已收起工具列。要用工具時，點最上面中間的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); }, 60); else setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
+  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v) setTimeout(() => { if (isImm()) toast('<span>已收起工具列。要用工具時，點右上角的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); }, 60); else setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
   window.__imm = setImm;
   ib.onclick = () => setImm(true);
-  hb.onclick = () => setImm(false);
+  hb.onclick = e => { e.preventDefault(); e.stopPropagation(); setImm(false); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && isImm() && !document.querySelector('.thm:not([hidden])')) setImm(false); });
   applyI();
 }
