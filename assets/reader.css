@@ -411,3 +411,6 @@ body.calmode #rateb,body.novid #rateb{display:none}
 .vn-none{visibility:hidden}
 a.vn:hover{background:color-mix(in srgb,var(--hl) 40%,var(--tint))}
 a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* 手機窄螢幕（375 左右）：多了速度鍵也要一排放下，按鍵略縮、間距略小 */
+@media(max-width:400px){.bar{gap:4px}.bar>.btn,.bar>.homeb{min-width:38px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#fzb,.bar>#fsb{width:38px}.bar>#rateb{min-width:38px;padding:0 4px;font-size:14px}}
+@media(max-width:360px){.bar>.btn,.bar>.homeb{min-width:34px}.bar>.homeb,.bar>#lhb,.bar>#ffb,.bar>#thb,.bar>#fzb,.bar>#fsb{width:34px}.bar>#rateb{min-width:34px}}
