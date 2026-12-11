@@ -677,9 +677,10 @@ body.fcs .txt .bk-face :is(p,.gl){transition:none}
 .ppb.on{background:var(--tint);border-color:var(--line)}
 @media(max-width:400px){.ppb{width:36px;height:36px;min-height:36px;min-width:0}}
 
-/* 12/11 使用者要求：書籤清單裡的筆記要醒目——金黃色字、和原句一樣大、前面一支小筆、左邊一條金線。
+/* 12/11 使用者要求：書籤清單裡的筆記要醒目——金黃色字、和原句一樣大、前面一支小筆。
+   12/11（第二次）使用者要求：拿掉左邊那條金線、只留小筆圖示，筆記字不要粗體（保留金黃色）。
    選單、首頁總表、系列卡片都同一個樣子；黑底、白底、護眼底都看得清楚 */
 :root{--note:light-dark(#8a5a00,#f0c862)}
 html[data-theme="sepia"]{--note:#7a4b00}
-.bm-nt{display:flex!important;align-items:flex-start;gap:7px;margin-top:5px;padding:2px 0 2px 9px!important;border-left:3px solid var(--note)!important;color:var(--note)!important;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.bm-nt{display:flex!important;align-items:flex-start;gap:7px;margin-top:5px;padding:2px 0!important;border-left:0!important;color:var(--note)!important;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
 .bm-nt::before{content:"";flex:none;width:1em;height:1em;margin-top:.25em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center/contain no-repeat}
