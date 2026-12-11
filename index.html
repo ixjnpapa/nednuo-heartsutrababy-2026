@@ -33,14 +33,15 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <body class="home">
 
 <style>
-.hero{--lh:clamp(54px,14vw,120px);--lh2:clamp(62px,17vw,136px);--px:max(4vw,16px);position:relative;overflow:hidden;color:#fff8e7;background:radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(14px,3vw,36px) max(4vw,16px) clamp(14px,2vw,24px)}
+.hero{--lh:clamp(54px,14vw,120px);--lh2:clamp(62px,17vw,136px);--px:max(4vw,16px);position:relative;overflow:hidden;color:#fff8e7;background:radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(14px,3vw,36px) max(4vw,16px)}
 .hero-in{position:relative;max-width:1100px;margin:0 auto;text-align:center}
-/* 12/11 使用者要求：「心經講記」牌匾兩旁和後面都不放蓮花；只在主講者那一行後面放一排完整的蓮花，字放在蓮花正中間；搜尋欄不放背景圖。
-   space＝只排得下幾朵完整的就排幾朵，不會切掉半朵 */
+/* 12/11（第二次）使用者要求：蓮花回到「心經講記」牌匾左右兩邊（完整的蓮花，牌匾後面不放）；「南天台…主講」那一行後面不放蓮花、再往上一點；
+   牌匾上方和主講那一行下方的藍色空白差不多一樣多。space＝只排得下幾朵完整的就排幾朵，不會切掉半朵 */
 .hrow1{display:flex;align-items:center;justify-content:center;gap:8px}
-/* 12/11：蓮花放大；「南天台…主講」放在蓮花的正中間；「影片與逐字稿同步」移到下方「系列」右邊 */
-.hrow2{display:flex;align-items:center;justify-content:center;min-height:var(--lh2);margin:6px calc(-1 * var(--px)) 0;padding:0 var(--px);background:var(--lotus1) center/auto var(--lh2) space no-repeat}
-.hpanel{display:inline-block;flex:none;position:relative;margin:0;font-size:clamp(30px,8.4vw,64px);line-height:1.15;letter-spacing:.1em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .45em .3em .55em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+.hrow1 .hl{flex:1 1 0;min-width:calc(var(--lh) * 112 / 67);height:var(--lh);background:var(--lotus1) center/auto 100% space no-repeat}
+.hrow1 .hl:first-child{background-position:right center}.hrow1 .hl:last-child{background-position:left center}
+.hrow2{display:flex;align-items:center;justify-content:center;margin:4px 0 0}
+.hpanel{display:inline-block;flex:none;position:relative;margin:0;font-size:clamp(28px,calc((100vw - 2 * var(--px) - 3.35 * var(--lh) - 16px) / 5.5),74px);line-height:1.15;letter-spacing:.1em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .45em .3em .55em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
 .kicker{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
@@ -81,7 +82,7 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
-  <div class="hrow1"><h1 class="hpanel">心經講記</h1></div>
+  <div class="hrow1"><span class="hl" aria-hidden="true"></span><h1 class="hpanel">心經講記</h1><span class="hl" aria-hidden="true"></span></div>
   <div class="hero-in">
     <div class="hrow2">
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
@@ -243,7 +244,9 @@ body.searching .results{margin-top:22px}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin:18px 0 14px}
 .sec-h h2{margin:0;font-size:28px;flex:none}
 /* 12/11 使用者要求：「影片與逐字稿同步」從藍色橫幅移到「系列」右邊，分兩行、不用破折號 */
-.sec-ttl{display:flex;align-items:center;gap:14px;min-width:0}
+.sec-ttl{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 100%}
+/* 12/11 使用者要求：底色鍵放在「系列」這一整行的最右邊 */
+.sec-ttl .sthm{margin-left:auto;flex:none}
 .tagl{display:flex;flex-direction:column;margin:0;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--gold) 70%,transparent);font-size:15px;line-height:1.5;color:var(--mute);letter-spacing:.04em}
 .sec-tools{margin-left:auto}
 .sec-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
@@ -261,6 +264,8 @@ body.searching .results{margin-top:22px}
 .card.soon .nm{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .card .mt{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--mute);margin-top:6px}
 .card .mt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.card .mt>span:not(.pbar){white-space:nowrap}
+.card .mt .calc{color:var(--gold)}.card .mt .calc b{color:inherit}
 .pbar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 60%,#fff))}
 .pill{font-family:var(--sans);font-size:13px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--mute);white-space:nowrap}
@@ -296,7 +301,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p></div><div class="sec-tools"><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><label class="only"><input type="checkbox" id="only"> 只顯示已上線的卷</label></div></div>
+    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div><div class="sec-tools"><label class="only"><input type="checkbox" id="showcal"> 顯示已校</label></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
@@ -342,7 +347,9 @@ if (last && pages.has(last.p)) {
 let seen = new Set(); try { seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); } catch (e) {}
 
 /* 系列卡片與卷數方格 */
-const onlyBox = $('only'); onlyBox.checked = store.get('xj-only') !== '0';
+/* 12/11 使用者要求：拿掉「只顯示已上線的卷」，改成「顯示已校」：預設不勾；勾了才顯示每個系列已校幾卷、哪幾卷已校。
+   方格一律只列已上線的卷（和原本預設一樣）。已校＝時間校對完成（和校對模式記錄的一樣）。 */
+const calBox = $('showcal'); calBox.checked = store.get('xj-showcal') === '1';
 let open = store.get('xj-open') || (last && pages.get(last.p)?.s.id) || (C.series.find(s => s.vols.length) || {}).id;
 /* 校對進度：網頁裡已寫入的校對點，加上這台裝置上還沒匯出的校對（取較多的那個） */
 function calib(v) {
@@ -353,18 +360,21 @@ function calib(v) {
 const vname = n => typeof n === 'number' ? `第${n}卷` : n;
 function tiles(s) {
   const have = new Map(s.vols.map(v => [v.n, v]));
-  const nums = onlyBox.checked && s.vols.length ? s.slots.filter(n => have.has(n)) : s.slots;
+  const nums = s.vols.length ? s.slots.filter(n => have.has(n)) : s.slots, showCal = calBox.checked;
   const hasNv = s.vols.some(v => v.nv);
+  const nvL = hasNv ? '<span><i class="nv"></i>無影片，只有文字稿</span>' : '';
   const legend = s.vols.length
-    ? `<div class="legend"><span><i class="done"></i>已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>未校對</span>${hasNv ? '<span><i class="nv"></i>無影片，只有文字稿</span>' : ''}</div>`
+    ? (showCal ? `<div class="legend"><span><i class="done"></i>已校對</span><span><i class="part"></i>校對中</span><span><i class="none"></i>未校對</span>${nvL}</div>` : nvL ? `<div class="legend">${nvL}</div>` : '')
     : `<div class="legend"><span>整理中，先列出全部 ${s.total} 卷，完成後會陸續上線。</span></div>`;
   return nums.map(n => {
     const v = have.get(n);
     if (!v) return `<span class="tile" aria-hidden="true">${n}</span>`;
     if (v.nv) return `<a class="${['tile', 'nv', ''].join(' ')}" href="${esc(v.p)}" title="沒有影片，只有文字稿" aria-label="${esc(s.name)} ${vname(n)}，沒有影片，只有文字稿${seen.has(v.p) ? '，看過' : ''}">${n}<small>無影片</small></a>`;
+    const lastC = last && last.p === v.p ? 'last' : '';
+    if (!showCal) return `<a class="${['tile', lastC].join(' ')}" href="${esc(v.p)}" aria-label="${esc(s.name)} ${vname(n)}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
     const f = calib(v), st = f >= .9 ? 'done' : f > 0 ? 'part' : 'none';
     const word = st === 'done' ? '已校對' : st === 'part' ? `校對中（${Math.round(f * 100)}%）` : '未校對';
-    const cls = ['tile', 'cal-' + st, '', last && last.p === v.p ? 'last' : ''].join(' ');
+    const cls = ['tile', 'cal-' + st, '', lastC].join(' ');
     return `<a class="${cls}" href="${esc(v.p)}"${st === 'part' ? ` style="--f:${f.toFixed(2)}"` : ''} title="${word}" aria-label="${esc(s.name)} ${vname(n)}，${word}${seen.has(v.p) ? '，看過' : ''}">${n}</a>`;
   }).join('') + legend;
 }
@@ -372,7 +382,8 @@ function render() {
   $('soon').hidden = true;
   $('grid').innerHTML = C.series.map(s => {
     const n = s.vols.length, isOpen = open === s.id, pct = Math.round(100 * n / (s.total || 1));
-    const meta = n ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span><span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>`
+    const nc = calBox.checked ? s.vols.filter(v => !v.nv && calib(v) >= .9).length : -1;
+    const meta = n ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span>${nc >= 0 ? `<span class="calc">已校 <b>${nc}</b> 卷</span>` : ''}<span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>`
                    : `<span class="pill">預告</span><span>共 ${s.total} 卷・整理中</span>`;
     const dt = s.slots.some(x => typeof x !== 'number');
     return `<article class="card${isOpen ? ' open' : ''}${n ? '' : ' soon'}" data-id="${esc(s.id)}">
@@ -391,7 +402,7 @@ $('grid').addEventListener('click', e => {
   const id = h.closest('.card').dataset.id; open = open === id ? '' : id; store.set('xj-open', open); render();
   if (open) { const c = document.querySelector(`.card[data-id="${CSS.escape(open)}"]`); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 });
-onlyBox.addEventListener('change', () => { store.set('xj-only', onlyBox.checked ? '1' : '0'); render(); });
+calBox.addEventListener('change', () => { store.set('xj-showcal', calBox.checked ? '1' : '0'); render(); });
 render();
 
 /* 全文搜尋：第一次輸入時才下載各系列的文字 */
