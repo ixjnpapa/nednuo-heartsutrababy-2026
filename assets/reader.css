@@ -551,13 +551,17 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(orientation:landscape) and (max-height:540px){
   .side{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
   .side>*{flex:1 0 100%;min-width:0}
-  .side>.tl{flex:1 1 300px}
+  .side>.tl{flex:1 1 260px}
+  .tl #vhb{font-size:0;gap:0;width:40px;min-width:40px;padding:0;justify-content:center}
+  .tl #vhb svg{width:18px;height:18px}
+  .bar{gap:5px}
   .side>.bar{flex:0 1 auto;padding-top:6px}
   .vid{aspect-ratio:auto;height:min(56.25vw,34vh)}
   .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(56.25vw,34vh) * 16 / 9));transform:translateX(-50%)}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:0 0 44px;width:44px;height:44px;max-width:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:24px;height:24px}
-  .bar>#fzb .fz-ic{font-size:20px}.bar>#ffb .ff-ic{font-size:22px}.bar>#rateb{font-size:16px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:0 0 40px;width:40px;height:40px;max-width:none}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:22px;height:22px}
+  .bar>#fzb .fz-ic{font-size:19px}.bar>#ffb .ff-ic{font-size:21px}.bar>#rateb{font-size:15px}
+  .bar>#calb{min-height:40px;height:40px}
 }
 /* 12/11 使用者要求：像電子書——進度列旁的小鍵可以收起影片和工具列，整個畫面只留文字；
    要用工具時點最上面中間的小鍵（翻頁時也可以點書頁正中間）就會再出現。每台裝置都一樣，校對模式不受影響 */
