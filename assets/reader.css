@@ -644,7 +644,10 @@ body.fcs .txt p{transition:opacity .4s}
 }
 
 /* 12/11 使用者要求：提示文字不要被「…」切掉，整句換行顯示（最多三行） */
-.rtoast span{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+/* 12/11 使用者要求：小螢幕也要看得到提示的每一個字——不再限三行；放不下時按鍵換到下一行；整個提示框不超出螢幕，真的太長可以在框裡捲動 */
+.rtoast{flex-wrap:wrap;justify-content:flex-end;row-gap:6px;max-height:var(--tmax,calc(100vh - 32px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.rtoast span{white-space:normal;overflow:visible;text-overflow:clip;display:block;overflow-wrap:anywhere;flex:1 1 12em;min-width:0;padding-block:4px}
 @media(max-width:899px),(max-height:540px){.rtoast{font-size:15px;width:max-content;max-width:calc(100vw - 24px)}}
+@media(max-width:899px){.rtoast span{flex-basis:calc(100% - 52px)}}
 /* 12/11：較窄的手機橫放時，進度列只顯示目前時間，讓進度條夠長好拖 */
 @media(orientation:landscape) and (max-height:540px) and (max-width:899px){.tl .now .tot{display:none}}
