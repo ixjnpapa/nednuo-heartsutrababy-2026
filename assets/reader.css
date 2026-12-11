@@ -651,3 +651,9 @@ body.fcs .txt p{transition:opacity .4s}
 @media(max-width:899px){.rtoast span{flex-basis:calc(100% - 52px)}}
 /* 12/11：較窄的手機橫放時，進度列只顯示目前時間，讓進度條夠長好拖 */
 @media(orientation:landscape) and (max-height:540px) and (max-width:899px){.tl .now .tot{display:none}}
+/* 12/11：較窄的手機（480px 以下）七個翻頁鍵加頁碼原本擠不下、會疊在一起——改成平均分配寬度（最寬 44px），頁碼字小一點，全部排得下也不重疊 */
+@media(max-width:480px){
+  .bk-ft{gap:4px}.bk-mid{gap:3px;flex:1 1 auto;justify-content:space-between}
+  .bk-ft .btn{min-width:0;flex:1 1 0;max-width:44px;width:auto;height:40px}
+  .bk-n{min-width:0;flex:none;font-size:12.5px;letter-spacing:0;padding:0 2px}
+}
