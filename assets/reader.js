@@ -199,12 +199,13 @@ function idxAt(t) { let lo = 0, hi = N - 1, r = 0; while (lo <= hi) { const m = 
 
 /* ---------- follow & highlight ---------- */
 const side = $('side');
-const phoneW = () => !matchMedia('(min-width:900px)').matches;
+/* 12/11 使用者要求：手機橫放和直放一樣——寬 900px 以上但很矮（高度 540px 以下，例如大手機橫放）也算手機版面 */
+const WIDE = '(min-width:900px) and (min-height:541px)';
+const phoneW = () => !matchMedia(WIDE).matches;
 const vidH = () => { const v = document.querySelector('.vid'); return v ? v.offsetHeight : 0; };
-/* 手機橫放（高度很矮）：影片不固定在上方，文字稿用整個寬度 */
-const LAND = '(max-width:899px) and (orientation:landscape) and (max-height:540px)';
-const sideBy = () => !phoneW() || matchMedia(LAND).matches;
-const stick = () => (sideBy() && (phoneW() || !document.body.classList.contains('lay-top'))) ? 0
+/* 電子書模式（收起工具列）時，上面沒有東西擋住文字 */
+const isImm = () => document.body.classList.contains('imm') && !document.body.classList.contains('calmode');
+const stick = () => (isImm() || (!phoneW() && !document.body.classList.contains('lay-top'))) ? 0
   : side.getBoundingClientRect().height - (document.body.classList.contains('v-hide') ? vidH() : 0);
 const sideRO = new ResizeObserver(() => document.documentElement.style.setProperty('--stick', stick() + 'px'));
 sideRO.observe(side);
@@ -265,7 +266,7 @@ const playing = () => ready && player.getPlayerState && player.getPlayerState() 
 const nowT = () => ready && player.getCurrentTime ? player.getCurrentTime() : 0;
 /* ---------- 可拖曳的時間軸 ---------- */
 const tl = document.createElement('div'); tl.className = 'tl';
-tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><button class="btn tlb" id="vhb" type="button"></button><div class="tl-tip" id="tip" hidden></div>';
+tl.innerHTML = '<input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度"><button class="btn tlb" id="vhb" type="button"></button><button class="btn tlb tli" id="immb" type="button" aria-label="收起工具列，只看文字" title="收起工具列，只看文字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11l5-5 5 5M7 18l5-5 5 5"/></svg></button><div class="tl-tip" id="tip" hidden></div>';
 document.querySelector('.vid').after(tl);
 const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
 {
@@ -328,7 +329,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
    ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁，電腦版接著 排版 → 影片大小 → 全螢幕，最後是「校」；
    時間一律放在進度條右邊。新的按鈕請加在這串的最後面 */
 {
-  const mq = matchMedia('(max-width: 899px)');
+  const mq = matchMedia('(max-width:899px),(max-height:540px)');
   const arrange = () => {
     const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
     if (!fb || !now || !seekEl || !bar) return;
@@ -371,6 +372,25 @@ seek.addEventListener('change', () => {
   vb.onclick = () => { store.set('xj-vhide', store.get('xj-vhide') === '1' ? '0' : '1'); applyV(); if (cur >= 0 && !(book && book.active() && !playing())) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 200); };
   applyV();
 }
+/* 12/11 使用者要求：像電子書——收起影片和工具列，整個畫面只留文字；要用時點最上面中間的小鍵（翻頁時也可點書頁正中間）再叫出來。
+   每台裝置、直放橫放都一樣；記在這台裝置上。校對模式時一律顯示工具列 */
+{
+  const ib = $('immb'), hb = document.createElement('button');
+  hb.type = 'button'; hb.className = 'imm-h'; hb.id = 'immh'; hb.hidden = true; hb.setAttribute('aria-label', '顯示工具列'); hb.title = '顯示工具列';
+  hb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  document.body.appendChild(hb);
+  const applyI = () => {
+    const on = store.get('xj-imm') === '1';
+    document.body.classList.toggle('imm', on); hb.hidden = !on;
+    document.documentElement.style.setProperty('--stick', stick() + 'px');
+  };
+  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v) setTimeout(() => { if (isImm()) toast('<span>已收起工具列。要用工具時，點最上面中間的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); }, 60); else setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
+  window.__imm = setImm;
+  ib.onclick = () => setImm(true);
+  hb.onclick = () => setImm(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isImm() && !document.querySelector('.thm:not([hidden])')) setImm(false); });
+  applyI();
+}
 /* ---------- 版面：左右／上下、影片大小、文字欄寬 ---------- */
 /* 12/11 使用者要求：手機橫放、平板、電腦都能調文字欄寬，用「兩條直線＋雙箭頭＋三行字」的圖示鍵，按下去選寬度（手機直放不顯示） */
 {
@@ -388,7 +408,7 @@ seek.addEventListener('change', () => {
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
   const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
   $('fsm').before(lb, cb, twb);
-  const wide = matchMedia('(min-width:900px)');
+  const wide = matchMedia(WIDE);
   const isTop = () => store.get('xj-layout') === 'top';
   const key = () => !wide.matches ? 'xj-tw-n' : isTop() ? 'xj-tw-top' : 'xj-tw-side';
   const dflt = () => !wide.matches ? FULL : isTop() ? 1100 : 920;
@@ -1361,7 +1381,8 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const colOfPos = p => p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
   let curP = null;
-  const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20; return { fs, lh: parseFloat(cs.lineHeight) || fs * 1.95, ff: cs.fontFamily }; };
+  let lk = 1;   /* 為了填滿整頁而微調的行距倍數（原本的行距 × lk） */
+  const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20, l = parseFloat(cs.lineHeight); return { fs, lh: l ? Math.round(l / (on ? lk : 1) * 4) / 4 : fs * 1.95, ff: cs.fontFamily }; };
   const place = () => {
     body.style.transform = `translate3d(${-s * step}px,0,0)`;
     const a = s * per + 1, z = Math.min(cols, a + per - 1);
@@ -1376,6 +1397,7 @@ window.onYouTubeIframeAPIReady = () => {
   const layout = () => {
     const { fs, lh, ff } = metrics();
     P = Math.round(Math.max(14, Math.min(34, fs * 1.15)));
+    if (innerWidth < 600 || innerHeight < 541) P = Math.round(Math.max(12, Math.min(20, fs * 0.8)));   /* 手機：書頁留白小一點，多放幾個字 */
     { const r0 = innerHeight - stick() - 8 - (ft.offsetHeight || 48) - 10; if (r0 - 2 * P < lh * 6) P = Math.max(8, Math.min(P, Math.floor((r0 - lh * 4) / 2))); }
     G = 2 * P;
     bk.style.setProperty('--bkp', P + 'px');
@@ -1386,7 +1408,13 @@ window.onYouTubeIframeAPIReady = () => {
     /* 12/11 使用者要求：每一頁都要整頁放進畫面，不用再拉捲軸——畫面很矮時先縮小書頁留白，行數最少 3 行 */
     const ftH = ft.offsetHeight || 48, room = innerHeight - stick() - 8 - ftH - 10;
     const avail = room - 2 * P;
-    H = Math.max(Math.ceil(lh * 3), Math.floor(avail / lh) * lh + 1);   /* 高度剛好是整數行 */
+    /* 12/11 使用者要求：每頁從上到下填滿——行距微調讓整數行剛好貼齊頁底（縮最多 5%、放最多 12%），還剩的一點點平分到上下留白 */
+    let n = Math.max(3, Math.floor(avail / lh)), k = (avail - 1) / (n * lh);
+    if (avail >= 4 * lh) { const k2 = (avail - 1) / ((n + 1) * lh); if (k2 >= 0.95) { n++; k = k2; } }
+    k = Math.max(0.9, Math.min(1.12, k)); lk = k;
+    bk.style.setProperty('--lk', k.toFixed(4));
+    H = Math.ceil(n * lh * k) + 1;
+    bk.style.setProperty('--bkpy', (P + Math.max(0, Math.floor((avail - H) / 2))) + 'px');
     bk.style.setProperty('--pw', pw + 'px'); bk.style.setProperty('--iw', IW + 'px'); bk.style.setProperty('--bh', H + 'px'); bk.style.setProperty('--g', G + 'px');
     bk.classList.toggle('two', per === 2);
     const b0 = body.getBoundingClientRect(), last = segs.length ? segs[segs.length - 1] : body.lastElementChild;
@@ -1546,7 +1574,9 @@ window.onYouTubeIframeAPIReady = () => {
     e.preventDefault(); e.stopPropagation();
     if (Date.now() - swT < 450) return;
     const ae = document.activeElement; if (ae && ae !== document.body && bk.contains(ae)) ae.blur();
-    const r = bk.getBoundingClientRect(); turn(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
+    const r = bk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (x > 0.35 && x < 0.65 && window.__imm) { window.__imm(!isImm()); return; }   /* 點書頁正中間：收起／叫出工具列（像電子書） */
+    turn(x < 0.35 ? -1 : 1);
   }, true);
   /* 手指左右滑翻頁（上下滑照樣捲動畫面） */
   let tx = 0, ty = 0, tt = 0;

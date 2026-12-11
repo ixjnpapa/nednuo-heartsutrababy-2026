@@ -37,7 +37,7 @@ button{font:inherit;color:inherit}
 .toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-size:16px;white-space:nowrap}
 .toc a.on{background:var(--band);color:var(--bandink)}
 .toc-side{display:none}
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:541px){
   .wrap{display:grid;grid-template-columns:minmax(340px,500px) minmax(0,740px);gap:48px;justify-content:center;padding-top:24px}
   .side{top:16px;align-self:start;margin:0;padding:0;border:0;max-height:calc(100vh - 32px);overflow:auto}
   .vid{margin:0;border-radius:10px;overflow:hidden}
@@ -146,7 +146,7 @@ div.seg.cur{background:var(--hl)}
 #seek{flex:1}
 .tlb{display:none;align-items:center;gap:4px;min-height:38px;padding:0 10px;font-size:15px;white-space:nowrap}
 .tlb[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--line)}
-@media(max-width:899px){.tlb{display:inline-flex}body.v-hide .side{top:calc(-1 * var(--vidh,0px))}}
+@media(max-width:899px),(max-height:540px){.tlb{display:inline-flex}body.v-hide .side{top:calc(-1 * var(--vidh,0px))}}
 #seek{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0;--p:0%}
 #seek::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--acc) var(--p),var(--line) var(--p))}
 #seek::-moz-range-track{height:8px;border-radius:999px;background:var(--line)}
@@ -158,7 +158,7 @@ div.seg.cur{background:var(--hl)}
 .tl-tip[hidden]{display:none}
 /* 版面切換按鈕：只在電腦寬度出現 */
 .wide-only{display:none}
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:541px){
   .btn.wide-only{display:inline-block}
   span.wide-only{display:inline-block}
   span.stp.wide-only{display:inline-flex}
@@ -317,13 +317,6 @@ html[data-contrast="hi"][data-theme="gray"]{--ink:#ededee;--mute:#c6c9ce}
 .thm-ct[aria-checked="true"] .tsw-k{transform:translateX(16px)}
 @media(prefers-reduced-motion:reduce){.tsw,.tsw-k{transition:none}}
 .thm{max-width:min(340px,calc(100vw - 16px))}
-/* 手機橫放：文字稿用整個寬度；影片在最上面、不固定，往下捲就離開畫面 */
-@media(max-width:899px) and (orientation:landscape) and (max-height:540px){
-  .side,body.v-hide .side{position:static;top:auto}
-  .vid{aspect-ratio:auto;height:min(62vh,56.25vw)}
-  .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(62vh,56.25vw) * 16 / 9));transform:translateX(-50%)}
-  .tlb{display:none!important}
-}
 .txt .enote{margin:18px 0 12px;padding:6px 12px;border-left:3px solid var(--line);font-size:.78em;line-height:1.6;color:var(--mute)}
 /* 底線顏色（淺底／深底） */
 :root{--ulc:#b8860b}
@@ -376,7 +369,7 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 #calb{font-weight:600}
 /* 12/11 使用者要求：電腦版和平板一樣——每顆鍵都是一樣大的方塊、只放圖示、順序相同。
    左右排版的左欄較窄，鍵排成整齊的方格（一排放不下就換第二排）；上下排版一排排開，「校」靠最右邊 */
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:541px){
   .bar>.homeb,.bar>#thb,.bar>#ffb,.bar>#fzb,.bar>#twb,.bar>#lhb,.bar>#flb,.bar>#rateb,.bar>#pgb,.bar>#layb,.bar>#colb,.bar>#fsb,.bar>#calb{flex:none;width:52px;height:52px;min-width:0;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
   .bar>.homeb>svg,.bar>#thb>svg,.bar>#twb>svg,.bar>#lhb>svg,.bar>#flb>svg,.bar>#pgb>svg,.bar>#layb>svg,.bar>#colb>svg,.bar>#fsb>svg{width:26px;height:26px}
@@ -404,21 +397,27 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 /* 翻頁模式：翻頁時文字輕輕滑入，像翻到下一頁 */
 body.pg-on:not(.calmode) .txt{-webkit-tap-highlight-color:transparent}
 /* 翻頁模式（第十八輪）：文字稿排成書頁，寬的地方兩頁攤開，翻頁時紙頁翻過去 */
-.book{position:relative;padding:var(--bkp,22px);margin:6px 0 0;background:var(--bg);border-radius:6px;box-shadow:0 0 0 1px var(--line),0 14px 30px -16px rgba(0,0,0,.35);perspective:2400px;-webkit-perspective:2400px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.book{position:relative;padding:var(--bkpy,var(--bkp,22px)) var(--bkp,22px);margin:6px 0 0;background:var(--bg);border-radius:6px;box-shadow:0 0 0 1px var(--line),0 14px 30px -16px rgba(0,0,0,.35);perspective:2400px;-webkit-perspective:2400px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .bk-vp{position:relative;width:var(--iw);height:var(--bh);overflow:hidden;overflow:clip}
 .book .bk-body{width:var(--iw);height:var(--bh);column-width:var(--pw);column-gap:var(--g);column-fill:auto;will-change:transform}
 .book .bk-body>*{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 12/11 使用者要求：每頁從上到下填滿——行距微調（最多差一成）讓最後一行剛好貼齊頁底，不留一截空白 */
+.book .bk-body{line-height:calc(var(--lh,1.95) * var(--lk,1))}
+.book .bk-body .ben p{line-height:calc(1.75 * var(--lk,1))}
+.book .bk-body .ben.timed p.bp{line-height:calc(1.85 * var(--lk,1))}
+/* 「本文」框跨到下一頁時兩頁都整齊：iPhone 不會替被切開的框補上下框線，翻頁時改成左邊一條色線＋淡底色 */
+.book .bk-body .ben{border:0;border-left:3px solid color-mix(in srgb,var(--acc) 60%,var(--line));border-radius:0;padding:10px 14px 10px 16px}
 .book .bk-body h3.sec,.book .bk-body .ben-h{break-after:avoid;break-inside:avoid;-webkit-column-break-inside:avoid}
 .book .bk-body img,.book .bk-body table,.book .bk-body .grid{max-width:100%}
 .book::after{content:"";position:absolute;top:0;bottom:0;left:0;width:22px;pointer-events:none;border-radius:6px 0 0 6px;background:linear-gradient(90deg,rgba(0,0,0,.09),rgba(0,0,0,0));z-index:1}
 .book.two::after{left:calc(var(--bkp) * 2 + var(--pw) - 34px);width:68px;border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.05) 38%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.05) 62%,rgba(0,0,0,0))}
 html:is([data-theme="black"],[data-theme="gray"]) .book{box-shadow:0 0 0 1px var(--line),0 14px 30px -16px rgba(0,0,0,.8)}
 html:is([data-theme="black"],[data-theme="gray"]) .book.two::after{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.25) 40%,rgba(0,0,0,.5) 50%,rgba(0,0,0,.25) 60%,rgba(0,0,0,0))}
-.bk-face{position:absolute;top:0;left:0;width:calc(var(--pw) + var(--bkp) * 2);height:calc(var(--bh) + var(--bkp) * 2);background:var(--bg);overflow:hidden;visibility:hidden;pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
+.bk-face{position:absolute;top:0;left:0;width:calc(var(--pw) + var(--bkp) * 2);height:calc(var(--bh) + var(--bkpy,var(--bkp)) * 2);background:var(--bg);overflow:hidden;visibility:hidden;pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden;z-index:2}
 .bk-face.show,.bk-leaf.show .bk-face{visibility:visible}
-.bk-clip{position:absolute;left:var(--bkp);top:var(--bkp);width:var(--pw);height:var(--bh);overflow:hidden}
+.bk-clip{position:absolute;left:var(--bkp);top:var(--bkpy,var(--bkp));width:var(--pw);height:var(--bh);overflow:hidden}
 .bk-clip .bk-body{will-change:auto}
-.bk-leaf{position:absolute;top:0;left:0;width:calc(var(--pw) + var(--bkp) * 2);height:calc(var(--bh) + var(--bkp) * 2);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;visibility:hidden;pointer-events:none;z-index:3}
+.bk-leaf{position:absolute;top:0;left:0;width:calc(var(--pw) + var(--bkp) * 2);height:calc(var(--bh) + var(--bkpy,var(--bkp)) * 2);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;visibility:hidden;pointer-events:none;z-index:3}
 .bk-leaf.show{visibility:visible}
 .bk-leaf .bk-face{box-shadow:0 0 22px rgba(0,0,0,.22)}
 .bk-leaf .bk-back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
@@ -494,7 +493,7 @@ body.calmode #rateb,body.novid #rateb{display:none}
 .rt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 8px 8px}
 .thm .rt-g button{justify-content:center;min-height:42px;padding:0 6px;border:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}
 .thm .rt-g button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
-@media(min-width:900px){body:not(.lay-top) .side .bar>#rateb{flex:none;min-width:48px;padding:0 8px}}
+@media(min-width:900px) and (min-height:541px){body:not(.lay-top) .side .bar>#rateb{flex:none;min-width:48px;padding:0 8px}}
 /* 卷末：上一卷／目錄／下一卷 */
 .vnav{margin:44px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-size:17px}
 .vn-h{margin:0 0 12px;text-align:center;color:var(--mute);font-size:15px}
@@ -504,10 +503,9 @@ body.calmode #rateb,body.novid #rateb{display:none}
 .vn b{font-size:19px}
 .vn.next{text-align:right;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .vn.home{text-align:center;background:transparent}
-/* 12/11 使用者要求：工具列最左邊已經有「目錄」鍵，讀完那排就不再放「回到目錄」（手機橫放時工具列不跟著畫面，才保留） */
+/* 12/11 使用者要求：工具列最左邊已經有「目錄」鍵，讀完那排就不再放「回到目錄」 */
 .vn.home{display:none}
 .vn-row{grid-template-columns:1fr 1fr}
-@media(max-width:899px) and (orientation:landscape) and (max-height:540px){.vn.home{display:flex}.vn-row{grid-template-columns:1fr auto 1fr}}
 .vn-none{visibility:hidden}
 a.vn:hover{background:color-mix(in srgb,var(--hl) 40%,var(--tint))}
 a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -515,7 +513,7 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* 手機、平板直式工具列（使用者 12/11）：每顆鍵一樣大的方塊、間距一樣，圖示放大且大小一致；
    一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
-@media(max-width:899px){
+@media(max-width:899px),(max-height:540px){
   .bar{gap:6px;flex-wrap:nowrap}
   .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
@@ -537,7 +535,7 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* 文字欄寬（12/11）：手機直放（窄於 600px）不顯示；手機橫放、平板直放時文字欄置中、寬度照選的 */
 @media(max-width:599px){#twb{display:none!important}}
-@media(min-width:600px) and (max-width:899px){.txt{max-width:var(--twn,none);margin-inline:auto}}
+@media(min-width:600px) and (max-width:899px),(min-width:600px) and (max-height:540px){.txt{max-width:var(--twn,none);margin-inline:auto}}
 .twm{min-width:250px;max-width:320px}
 .twm .tw-n{flex:none;width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
 .twm .tw-bar{flex:none;display:block;height:6px;min-width:14px;border-radius:3px;background:currentColor;opacity:.45}
@@ -547,3 +545,28 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   body.pg-on:not(.calmode):not(.novid) .vid{aspect-ratio:auto;height:min(56.25vw,30vh)}
   body.pg-on:not(.calmode):not(.novid) .vid iframe,body.pg-on:not(.calmode):not(.novid) .vid #yt{left:50%;right:auto;width:min(100%,calc(min(56.25vw,30vh) * 16 / 9));transform:translateX(-50%)}
 }
+
+/* 12/11 使用者要求：手機橫放和直放一樣——影片、進度列、工具列都固定在最上面、鍵的順序一樣。
+   橫放高度很矮，所以影片置中、矮一點，進度列和工具列並成一排，留更多高度給文字 */
+@media(orientation:landscape) and (max-height:540px){
+  .side{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+  .side>*{flex:1 0 100%;min-width:0}
+  .side>.tl{flex:1 1 300px}
+  .side>.bar{flex:0 1 auto;padding-top:6px}
+  .vid{aspect-ratio:auto;height:min(56.25vw,34vh)}
+  .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(56.25vw,34vh) * 16 / 9));transform:translateX(-50%)}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:0 0 44px;width:44px;height:44px;max-width:none}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:24px;height:24px}
+  .bar>#fzb .fz-ic{font-size:20px}.bar>#ffb .ff-ic{font-size:22px}.bar>#rateb{font-size:16px}
+}
+/* 12/11 使用者要求：像電子書——進度列旁的小鍵可以收起影片和工具列，整個畫面只留文字；
+   要用工具時點最上面中間的小鍵（翻頁時也可以點書頁正中間）就會再出現。每台裝置都一樣，校對模式不受影響 */
+.tl .tli{display:inline-flex;flex:none;width:40px;min-width:40px;padding:0;justify-content:center}
+.tl .tli svg{width:20px;height:20px}
+body.imm:not(.calmode) .side{position:fixed!important;top:0!important;left:0;right:0;margin:0!important;transform:translateY(-110%);visibility:hidden;pointer-events:none}
+body.imm:not(.calmode) .wrap{display:block!important;max-width:none!important;padding-top:4px}
+body.imm:not(.calmode) .txt{max-width:var(--tw,var(--twn,none));margin-inline:auto}
+.imm-h{position:fixed;z-index:40;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:72px;height:22px;padding:0;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--tint) 85%,transparent);color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.imm-h svg{width:18px;height:18px}
+.imm-h:hover,.imm-h:focus-visible{color:var(--ink)}
+.imm-h[hidden],body.calmode .imm-h{display:none}
