@@ -1117,10 +1117,10 @@ toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toa
 /* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
 const POSK = 'xj-pos';
 let parked = null;                 /* 回到上次讀到的句子：按播放時從這句開始 */
-function savePos(i) {
+function savePos(i, o) {
   try {
     const m = JSON.parse(store.get(POSK) || '{}');
-    if (i > 0) m[PAGE] = { i, at: Date.now() }; else delete m[PAGE];
+    if (i > 0) { m[PAGE] = { i, at: Date.now() }; if (o > 0) m[PAGE].o = o; } else delete m[PAGE];
     const ks = Object.keys(m); if (ks.length > 400) ks.sort((a, b) => m[a].at - m[b].at).slice(0, ks.length - 400).forEach(k => delete m[k]);
     store.set(POSK, JSON.stringify(m));
   } catch (e) {}
@@ -1137,6 +1137,7 @@ function saveLast(i, reading) {
     clearTimeout(posT);
     posT = setTimeout(() => {
       if (playing()) return;                       /* 播放中由下面的計時器記（記正在講的那句） */
+      if (book && book.active()) return;           /* 翻頁時由翻頁那邊記（記到這一頁的第一個字） */
       const a = scrollY < 60 ? null : topSeg();
       const i = a ? (head[a.i] ?? a.i) : 0;
       savePos(i); if (i > 0) saveLast(i, true);
@@ -1147,6 +1148,8 @@ function saveLast(i, reading) {
   const saveNow = () => {
     try {
       if (playing() && cur >= 0) return savePos(cur);
+      const bp = book && book.active() ? book.pos() : null;
+      if (bp) { const i = head[bp.i] ?? bp.i; savePos(bp.i, bp.o); if (i > 0) saveLast(i, true); return; }
       const a = book && book.active() ? book.top() : (scrollY < 60 ? null : topSeg());
       const i = a ? (head[a.i] ?? a.i) : 0;
       savePos(i); if (i > 0) saveLast(i, true);
@@ -1158,7 +1161,7 @@ function saveLast(i, reading) {
   if (!location.hash && m && m.i > 2 && segs[m.i]) {
     const i = head[m.i] ?? m.i;
     parked = i;
-    const go = () => { if (book && book.active()) return book.show(segs[i], true); const r = segs[i].getBoundingClientRect(), top = stick(); window.scrollTo(0, Math.max(0, scrollY + r.top - top - Math.min(120, (innerHeight - top) * 0.2))); };
+    const go = () => { if (book && book.active()) { if (book.showPos({ i: m.i, o: m.o || 0 })) return; return book.show(segs[i], true); } const r = segs[i].getBoundingClientRect(), top = stick(); window.scrollTo(0, Math.max(0, scrollY + r.top - top - Math.min(120, (innerHeight - top) * 0.2))); };
     const t0 = Date.now(); lastUser = t0;   /* 先擋住「跟著讀」的自動捲動，免得把畫面拉回第一句 */
     setCur(i);
     requestAnimationFrame(go);
@@ -1333,28 +1336,28 @@ window.onYouTubeIframeAPIReady = () => {
     while (lo <= hi) { const m = (lo + hi) >> 1; if (!segs[m].getClientRects().length) { lo = m + 1; continue; } if (colOf(segs[m]) >= c0) { r = m; hi = m - 1; } else lo = m + 1; }
     return r < 0 ? null : { i: r, el: segs[r] };
   };
-  const caretAt = (x, y) => {
-    try {
-      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r ? [r.startContainer, r.startOffset] : null; }
-      if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p ? [p.offsetNode, p.offset] : null; }
-    } catch (e) {}
+  /* 這一頁第一行的第一個字：記成「第幾句的第幾個字」，換畫面大小、轉方向、重新打開時，用它找回同一頁 */
+  const textPos = (el, k) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (k < n.length) return [n, k]; k -= n.length; }
     return null;
   };
-  let curC = null;
-  const markTop = () => {
-    curA = first(); curC = null;
-    const v = vp.getBoundingClientRect();
-    if (v.top < 0 || v.top > innerHeight) return;
-    const c = caretAt(v.left + 4, v.top + 10);
-    if (c && c[0] && c[0].nodeType === 3 && body.contains(c[0])) curC = c;
+  const colOfK = (el, k) => {
+    const p = textPos(el, k); if (!p) return -1;
+    try { const r = document.createRange(); r.setStart(p[0], p[1]); r.setEnd(p[0], Math.min(p[0].length, p[1] + 1)); const q = r.getClientRects()[0]; if (!q) return -1; return Math.max(0, Math.floor((q.left - body.getBoundingClientRect().left + 2) / (pw + G))); } catch (e) { return -1; }
   };
-  const colOfC = c => {
-    try {
-      const r = document.createRange(); r.setStart(c[0], Math.min(c[1], c[0].length)); r.collapse(true);
-      const q = r.getClientRects()[0]; if (!q || !q.height) return -1;
-      return Math.max(0, Math.floor((q.left - body.getBoundingClientRect().left + 2) / (pw + G)));
-    } catch (e) { return -1; }
+  const posTop = () => {
+    if (!segs.length) return null;
+    const c0 = s * per; let lo = 0, hi = segs.length - 1, r = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (!segs[m].getClientRects().length) { hi = m - 1; continue; } if (colOf(segs[m]) <= c0) { r = m; lo = m + 1; } else hi = m - 1; }
+    if (r < 0) return null;
+    const el = segs[r]; if (colOf(el) >= c0) return { i: r, o: 0 };
+    let a = 0, b = el.textContent.length - 1, k = -1;
+    while (a <= b) { const m = (a + b) >> 1, c = colOfK(el, m); if (c >= c0) { k = m; b = m - 1; } else a = m + 1; }
+    return k < 0 ? { i: r, o: 0 } : { i: r, o: k };
   };
+  const colOfPos = p => p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
+  let curP = null;
   const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20; return { fs, lh: parseFloat(cs.lineHeight) || fs * 1.95, ff: cs.fontFamily }; };
   const place = () => {
     body.style.transform = `translate3d(${-s * step}px,0,0)`;
@@ -1362,7 +1365,7 @@ window.onYouTubeIframeAPIReady = () => {
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
-    markTop();        /* 記住這一頁第一行是哪個字：換畫面大小、轉手機方向時，用它找回同一頁 */
+    curA = first(); curP = posTop();
     posToast();
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
@@ -1436,7 +1439,7 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const afterTurn = () => {
     if (playing()) return;
-    const a = first(); if (!a) return; const i = head[a.i] ?? a.i; savePos(i); if (i > 0) saveLast(i, true);
+    const p = curP || posTop(); if (!p) return; const i = head[p.i] ?? p.i; savePos(p.i, p.o); if (i > 0) saveLast(i, true);
   };
   /* how：'flip' 翻書、'fade' 淡入（跳很多頁時）、其他＝直接換 */
   const go = (n, how) => {
@@ -1461,9 +1464,9 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const relayout = a => {
     if (!on) return; cancelAnim();
-    const c = !a && curC && curC[0].isConnected ? curC : null;
+    const p = a ? null : curP;
     a = a || (curA && curA.el.isConnected ? curA : null) || first(); layout();
-    const n = c ? colOfC(c) : -1;
+    const n = p ? colOfPos(p) : -1;
     s = n >= 0 ? Math.min(spreads - 1, Math.floor(n / per)) : a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
     place(); align();
   };
@@ -1474,7 +1477,7 @@ window.onYouTubeIframeAPIReady = () => {
     layout(); s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
   };
   const disable = () => {
-    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curC = null;
+    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curP = null;
     bk.before(body); bk.remove(); ft.remove(); body.classList.remove('bk-body'); body.style.transform = '';
     document.body.classList.remove('bk-on');
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
@@ -1489,6 +1492,8 @@ window.onYouTubeIframeAPIReady = () => {
     relayout,
     go: n => go(n, 'fade'),
     top: () => on ? ((curA && curA.el.isConnected) ? curA : first()) : null,
+    pos: () => on ? (curP || posTop()) : null,
+    showPos: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; go(Math.floor(n / per), 'none'); return true; },
   };
   /* 12/11 使用者要求：翻頁可選一頁或兩頁——翻頁鍵改成選單：捲動閱讀／翻頁・一頁／翻頁・兩頁 */
   b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
