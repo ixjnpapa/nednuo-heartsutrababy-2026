@@ -33,13 +33,19 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 <body class="home">
 
 <style>
-.hero{position:relative;overflow:hidden;color:#fff8e7;background:var(--lotus) 0 0/clamp(160px,14vw,220px) auto,radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(20px,2.6vw,30px)}
+.hero{--lh:clamp(44px,12vw,104px);--px:max(4vw,16px);position:relative;overflow:hidden;color:#fff8e7;background:radial-gradient(120% 140% at 50% 0%,#3a5be0 0%,#2742c4 45%,#17268a 100%);padding:clamp(30px,5vw,58px) max(4vw,16px) clamp(20px,2.6vw,30px)}
 .hero-in{position:relative;max-width:1100px;margin:0 auto;text-align:center}
-.hpanel{display:inline-block;position:relative;margin:0;font-size:clamp(40px,7.4vw,74px);line-height:1.15;letter-spacing:.18em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .42em .3em .6em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+/* 12/11 使用者要求：只要兩排完整的蓮花——第一排在「心經講記」左右兩邊（牌匾後面不放），第二排在主講者那兩行後面；搜尋欄不放背景圖。
+   space＝只排得下幾朵完整的就排幾朵，不會切掉半朵 */
+.hrow1{display:flex;align-items:center;justify-content:center;gap:8px}
+.hrow1 .hl{flex:1 1 0;min-width:calc(var(--lh) * 112 / 67);height:var(--lh);background:var(--lotus1) center/auto 100% space no-repeat}
+.hrow1 .hl:first-child{background-position:right center}.hrow1 .hl:last-child{background-position:left center}
+.hrow2{margin-inline:calc(-1 * var(--px));padding:14px var(--px) 2px;background:var(--lotus1) center/auto var(--lh) space no-repeat}
+.hpanel{display:inline-block;flex:none;position:relative;margin:0;font-size:clamp(28px,calc((100vw - 2 * var(--px) - 3.35 * var(--lh) - 16px) / 5.5),74px);line-height:1.15;letter-spacing:.1em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .45em .3em .55em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
-.kicker{margin:20px 0 0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
+.kicker{margin:0;font-size:clamp(20px,5.6vw,30px);line-height:1.6;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.lead{margin:6px 0 20px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
+.lead{margin:6px 0 14px;font-size:clamp(17px,2.2vw,21px);opacity:.97;text-shadow:0 1px 3px rgb(0 0 40 / .55)}
 .search{position:relative;max-width:640px;margin:0 auto;text-align:left}
 .search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute);pointer-events:none}
 .search input{width:100%;height:58px;padding:0 52px 0 52px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:18px;line-height:1.2;font-family:inherit;box-shadow:0 10px 30px rgb(0 0 30 / .35);outline:none;-webkit-appearance:none;appearance:none}
@@ -47,19 +53,33 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .search input:focus-visible{box-shadow:0 0 0 3px var(--foil),0 10px 30px rgb(0 0 30 / .35)}
 .search .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:24px;cursor:pointer}
 .search .qx[hidden]{display:none}
+.sscope{max-width:640px;margin:10px auto 0;text-align:center}
+#ssb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid rgb(255 255 255 / .35);border-radius:999px;background:rgb(255 255 255 / .08);color:#fff8e7;font:inherit;font-size:16px;cursor:pointer}
+#ssb b{color:var(--foil);font-weight:600}
+#ssb[aria-expanded=true] svg{transform:rotate(180deg)}
+.ssp{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.ssp[hidden]{display:none}
+.ssp label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid rgb(255 255 255 / .4);border-radius:999px;background:rgb(255 255 255 / .1);color:#fff8e7;font-size:16px;cursor:pointer;user-select:none}
+.ssp label:has(input:checked){background:var(--foil);border-color:var(--foil);color:#2b1d05}
+.ssp input{width:18px;height:18px;margin:0;accent-color:#7a2f3b}
+.ssp .ssall{font-weight:700}
 @media(max-width:620px){.hpanel{border-radius:16px}.hpanel::before{inset:6px;border-radius:11px}}
 </style>
 <header class="hero">
+  <div class="hrow1"><span class="hl" aria-hidden="true"></span><h1 class="hpanel">心經講記</h1><span class="hl" aria-hidden="true"></span></div>
   <div class="hero-in">
-    <h1 class="hpanel">心經講記</h1>
+    <div class="hrow2">
     <p class="kicker">南天台般若精舍　<sup>上</sup>開<sup>下</sup>心法師主講</p>
     <p class="lead">影片與逐字稿同步——聽到哪裡，讀到哪裡</p>
+    </div>
     <div class="htools">
       <form class="search" role="search" onsubmit="return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
         <input id="q" type="search" placeholder="搜尋講記內容，例如：五蘊皆空" autocomplete="off" enterkeyhint="search" aria-label="搜尋講記內容">
         <button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">×</button>
       </form>
+      <div class="sscope"><button type="button" id="ssb" aria-expanded="false" aria-controls="ssp">搜尋範圍：<b id="ssl">全部系列</b><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="ssp" id="ssp" hidden role="group" aria-label="勾選要搜尋的系列"></div></div>
     </div>
   </div>
 </header>
@@ -392,6 +412,19 @@ function snippet(h) {
 }
 function plain(h) { const c = ctx(h); return kdLab(h) + (c.lead ? '…' : '') + c.pre + c.t.slice(c.a, c.b) + c.post + (c.tail ? '…' : ''); }
 let qT = 0, RG = [], RS = [], openK = -1, lastRaw = '';
+/* 搜尋範圍：勾選要搜尋的系列，預設全部（不記住，下次打開又是全部） */
+const SSER = C.series.filter(s => s.vols.length), SEL = new Set(SSER.map(s => s.id));
+function ssLabel() { $('ssl').textContent = SEL.size === SSER.length ? '全部系列' : !SEL.size ? '未選系列' : SEL.size === 1 ? SSER.find(s => SEL.has(s.id)).name : `${SEL.size} 個系列`; }
+$('ssp').innerHTML = `<label class="ssall"><input type="checkbox" id="ssall" checked>全部</label>` + SSER.map(s => `<label><input type="checkbox" data-sid="${esc(s.id)}" checked>${esc(s.name)}</label>`).join('');
+$('ssb').addEventListener('click', () => { const o = $('ssp').hidden; $('ssp').hidden = !o; $('ssb').setAttribute('aria-expanded', o); });
+$('ssp').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'ssall') SSER.forEach(s => t.checked ? SEL.add(s.id) : SEL.delete(s.id));
+  else if (t.dataset.sid) t.checked ? SEL.add(t.dataset.sid) : SEL.delete(t.dataset.sid);
+  $('ssp').querySelectorAll('[data-sid]').forEach(c => { c.checked = SEL.has(c.dataset.sid); });
+  $('ssall').checked = SEL.size === SSER.length; $('ssall').indeterminate = SEL.size > 0 && SEL.size < SSER.length;
+  ssLabel(); if ($('q').value.trim()) search();
+});
 async function search() {
   const raw = $('q').value.trim(); $('qx').hidden = !raw;
   const box = $('results');
@@ -402,8 +435,10 @@ async function search() {
   if (!Object.keys(IDX).length) box.innerHTML = '<div class="rh"><span>載入講記文字中…</span></div>';
   await loadAll();
   if ($('q').value.trim() !== raw) return;
+  if (!SEL.size) { box.innerHTML = '<div class="rh"><span>請在「搜尋範圍」至少勾選一個系列。</span></div>'; RG = []; RS = []; updBar(); return; }
   const hits = [];
   for (const s of C.series) {
+    if (!SEL.has(s.id)) continue;
     const j = IDX[s.id]; if (!j) continue;
     for (const v of j.vols) v.s.forEach(([i, t, kd], k) => {
       const nt = norm(t); const rs = [];
