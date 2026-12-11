@@ -270,7 +270,7 @@ body.searching .results{margin-top:22px}
 .sec-ttl{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 100%}
 /* 12/11 使用者要求：底色鍵放在「系列」這一整行的最右邊 */
 .sec-ttl{flex-wrap:wrap}
-/* 12/11 使用者要求：「已對校」和底色鍵都放在「系列」這一整行的最右邊 */
+/* 12/11 使用者要求：「已校對」和底色鍵都放在「系列」這一整行的最右邊 */
 .sctl{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
 .sctl .only{gap:6px;font-size:15px;white-space:nowrap}
 @media(max-width:420px){.sec-ttl{gap:10px}.tagl{padding-left:10px;font-size:14px}.sctl{gap:8px}}
@@ -326,7 +326,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p><span class="sctl"><label class="only"><input type="checkbox" id="showcal"> 已對校</label><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span></div></div>
+    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p><span class="sctl"><label class="only"><input type="checkbox" id="showcal"> 已校對</label><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
@@ -372,7 +372,7 @@ if (last && pages.has(last.p)) {
 let seen = new Set(); try { seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); } catch (e) {}
 
 /* 系列卡片與卷數方格 */
-/* 12/11 使用者要求：拿掉「只顯示已上線的卷」，改成「顯示已校」（後來改名「已對校」）：預設不勾；勾了才顯示每個系列已校幾卷、哪幾卷已校。
+/* 12/11 使用者要求：拿掉「只顯示已上線的卷」，改成「顯示已校」（後來改名「已對校」，又改成「已校對」）：預設不勾；勾了才顯示每個系列已校幾卷、哪幾卷已校。
    方格一律只列已上線的卷（和原本預設一樣）。已校＝時間校對完成（和校對模式記錄的一樣）。 */
 const calBox = $('showcal'); calBox.checked = store.get('xj-showcal') === '1';
 let open = store.get('xj-open') || (last && pages.get(last.p)?.s.id) || (C.series.find(s => s.vols.length) || {}).id;
@@ -408,7 +408,7 @@ function render() {
   $('grid').innerHTML = C.series.map(s => {
     const n = s.vols.length, isOpen = open === s.id, pct = Math.round(100 * n / (s.total || 1));
     const nc = calBox.checked ? s.vols.filter(v => !v.nv && calib(v) >= .9).length : -1;
-    const meta = n ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span>${nc >= 0 ? `<span class="calc">已對校 <b>${nc}</b> 卷</span>` : ''}<span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>`
+    const meta = n ? `<span>已上線 <b>${n}</b> / ${s.total} 卷</span>${nc >= 0 ? `<span class="calc">已校對 <b>${nc}</b> 卷</span>` : ''}<span class="pbar" aria-hidden="true"><i style="width:${Math.max(pct, 3)}%"></i></span>`
                    : `<span class="pill">預告</span><span>共 ${s.total} 卷・整理中</span>`;
     const dt = s.slots.some(x => typeof x !== 'number');
     return `<article class="card${isOpen ? ' open' : ''}${n ? '' : ' soon'}" data-id="${esc(s.id)}">
