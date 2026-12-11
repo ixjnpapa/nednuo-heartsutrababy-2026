@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='123',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='124',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -399,7 +399,7 @@ seek.addEventListener('change', () => {
     document.body.classList.toggle('imm', on); hb.hidden = !on;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
   };
-  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v) setTimeout(() => { if (isImm()) toast('<span>已收起工具列。要用工具時，點右上角的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); }, 60); else setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
+  const setImm = v => { keepPlace(() => { store.set('xj-imm', v ? '1' : '0'); applyI(); }); if (v && +(store.get('xj-imm-tip') || 0) < 2) setTimeout(() => { if (isImm()) { store.set('xj-imm-tip', String(+(store.get('xj-imm-tip') || 0) + 1)); toast('<span>已收起工具列。要用工具時，點右上角的小鍵' + (book && book.active() ? '，或點書頁正中間' : '') + '。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 5000); } }, 60); else if (!v) setTimeout(() => $('immb').focus({ preventScroll: true }), 60); };
   window.__imm = setImm;
   ib.onclick = () => setImm(true);
   hb.onclick = e => { e.preventDefault(); e.stopPropagation(); setImm(false); };
@@ -1146,9 +1146,13 @@ let toastT = 0;
 /* 翻頁模式時提示放在翻頁鍵上方，不擋住鍵 */
 function posToast() { if (toastEl.hidden) return; const f = document.body.classList.contains('bk-on') && document.querySelector('.bk-ft'), r = f && f.getBoundingClientRect(); toastEl.style.bottom = r && r.height && r.top < innerHeight && r.bottom > 0 ? Math.max(18, innerHeight - r.top + 10) + 'px' : ''; }
 addEventListener('scroll', posToast, { passive: true }); addEventListener('resize', posToast);
-function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false;
+let toastY = 0;
+function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false; toastY = scrollY;
   posToast();
   clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
+/* 12/11 使用者要求：提示框會擋到文字——讀者翻下一頁（按鍵、點、滑都算）或往下捲了一段，就自動收掉 */
+function hideToast() { if (!toastEl.hidden) { toastEl.hidden = true; clearTimeout(toastT); } }
+addEventListener('scroll', () => { if (!toastEl.hidden && !document.body.classList.contains('bk-on') && Math.abs(scrollY - toastY) > Math.max(160, innerHeight * 0.35)) hideToast(); }, { passive: true });
 toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toastEl.hidden = true; clearTimeout(toastT); } });
 
 /* 記住每一卷讀到哪一句（沒播影片、只是往下讀也會記），下次打開同一卷就回到那裡 */
@@ -1529,7 +1533,7 @@ window.onYouTubeIframeAPIReady = () => {
       return;
     }
     if (d < 0 && s <= 0) { align(); return; }
-    go(s + d, 'flip');
+    hideToast(); go(s + d, 'flip');
   };
   const relayout = a => {
     if (!on) return; cancelAnim();

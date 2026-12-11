@@ -642,3 +642,7 @@ body.fcs:not(.calmode) .txt p{transition:opacity .4s}
   .bar.two>#ffb .ff-ic{font-size:24px}
   .bar.two>#rateb{font-size:18px}
 }
+
+/* 12/11 使用者要求：提示文字不要被「…」切掉，整句換行顯示（最多三行） */
+.rtoast span{white-space:normal;overflow:hidden;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+@media(max-width:899px),(max-height:540px){.rtoast{font-size:15px;width:max-content;max-width:calc(100vw - 24px)}}
