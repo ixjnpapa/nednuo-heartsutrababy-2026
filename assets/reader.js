@@ -227,6 +227,8 @@ let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmo
 let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
 const fm = () => calOn() ? fmodeC : fmodeR;
 let followShow = () => {};
+let pageOn = store.get('xj-page') === '1';   /* 翻頁模式（12/11）：點一下翻一頁，不用一直滑 */
+let flipFx = () => {};
 document.body.dataset.follow = fmodeR;
 function inView(el) { const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
 function follow(el, force) {
@@ -238,6 +240,12 @@ function follow(el, force) {
   for (const k of (isFinite(h) ? group(h) : [])) { const e = segs[k]; if (!e) continue; const r = e.getBoundingClientRect(); if (r.height) { rt = Math.min(rt, r.top); rb = Math.max(rb, r.bottom); } }
   if (!isFinite(rt)) { const r = el.getBoundingClientRect(); rt = r.top; rb = r.bottom; }
   const pane = document.querySelector('.ed'), top = stick(), bot = innerHeight - (pane && !pane.hidden ? pane.offsetHeight : 0);
+  if (pageOn && !calOn()) {             /* 翻頁模式：整句還在這一頁就不動，不在就直接翻到「這句在第一行」的那一頁 */
+    if (!force && rt >= top + 2 && rb <= bot - 2) return;
+    const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.9;
+    window.scrollTo(0, scrollY + rt - top - Math.max(6, (lh - parseFloat(cs.fontSize)) / 2));
+    flipFx(rt > top ? 1 : -1); return;
+  }
   let want = top + (bot - top) * 0.3;
   if (want + (rb - rt) > bot - 12) want = bot - 12 - (rb - rt);
   if (want < top + 12) want = top + 12;
@@ -322,7 +330,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   show(); followShow = show;
 }
 /* 12/11 使用者要求：每台裝置的工具列順序都一樣——
-   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度，電腦版接著 排版 → 校；
+   ① 目錄 ② 底色 ③ 字型 ④ 字體大小 ⑤ 文字欄寬 ⑥ 行距 ⑦ 反白 ⑧ 播放速度 ⑨ 翻頁，電腦版接著 排版 → 影片大小 → 全螢幕，最後是「校」；
    時間一律放在進度條右邊。新的按鈕請加在這串的最後面 */
 {
   const mq = matchMedia('(max-width: 899px)');
@@ -330,7 +338,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     const fb = $('flb'), now = $('now'), seekEl = $('seek'), bar = document.querySelector('.bar');
     if (!fb || !now || !seekEl || !bar) return;
     seekEl.after(now); now.classList.add('now-tl'); fb.classList.add('flb-bar');
-    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('layb'), $('calb'), $('fsb'), $('colb')];
+    const ORDER = [bar.querySelector('.homeb'), $('thb'), $('ffb'), $('fzb'), $('twb'), $('lhb'), fb, $('rateb'), $('pgb'), $('layb'), $('colb'), $('fsb'), $('calb')];
     ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
     /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
     fb.classList.remove('ico');
@@ -373,9 +381,15 @@ seek.addEventListener('change', () => {
 {
   const TW = [600, 680, 760, 840, 920, 1000, 1100, 1200, 1300, 1400, 1600, 1800], FULL = 0;
   const mk = (id, cls, html, label) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ' + cls; e.id = id; e.innerHTML = html; if (label) { e.setAttribute('aria-label', label); e.title = label; } return e; };
-  const lb = mk('layb', 'wide-only lay-b', ''), cb = mk('colb', 'wide-only', '');
+  const lb = mk('layb', 'wide-only lay-b', ''), cb = mk('colb', 'wide-only lay-b', '');
+  lb.setAttribute('aria-haspopup', 'true'); lb.setAttribute('aria-expanded', 'false');
   const LAY_TOP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="9" rx="1.6" fill="currentColor" fill-opacity=".28"/><path d="M4 16h16M4 20h16"/></svg>';
   const LAY_SIDE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="9" height="14" rx="1.6" fill="currentColor" fill-opacity=".28"/><path d="M14.5 7h7M14.5 12h7M14.5 17h7"/></svg>';
+  const LAY_RS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h7M2.5 12h7M2.5 17h7"/><rect x="12.5" y="5" width="9" height="14" rx="1.6" fill="currentColor" fill-opacity=".28"/></svg>';
+  /* 12/11 使用者要求：排版三選一（上下、左右＝影片在左、右左＝文字在左），影片放大／縮小也改成圖示 */
+  const LAYS = [['top', '上下排版', '影片在上、文字在下', LAY_TOP], ['side', '左右排版', '影片在左、文字在右', LAY_SIDE], ['rside', '右左排版', '文字在左、影片在右', LAY_RS]];
+  const lay = () => { const v = store.get('xj-layout'); return LAYS.some(l => l[0] === v) ? v : 'side'; };
+  const VS = sign => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="11.5" rx="1.8"/><path d="M8.3 7.4v5.2l4.2-2.6z" fill="currentColor" stroke="none"/><circle cx="18" cy="17.6" r="4.8" style="fill:var(--bg)"/><path d="M15.7 17.6h4.6${sign ? 'M18 15.3v4.6' : ''}"/></svg>`;
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
   const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
   $('fsm').before(lb, cb, twb);
@@ -397,12 +411,31 @@ seek.addEventListener('change', () => {
     else document.documentElement.style.removeProperty('--tw');
     document.documentElement.style.setProperty('--twn', !wide.matches && tw !== FULL ? tw + 'px' : 'none');
     /* 12/11 使用者要求：排版鍵改成圖示——按下去會變成圖上的排法（上下：影片在上、文字在下；左右：影片在左、文字在右） */
-    lb.innerHTML = top ? LAY_SIDE : LAY_TOP; const ll = top ? '改成左右排版' : '改成上下排版'; lb.setAttribute('aria-label', ll); lb.title = ll;
-    cb.textContent = small ? '放大影片' : '縮小影片';
+    const L = LAYS.find(l => l[0] === lay()); document.body.classList.toggle('lay-rs', L[0] === 'rside');
+    lb.innerHTML = L[3]; lb.setAttribute('aria-label', '排版：' + L[1]); lb.title = '排版：' + L[1] + '（' + L[2] + '）';
+    cb.innerHTML = VS(small); const cl = small ? '放大影片' : '縮小影片'; cb.setAttribute('aria-label', cl); cb.title = cl;
     document.documentElement.style.setProperty('--stick', stick() + 'px');
     if (cur >= 0) setTimeout(() => { lastUser = 0; follow(segs[cur], true); }, 350);
   };
-  lb.onclick = () => { store.set('xj-layout', isTop() ? 'side' : 'top'); apply(); };
+  {
+    const lm = document.createElement('div'); lm.className = 'thm laym'; lm.hidden = true; lm.setAttribute('role', 'menu'); lm.setAttribute('aria-label', '排版');
+    lm.innerHTML = '<p class="thm-tt">排版</p>' + LAYS.map(([k, n, d, ic]) => `<button role="menuitemradio" data-l="${k}">${ic}<span>${n}<small>${d}</small></span></button>`).join('');
+    document.body.appendChild(lm);
+    const lclose = () => { lm.hidden = true; lb.setAttribute('aria-expanded', 'false'); };
+    lb.onclick = e => {
+      e.stopPropagation();
+      if (!lm.hidden) return lclose();
+      lm.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-checked', b.dataset.l === lay()));
+      lm.hidden = false; lb.setAttribute('aria-expanded', 'true');
+      const r = lb.getBoundingClientRect(), w = lm.offsetWidth, h = lm.offsetHeight;
+      lm.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+      lm.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+    };
+    lm.onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; store.set('xj-layout', b.dataset.l); lclose(); apply(); };
+    document.addEventListener('click', e => { if (!lm.hidden && !lm.contains(e.target) && !lb.contains(e.target)) lclose(); });
+    addEventListener('scroll', () => { if (!lm.hidden) lclose(); }, { passive: true });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !lm.hidden) { lclose(); lb.focus(); } });
+  }
   cb.onclick = () => { store.set('xj-vsmall', store.get('xj-vsmall') === '1' ? '0' : '1'); apply(); };
   const menu = document.createElement('div'); menu.className = 'thm twm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '文字欄寬');
   document.body.appendChild(menu);
@@ -524,7 +557,9 @@ function placeEd() {
   const side = $('side'), txt = $('txt');
   const two = innerWidth >= 900 && !document.body.classList.contains('lay-top') && side && txt;
   ed.classList.toggle('ed-r', !!two);
-  ed.style.left = two ? Math.max(0, side.getBoundingClientRect().right + 12) + 'px' : '';   /* 從左欄右邊開始，面板寬一點才排得下兩排 */
+  const rs = two && document.body.classList.contains('lay-rs'), sr = two ? side.getBoundingClientRect() : null;
+  ed.style.left = two ? (rs ? '0px' : Math.max(0, sr.right + 12) + 'px') : '';
+  ed.style.right = rs ? Math.max(0, innerWidth - sr.left + 12) + 'px' : '';   /* 從左欄右邊開始，面板寬一點才排得下兩排 */
 }
 addEventListener('resize', placeEd);
 if (window.ResizeObserver) { new ResizeObserver(edRoom).observe(ed); const ro = new ResizeObserver(placeEd); ['side', 'txt'].forEach(id => $(id) && ro.observe($(id))); }
@@ -1147,7 +1182,7 @@ const applyRate = () => { if (ready && player.setPlaybackRate) try { player.setP
 let syncRateBtn = () => {};
 const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001) { rate = r; store.set('xj-rate', rate); syncRateBtn(); } };
 {
-  const RATES = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
+  const RATES = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2];   /* 12/11 加上 0.5× 和 2× */
   const SLEEP = [0, 15, 30, 45, 60, 90];
   const rl = r => (r === 1 ? '1' : String(r)) + '×';
   const b = document.createElement('button'); b.className = 'btn rt-b'; b.id = 'rateb'; b.type = 'button'; b.title = '播放速度、定時停止'; b.setAttribute('aria-label', '播放速度、定時停止'); b.setAttribute('aria-haspopup', 'true');
@@ -1159,7 +1194,7 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   const paint = () => {
     let avail = RATES;
     try { const a = ready && player.getAvailablePlaybackRates && player.getAvailablePlaybackRates(); if (a && a.length) { const f = RATES.filter(r => a.includes(r)); if (f.length >= 3) avail = f; } } catch (e) {}
-    menu.innerHTML = '<p class="thm-tt">播放速度</p><div class="rt-g">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
+    menu.innerHTML = '<p class="thm-tt">播放速度</p><div class="rt-g' + (avail.length % 4 === 0 ? ' rt-g4' : '') + '">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
       + '<p class="thm-tt">定時停止播放</p><div class="rt-g">' + SLEEP.map(m => `<button role="menuitemradio" data-s="${m}" aria-checked="${m ? 'false' : String(!sleepAt)}">${m ? m + '分' : '不定時'}</button>`).join('') + '</div>'
       + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。</p>`;
   };
@@ -1232,6 +1267,66 @@ window.onYouTubeIframeAPIReady = () => {
     }
   });
 };
+/* ---------- 翻頁模式（12/11 使用者要求）----------
+   開啟後點文字區就翻一頁，像翻書：點右邊（右側七成）下一頁，點左邊（左側三成）上一頁；鍵盤 PageDown／PageUp 也可以。
+   每一頁從完整的一行開始；影片播放、勾了「捲動」時，目前這句跑出這一頁就自動翻到那一頁。
+   翻頁模式時點文字不會跳影片（要跳請先關掉翻頁）；校對模式不受影響。照樣可以用手指滑。 */
+{
+  const BOOK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10 5 7 4.5 3 5v13.2c4-.5 7 0 9 1.6 2-1.6 5-2.1 9-1.6V5c-4-.5-7 0-9 1.6z"/><path d="M12 6.6v13.2"/><path d="M15.2 10.2l2.3 2-2.3 2"/></svg>';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pg-b'; b.id = 'pgb'; b.innerHTML = BOOK;
+  b.setAttribute('aria-label', '翻頁模式'); b.title = '翻頁模式：點一下翻一頁';
+  ($('rateb') || $('calb')).after(b);
+  const txt = $('txt'), body = $('body');
+  const show = () => { b.setAttribute('aria-pressed', pageOn ? 'true' : 'false'); document.body.classList.toggle('pg-on', pageOn); };
+  flipFx = d => { if (reduced) return; txt.classList.remove('pg-n', 'pg-p'); void txt.offsetWidth; txt.classList.add(d > 0 ? 'pg-n' : 'pg-p'); };
+  txt.addEventListener('animationend', () => txt.classList.remove('pg-n', 'pg-p'));
+  const area = () => { const pane = document.querySelector('.ed'); return { top: stick(), bot: innerHeight - (pane && !pane.hidden ? pane.offsetHeight : 0) }; };
+  const metrics = () => { const p = body.querySelector('p') || txt, cs = getComputedStyle(p), fs = parseFloat(cs.fontSize) || 20; return { lh: parseFloat(cs.lineHeight) || fs * 1.9, fs }; };
+  /* 找出畫面上某個高度那一行的字（回傳那個字的框） */
+  const lineAt = y => {
+    const br = body.getBoundingClientRect(); if (y < br.top || y > br.bottom) return null;
+    const x = br.left + Math.min(60, br.width / 4); let node = null, off = 0;
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; off = r.startOffset; } }
+    else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { node = p.offsetNode; off = p.offset; } }
+    if (!node || node.nodeType !== 3 || !body.contains(node) || !node.length) return null;
+    const r = document.createRange(); off = Math.min(off, node.length - 1); r.setStart(node, off); r.setEnd(node, off + 1);
+    const rc = r.getClientRects()[0] || r.getBoundingClientRect(); return rc && rc.height ? rc : null;
+  };
+  const turn = d => {
+    const { top, bot } = area(), { lh, fs } = metrics(), lead = Math.max(6, (lh - fs) / 2), page = bot - top;
+    if (page < lh * 3) return window.scrollBy(0, d * page);
+    const y0 = scrollY;
+    if (d > 0) {
+      const rc = lineAt(bot - 3);
+      let dy = page - lh;                                         /* 找不到行就翻「一頁減一行」 */
+      if (rc && rc.top > top + lh && rc.top < bot) dy = (rc.bottom <= bot - 1 ? rc.top + lh : rc.top) - top - lead;   /* 最後一行完整看得到就從下一行開始，被切到就從它開始 */
+      window.scrollTo(0, y0 + dy);
+    } else {
+      window.scrollTo(0, Math.max(0, y0 - (page - lh)));
+      const rc = lineAt(top + 3);                                 /* 第一行被切到就往上補一點，讓它完整 */
+      if (rc && rc.top < top + lead) window.scrollTo(0, Math.max(0, scrollY - (top + lead - rc.top)));
+    }
+    if (Math.abs(scrollY - y0) > 2) flipFx(d);
+  };
+  b.onclick = () => {
+    pageOn = !pageOn; store.set('xj-page', pageOn ? '1' : '0'); show();
+    if (pageOn) toast('<span>翻頁模式：點畫面右邊翻下一頁，點左邊翻上一頁。要點句子跳影片，請先關掉翻頁。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 7000);
+  };
+  txt.addEventListener('click', e => {
+    if (!pageOn || calOn() || e.button) return;
+    if (e.target.closest('a,button,input,textarea,select,summary,label,.vnav')) return;
+    const sel = getSelection && getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) return;   /* 正在選字複製時不翻頁 */
+    e.preventDefault(); e.stopPropagation();
+    const r = txt.getBoundingClientRect();
+    lastUser = Date.now(); turn(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
+  }, true);
+  addEventListener('keydown', e => {
+    if (!pageOn || calOn() || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'PageDown' && e.key !== 'PageUp')) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault(); lastUser = Date.now(); turn(e.key === 'PageDown' ? 1 : -1);
+  });
+  show();
+}
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 setTimeout(() => { if (!ready && $('vmsg')) $('vmsg').innerHTML = `影片載入不了（這個檔案要放到網站上才能播放）。<br>文字稿仍可閱讀，或<a href="${esc($('ytl').href)}">到 YouTube 觀看</a>`; }, 9000);
 }

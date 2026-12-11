@@ -368,12 +368,39 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 .bar>#flb span{display:none}
 .bar>#flb svg{width:22px;height:22px}
 #calb{font-weight:600}
+/* 12/11 使用者要求：電腦版和平板一樣——每顆鍵都是一樣大的方塊、只放圖示、順序相同。
+   左右排版的左欄較窄，鍵排成整齊的方格（一排放不下就換第二排）；上下排版一排排開，「校」靠最右邊 */
 @media(min-width:900px){
-  .btn.lay-b{display:inline-flex;align-items:center;justify-content:center;padding:0;width:44px}
-  body:not(.lay-top) .side .bar>#flb,body:not(.lay-top) .side .bar>#layb,body:not(.lay-top) .side .bar>#calb,body:not(.lay-top) .side .bar>#thb,body:not(.lay-top) .side .bar>#fsb,body:not(.lay-top) .side .bar>.homeb{flex:none;width:44px;padding:0}
+  .bar>.homeb,.bar>#thb,.bar>#ffb,.bar>#fzb,.bar>#twb,.bar>#lhb,.bar>#flb,.bar>#rateb,.bar>#pgb,.bar>#layb,.bar>#colb,.bar>#fsb,.bar>#calb{flex:none;width:52px;height:52px;min-width:0;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>#fsb[hidden]{display:none}
+  .bar>.homeb>svg,.bar>#thb>svg,.bar>#twb>svg,.bar>#lhb>svg,.bar>#flb>svg,.bar>#pgb>svg,.bar>#layb>svg,.bar>#colb>svg,.bar>#fsb>svg{width:26px;height:26px}
+  .bar>#fzb .fz-ic{font-size:22px}
+  .bar>#ffb .ff-ic{font-size:24px}
+  .bar>#rateb,.bar>#calb{font-size:18px}
+  body.lay-top .bar{gap:8px}
+  body.lay-top .bar>#calb{margin-left:auto}
+  body:not(.lay-top) .side .bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+  body:not(.lay-top) .side .bar::after{display:none}
+  body:not(.lay-top) .side .bar>.homeb,body:not(.lay-top) .side .bar>#thb,body:not(.lay-top) .side .bar>#ffb,body:not(.lay-top) .side .bar>#fzb,body:not(.lay-top) .side .bar>#twb,body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#flb,body:not(.lay-top) .side .bar>#rateb,body:not(.lay-top) .side .bar>#pgb,body:not(.lay-top) .side .bar>#layb,body:not(.lay-top) .side .bar>#colb,body:not(.lay-top) .side .bar>#fsb,body:not(.lay-top) .side .bar>#calb{width:auto;height:auto;max-height:56px;aspect-ratio:1/1;padding:0}
+  body:not(.lay-top) .side .bar>.stp{display:none}
   .tl .now.now-tl{font-size:16px}
   .now.now-tl .tot{color:var(--mute)}
+  /* 右左排版：文字在左、影片在右 */
+  body.lay-rs:not(.lay-top) .wrap{grid-template-columns:minmax(0,var(--tw,920px)) var(--vw)}
+  body.lay-rs:not(.lay-top) .side{order:2}
 }
+/* 排版選單：三種排法，各有圖示 */
+.thm.laym{width:min(300px,calc(100vw - 16px))}
+.laym button svg{width:30px;height:30px}
+.laym button span{display:flex;flex-direction:column;line-height:1.3}
+.laym button small{font-size:13px;color:var(--mute);font-weight:400}
+.rt-g.rt-g4{grid-template-columns:repeat(4,1fr)}
+/* 翻頁模式：翻頁時文字輕輕滑入，像翻到下一頁 */
+@keyframes pgN{from{opacity:.2;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes pgP{from{opacity:.2;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.txt.pg-n{animation:pgN .24s ease-out}
+.txt.pg-p{animation:pgP .24s ease-out}
+body.pg-on:not(.calmode) .txt{-webkit-tap-highlight-color:transparent}
 /* 反白選單：三個勾選（捲動、反白、底線），勾了反白才出現反白顏色，勾了底線才出現底線顏色 */
 .ulc-row[hidden]{display:none}
 .thm .fck[aria-checked="true"]{background:transparent;font-weight:600}
@@ -431,11 +458,11 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
 @media(max-width:899px){
   .bar{gap:6px;flex-wrap:nowrap}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
   .bar>#calb{flex:none;margin-left:auto}
   .bar>.flb-bar span{display:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
   .bar>#fzb .fz-ic{font-size:clamp(17px,5.2vw,23px)}
   .bar>#ffb .ff-ic{font-size:clamp(19px,5.8vw,25px)}
   .bar>#rateb{font-size:clamp(14px,4.3vw,18px)}
