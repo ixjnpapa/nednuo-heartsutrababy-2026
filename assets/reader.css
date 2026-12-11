@@ -580,3 +580,21 @@ body.imm:not(.calmode) .txt{max-width:var(--tw,var(--twn,none));margin-inline:au
 .imm-h svg{width:18px;height:18px}
 .imm-h:hover,.imm-h:focus-visible{color:var(--ink)}
 .imm-h[hidden],body.calmode .imm-h{display:none}
+/* 12/11 護眼：暖色（減少藍光）和「螢幕再暗一點」是蓋在整個畫面上的一層，點得穿、不擋按鍵 */
+html[data-warm]::before,html[data-dim]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483000}
+html[data-warm]::before{background:#ff9636;mix-blend-mode:multiply;opacity:var(--warm,.14)}
+html[data-warm="1"]{--warm:.1}html[data-warm="2"]{--warm:.18}html[data-warm="3"]{--warm:.27}
+html[data-dim]::after{background:#000;opacity:var(--dim,.15)}
+html[data-dim="1"]{--dim:.12}html[data-dim="2"]{--dim:.24}html[data-dim="3"]{--dim:.36}
+@media print{html::before,html::after{display:none!important}}
+.eye{margin-top:4px;border-top:1px solid var(--line);padding-top:6px}
+.thm .eye .thm-ct{margin-top:0;border-top:0;border-radius:10px}
+.eye-rest-t{position:fixed;z-index:60;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100vw - 24px));padding:12px 12px 12px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--bg));color:var(--ink);font-size:16px;line-height:1.55;box-shadow:0 10px 30px rgb(0 0 0 / .25)}
+.eye-rest-t[hidden]{display:none}
+.eye-rest-t button{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:var(--tint);color:var(--ink);font-size:16px;cursor:pointer}
+/* 12/11 黑底白字：字不用純白，少一點刺眼的光暈（要更清楚可以開「字更清楚」） */
+html[data-theme="black"]{--ink:#d4d4d4;--mute:#959595}
+/* 12/11 專心模式：影片播放時，正在講的那段以外的文字淡一點 */
+body.fcs.pl:not(.calmode):not(.pg-on) .txt p:not(:has(.seg.cur)){opacity:.42}
+body.fcs:not(.calmode) .txt p{transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){body.fcs .txt p{transition:none!important}}

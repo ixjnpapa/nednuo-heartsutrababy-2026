@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='112',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='113',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -291,7 +291,8 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     + '<div class="ulc-row fc-h"><span>反白顏色</span><div class="ulc-sw">' + HLC.map(([k, name]) => `<button type="button" class="ulc hlc" data-h="${k}" aria-label="反白：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
     + ckb(FL[2])
     + '<div class="ulc-row fc-u"><span>底線顏色</span><div class="ulc-sw">' + ULC.map(([k, name]) => `<button type="button" class="ulc" data-c="${k}" aria-label="底線：${name}" title="${name}"><i></i></button>`).join('') + '</div></div>'
-    + '<p class="thm-tip">沒勾「捲動」時，可以自己捲動慢慢讀，畫面不會被拉回去。</p>';
+    + `<button type="button" role="menuitemcheckbox" class="fck fcs-b">${CK}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16" opacity=".35"/><path d="M4 12h16"/><path d="M4 18h16" opacity=".35"/></svg>淡化其他段落</button>`
+    + '<p class="thm-tip">沒勾「捲動」時，可以自己捲動慢慢讀，畫面不會被拉回去。勾「淡化其他段落」，播放時只有正在講的那段最清楚，比較容易專心。</p>';
   document.body.appendChild(menu);
   const markC = () => { menu.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === ulc)); menu.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === hlc)); };
   const show = () => {
@@ -299,6 +300,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     fb.innerHTML = IC[m] + `<span>${f[2]}</span>`; fb.setAttribute('aria-label', '影片播放時：' + f[1]); fb.title = '影片播放時：' + f[1];
     const fl = M2F[m];
     menu.querySelectorAll('button[data-f]').forEach(b => b.setAttribute('aria-checked', fl.includes(b.dataset.f)));
+    menu.querySelector('.fcs-b').setAttribute('aria-checked', document.body.classList.contains('fcs'));
     menu.querySelector('.fc-h').hidden = !fl.includes('h'); menu.querySelector('.fc-u').hidden = !fl.includes('u'); markC();
     menu.querySelector('.thm-tt').textContent = calOn() ? '校對時，影片播放時' : '影片播放時';
     document.body.dataset.follow = m;
@@ -317,6 +319,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     if (hb) { hlc = hb.dataset.h; store.set('xj-hlc', hlc); document.documentElement.dataset.hlc = hlc; markC(); return; }
     const c = e.target.closest('[data-c]');
     if (c) { ulc = c.dataset.c; store.set('xj-ulc', ulc); document.documentElement.dataset.ulc = ulc; markC(); return; }   /* 選顏色不關選單，可以多比較 */
+    if (e.target.closest('.fcs-b')) { const on = !document.body.classList.contains('fcs'); document.body.classList.toggle('fcs', on); store.set('xj-focus', on ? '1' : '0'); show(); return; }
     const b = e.target.closest('button[data-f]'); if (!b) return;
     const was = M2F[fm()], fl = 'shu'.split('').filter(x => x === b.dataset.f ? !was.includes(x) : was.includes(x)).join(''), k = F2M[fl];
     if (calOn()) { fmodeC = k; store.set('xj-follow-cal', fmodeC); } else { fmodeR = k; store.set('xj-follow', fmodeR); }
@@ -325,6 +328,7 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
   };
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== fb) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); fb.focus(); } });
+  document.body.classList.toggle('fcs', store.get('xj-focus') === '1');
   show(); followShow = show;
 }
 /* 12/11 使用者要求：每台裝置的工具列順序都一樣——
@@ -1054,11 +1058,11 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
   tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
   ($('twb') || $('ffb') || $('lhb') || $('fsp').closest('.stp')).after(tb);
   const menu = document.createElement('div'); menu.className = 'thm'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。選「自動」會跟著手機的深色模式切換。看不清楚小字時，可以打開「字更清楚」。</p>';
+  menu.innerHTML = THEMES.map(([k, name, sw]) => `<button role="menuitemradio" data-k="${k}"><span class="sw" style="background:${sw}"></span>${name}</button>`).join('') + '<button type="button" class="thm-ct" role="switch" aria-checked="false"><span class="tsw" aria-hidden="true"><span class="tsw-k"></span></span>字更清楚（加強對比）</button><p class="thm-tip">晚上建議黑底或灰底；白天光線亮時可用米色。選「自動」會跟著手機的深色模式切換。看不清楚小字時，可以打開「字更清楚」。</p>' + (window.xjEye ? xjEye.html() : '');
   document.body.appendChild(menu);
   const ct = menu.querySelector('.thm-ct');
   lhSet(lh);
-  const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); };
+  const mark = () => { menu.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-checked', b.dataset.k === cur())); ct.setAttribute('aria-checked', de.dataset.contrast === 'hi'); if (window.xjEye) xjEye.mark(menu); };
   const close = () => { menu.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
   tb.onclick = e => {
     e.stopPropagation();
@@ -1069,6 +1073,7 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
     menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
   };
   menu.onclick = e => {
+    if (window.xjEye && xjEye.click(menu, e.target)) return;   /* 護眼設定：選了不關選單，可以多比較 */
     const b = e.target.closest('button'); if (!b) return;
     if (b === ct) { const on = de.dataset.contrast !== 'hi'; if (on) de.dataset.contrast = 'hi'; else delete de.dataset.contrast; store.set('xj-contrast', on ? 'hi' : ''); ct.setAttribute('aria-checked', on); return; }
     const k = b.dataset.k;
@@ -1104,6 +1109,7 @@ let lastSaved = 0, jumpTo = null;
     else jumpTo = { t: +m[2] };
   }
   try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
+  setTimeout(() => { try { const o = JSON.parse(store.get('xj-log') || '{}')[PAGE]; logRead(o ? o.i : 0); } catch (e) {} }, 0);
 }
 
 /* ---------- 閱讀舒適：記住讀到哪裡、上一卷／下一卷、播放速度與定時停止 ---------- */
@@ -1145,6 +1151,16 @@ function savePos(i, o) {
     if (i > 0) { m[PAGE] = { i, at: Date.now() }; if (o > 0) m[PAGE].o = o; } else delete m[PAGE];
     const ks = Object.keys(m); if (ks.length > 400) ks.sort((a, b) => m[a].at - m[b].at).slice(0, ks.length - 400).forEach(k => delete m[k]);
     store.set(POSK, JSON.stringify(m));
+  } catch (e) {}
+  logRead(i);
+}
+/* 12/11 使用者要求：首頁的「閱讀日誌」——記每一卷最後讀的時間、讀到第幾句、最遠讀到哪裡（只記在這台裝置上） */
+function logRead(i) {
+  try {
+    const L = JSON.parse(store.get('xj-log') || '{}'), o = L[PAGE] || {}, h = Math.max(0, i || 0);
+    L[PAGE] = { at: Date.now(), i: h, n: N, mx: Math.max(o.mx || 0, h) };
+    const ks = Object.keys(L); if (ks.length > 300) ks.sort((a, b) => L[a].at - L[b].at).slice(0, ks.length - 300).forEach(k => delete L[k]);
+    store.set('xj-log', JSON.stringify(L));
   } catch (e) {}
 }
 function saveLast(i, reading) {
@@ -1266,8 +1282,18 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   show(); syncRateBtn = show;
 }
 /* 影片狀態：開始播放時，從上次讀到的那句開始；播完時提示下一卷 */
+/* 12/11 影片播放時螢幕不會自己變暗、鎖定（暫停就恢復平常）；專心模式要知道是不是在播 */
+let wakeL = null;
+const wake = on => {
+  try {
+    if (on && !wakeL && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeL = l; l.addEventListener('release', () => { if (wakeL === l) wakeL = null; }); }).catch(() => {});
+    else if (!on && wakeL) { wakeL.release().catch(() => {}); wakeL = null; }
+  } catch (e) {}
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing()) wake(true); });
 function onState(e) {
   document.body.classList.toggle('xj-pl', e.data === 1);
+  const pl = e.data === 1; document.body.classList.toggle('pl', pl); window.__xjPlaying = pl; wake(pl);
   if (e.data === 1) {
     applyRate();
     if (parked != null) {
