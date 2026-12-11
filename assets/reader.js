@@ -1093,6 +1093,10 @@ let nextVol = null;
 let rate = +(store.get('xj-rate') || 1); if (!(rate >= 0.5 && rate <= 2)) rate = 1;
 let sleepAt = 0;
 const applyRate = () => { if (ready && player.setPlaybackRate) try { player.setPlaybackRate(rate); } catch (e) {} };
+/* 在 YouTube 影片自己的設定裡改速度時，也跟著記下來，按鍵顯示一致；之後按播放才不會被改回原本的速度。
+   反白是每 0.25 秒照影片「目前播到的時間」來找句子，所以任何速度都對得上 */
+let syncRateBtn = () => {};
+const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001) { rate = r; store.set('xj-rate', rate); syncRateBtn(); } };
 {
   const RATES = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
   const SLEEP = [0, 15, 30, 45, 60, 90];
@@ -1133,7 +1137,7 @@ const applyRate = () => { if (ready && player.setPlaybackRate) try { player.setP
     sleepAt = 0; show();
     if (playing()) { player.pauseVideo(); toast('<span>定時到了，已暫停播放</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 60000); }
   }, 1000);
-  show();
+  show(); syncRateBtn = show;
 }
 /* 影片狀態：開始播放時，從上次讀到的那句開始；播完時提示下一卷 */
 function onState(e) {
@@ -1174,6 +1178,7 @@ window.onYouTubeIframeAPIReady = () => {
     events: {
       onReady: () => { ready = true; $('vmsg').remove(); applyRate(); },
       onStateChange: onState,
+      onPlaybackRateChange: onRate,
       onError: () => { $('vmsg').innerHTML = `影片無法在此播放，<a href="${esc($('ytl').href)}">改到 YouTube 觀看</a>`; }
     }
   });
