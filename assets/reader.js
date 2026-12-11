@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='130',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='131',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1296,14 +1296,17 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
     e.stopPropagation();
     if (menu.hidden && playMode()) {
       if (!ready || !player.playVideo) { toast('<span>影片還在載入，請稍等一下再按 ▶。</span>', 4000); return; }
-      starting = Date.now(); playFrom(book.startIdx()); show();
+      /* parked：還沒真的開始播之前，反白和頁面都停在這一頁的第一句（不會被時間 0:00 拉回第 1 頁）；
+         萬一手機擋住播放、讀者改按影片上的播放鍵，也會從這句開始 */
+      const si = book.startIdx(); starting = Date.now(); playFrom(si); parked = si; show();
       /* 有些手機不讓網頁直接開始播：2.6 秒後還沒在播（也不是在緩衝），就請讀者按一次影片上的播放鍵 */
       setTimeout(() => {
         starting = 0; show();
         let st = -1; try { st = player.getPlayerState(); } catch (x) {}
         if (st !== 1 && st !== 3) {
+          hold = null; setCur(si);
           if (document.body.classList.contains('v-hide') && $('vhb')) $('vhb').click();
-          toast('<span>這支手機不讓網頁直接開始播放。請按一下上方影片裡的播放鍵，之後就可以用 ▶ 鍵了。</span>', 9000);
+          toast('<span>影片沒有開始播放（有些手機要先在影片上按一次）。請按一下上方影片裡的播放鍵，會從這一頁第一句開始；之後就可以直接用 ▶ 鍵了。</span>', 9000);
         }
       }, 2600);
       return;
