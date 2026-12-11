@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='135',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='136',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1584,17 +1584,9 @@ window.onYouTubeIframeAPIReady = () => {
     }
     const p = posTop(); return p ? (head[p.i] ?? p.i) : 0;
   };
-  /* 播放中自己翻頁（點、滑、翻頁鍵、至首頁／末頁）：停 0.7 秒沒再翻，語音就改從新這一頁的第一句接著播；
-     翻回正在講的那一頁就不動，照原本的地方繼續 */
-  let mvT = 0;
-  const moved = () => {
-    if (!playing()) return; clearTimeout(mvT);
-    mvT = setTimeout(() => {
-      if (!on || !playing()) return;
-      if (cur >= 0 && segs[cur] && Math.floor(colOf(segs[cur]) / per) === s) { lastUser = 0; return; }
-      playFrom(startIdx());
-    }, 700);
-  };
+  /* 12/11 播放中自己翻頁（點、滑、翻頁鍵、至首頁／末頁）：只翻頁，聲音完全不動，照原本的地方繼續播。
+     要從這一頁開頭聽，先暫停再按 ▶。勾了「捲動」的話，停手 6 秒後畫面才會再跟上正在講的那句 */
+  const moved = () => {};
   const afterTurn = () => {
     if (playing()) return;
     const p = curP || posTop(); if (!p) return; const i = head[p.i] ?? p.i; savePos(p.i, p.o); if (i > 0) saveLast(i, true);
