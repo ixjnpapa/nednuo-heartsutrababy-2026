@@ -732,16 +732,45 @@ if (EDIT) {
   /* 兩排按鈕：第一排後面接「用目前時間｜標記下一段」，第二排（到「修改文字」為止）後面接「全移｜復原」 */
   const row1 = $('edt').closest('.ed-row'), row2 = $('edd').closest('.ed-row'), top = document.createElement('div');
   top.className = 'ed-top'; row1.classList.add('r1'); row2.classList.add('r2');
-  row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub);
+  /* 【固定規則】剪輯、播放、用目前時間、標記下一段、全移、復原這六顆鈕的位置永遠不動（常按，按慣了位置）。
+     會出現／消失的鈕（例如「還原原文」）一律放在「復原」右邊（格子第 4 欄以後），不要插在這六顆前面；
+     第一欄的寬度由 layTop() 固定好，第二排的鈕增減也推不動它們。以後新增按鈕請照這個規則。 */
+  const tr = $('edtr'); tr.className = 'btn';
+  row1.before(top); nb.className = 'btn'; cb.className = 'btn'; top.append(row1, cb, nb, row2, ck, ub, tr);
   const jb = $('jumpb'); jb.className = 'btn sm'; $('eds').after(jb);      /* 至未校：放在儲存右邊 */
   const kb = document.createElement('button'); kb.className = 'btn sm'; kb.id = 'cutb'; kb.type = 'button'; kb.title = '拆開這一句（顯示可拆的位置）'; kb.setAttribute('aria-label', kb.title);
   kb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></svg>';
   $('edplay').before(kb);
   kb.onclick = () => { cutOpen = !cutOpen; openEd(edI); };
   /* 第二排塞不下時改用短字（按鈕上滑鼠停一下會顯示完整說明），永遠維持兩排 */
-  const SHORT = { edm: '−0.4', edp: '＋0.4', edd: '刪校對點', edjp: '併前句', edjn: '併後句', edmh: '頭移上句', edmt: '尾移下句', edun: '分回', edtx: '改字', edtr: '還原字' };
+  const SHORT = { edm: '−0.4', edp: '＋0.4', edd: '刪校對點', edjp: '併前句', edjn: '併後句', edmh: '頭移上句', edmt: '尾移下句', edun: '分回', edtx: '改字' };
   for (const id in SHORT) { const e = $(id); if (e) { e.dataset.l = e.textContent; e.dataset.s = SHORT[id]; if (!e.title) e.title = e.textContent; } }
+  /* 電腦版：第一欄寬度＝「第二排所有可能出現的鈕全部顯示時」需要的寬度（放不下就用短字），
+     跟這一句實際顯示哪幾顆無關，所以換句子、改完字都不會把右邊的鈕推動 */
+  const wide = matchMedia('(min-width:760px)'), lab = r => [...r.children].filter(e => e.dataset.l);
+  const layTop = () => {
+    top.style.gridTemplateColumns = '';
+    if (!wide.matches || !top.offsetWidth) return;
+    const kids = [...row2.children], was = kids.map(e => e.hidden), trWas = tr.hidden;
+    try {
+      kids.forEach(e => e.hidden = false); tr.hidden = false;
+      top.style.gridTemplateColumns = 'max-content max-content max-content max-content';
+      row1.style.width = row2.style.width = 'max-content';
+      const w = (r, k) => { lab(r).forEach(e => e.textContent = e.dataset[k]); return r.getBoundingClientRect().width; };
+      const r1 = w(row1, 'l'), r1s = w(row1, 's'), r2 = w(row2, 'l'), r2s = w(row2, 's');
+      const gap = parseFloat(getComputedStyle(top).columnGap) || 0;
+      const rest = top.clientWidth - Math.max(cb.offsetWidth, ck.offsetWidth) - Math.max(nb.offsetWidth, ub.offsetWidth) - tr.offsetWidth - 3 * gap;
+      const col = [Math.max(r1, r2), Math.max(r1, r2s), Math.max(r1s, r2s)].find(x => x <= rest) ?? rest;
+      top.style.gridTemplateColumns = `${Math.max(0, Math.ceil(col))}px max-content max-content max-content`;
+    } finally {
+      row1.style.width = row2.style.width = '';
+      kids.forEach((e, n) => e.hidden = was[n]); tr.hidden = trWas;
+    }
+  };
+  if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { if (top.offsetWidth && top.offsetWidth !== lw) { lw = top.offsetWidth; fitR2(); } }).observe(top); }
+  if (document.fonts) document.fonts.ready.then(() => { if (!ed.hidden) fitR2(); });   /* 字型載入後寬度會變，重算一次 */
   fitR2 = () => {
+    layTop();
     for (const row of [row1, row2]) {
       const bs = [...row.children].filter(e => e.dataset.l);
       bs.forEach(e => e.textContent = e.dataset.l);
