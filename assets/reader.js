@@ -1105,8 +1105,11 @@ function keepPlace(fn) {
 const toastEl = document.createElement('div'); toastEl.className = 'rtoast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status');
 document.body.appendChild(toastEl);
 let toastT = 0;
+/* 翻頁模式時提示放在翻頁鍵上方，不擋住鍵 */
+function posToast() { if (toastEl.hidden) return; const f = document.body.classList.contains('bk-on') && document.querySelector('.bk-ft'), r = f && f.getBoundingClientRect(); toastEl.style.bottom = r && r.height && r.top < innerHeight && r.bottom > 0 ? Math.max(18, innerHeight - r.top + 10) + 'px' : ''; }
+addEventListener('scroll', posToast, { passive: true }); addEventListener('resize', posToast);
 function toast(html, ms) { toastEl.innerHTML = html; toastEl.hidden = false;
-  { const f = document.body.classList.contains('bk-on') && document.querySelector('.bk-ft'), r = f && f.getBoundingClientRect(); toastEl.style.bottom = r && r.height && r.top < innerHeight ? Math.max(18, innerHeight - r.top + 10) + 'px' : ''; }  /* 翻頁模式時提示放在翻頁鍵上方，不擋住鍵 */
+  posToast();
   clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 6000); }
 toastEl.addEventListener('click', e => { if (e.target.closest('[data-x]')) { toastEl.hidden = true; clearTimeout(toastT); } });
 
@@ -1336,6 +1339,7 @@ window.onYouTubeIframeAPIReady = () => {
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
+    posToast();
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
   const dropPool = () => { clearTimeout(poolT); if (pool) { if (pool.A) pool.A.remove(); pool.leaf.remove(); } pool = null; };
