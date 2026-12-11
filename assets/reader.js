@@ -901,24 +901,27 @@ function lhSet(n) { keepPlace(() => { lh = Math.max(1, Math.min(LH.length, n)); 
   addEventListener('scroll', () => { if (!menu.hidden) close(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); lb.focus(); } });
 }
-/* 字型：5 種常用中文字型，預設是最接近標楷體的楷書；非預設的網路字型等選到才下載（記在這台裝置上） */
+/* 字型：7 種，挑「長時間看也不吃力」的（12/11 使用者要求）：標楷體是使用者指定的預設，其餘六種筆畫粗細均勻、字面清楚、
+   網站用到的字都有。網路字型（Google Fonts，自由授權，只下載用到的字）等選到或打開選單才下載；選擇記在這台裝置上 */
 {
   const FONTS = [
-    ['kai', '標楷體（預設）', '', null],
-    ['wk', '霞鶩文楷', '"LXGW WenKai TC","DFKai-SB","BiauKai",serif', null],
-    ['ming', '思源宋體（明體）', '"Noto Serif TC","PMingLiU","Songti TC",serif', 'Noto+Serif+TC:wght@400;700'],
-    ['hei', '思源黑體（黑體）', '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Noto+Sans+TC:wght@400;700'],
-    ['yuan', '粉圓體（圓體）', '"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Huninn'] ];
+    ['kai', '標楷體', '預設，端正的楷書', '', null],
+    ['wk', '霞鶩文楷', '楷書，筆畫圓潤柔和', '"LXGW WenKai TC","DFKai-SB","BiauKai",serif', null],
+    ['ians', '芫荽', '手寫楷書，清爽好認', '"Iansui","LXGW WenKai TC",serif', 'Iansui'],
+    ['ming', '思源宋體', '書本明體，適合長篇閱讀', '"Noto Serif TC","PMingLiU","Songti TC",serif', 'Noto+Serif+TC:wght@400;700'],
+    ['hei', '思源黑體', '筆畫均勻，字小也清楚', '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Noto+Sans+TC:wght@400;700'],
+    ['round', '昭源圓體', '圓角黑體，柔和不刺眼', '"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Chiron+GoRound+TC:wght@400;700'],
+    ['yuan', '粉圓體', '圓體，字形親切', '"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', 'Huninn'] ];
   const de = document.documentElement, loaded = new Set();
-  const load = f => { if (!f[3] || loaded.has(f[0])) return; loaded.add(f[0]); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`; document.head.appendChild(l); };
+  const load = f => { if (!f[4] || loaded.has(f[0])) return; loaded.add(f[0]); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f[4]}&display=swap`; document.head.appendChild(l); };
   let cur = store.get('xj-font'); if (!FONTS.some(f => f[0] === cur)) cur = 'kai';
-  const apply = () => { const f = FONTS.find(x => x[0] === cur); load(f); if (f[2]) de.style.setProperty('--tf', f[2]); else de.style.removeProperty('--tf'); };
+  const apply = () => { const f = FONTS.find(x => x[0] === cur); load(f); if (f[3]) de.style.setProperty('--tf', f[3]); else de.style.removeProperty('--tf'); };
   apply();
   const fb = document.createElement('button'); fb.className = 'btn ff-b'; fb.id = 'ffb'; fb.type = 'button'; fb.title = '字型'; fb.setAttribute('aria-label', '字型'); fb.setAttribute('aria-haspopup', 'true');
   fb.innerHTML = '<span class="ff-ic" aria-hidden="true">字</span>';
   ($('lhb') || $('fsp').closest('.stp')).after(fb);
   const menu = document.createElement('div'); menu.className = 'thm ffm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '字型');
-  menu.innerHTML = '<p class="thm-tt">字型</p>' + FONTS.map(f => `<button role="menuitemradio" data-f="${f[0]}"${f[2] ? ` style='font-family:${f[2]}'` : ''}>${f[1]}</button>`).join('') + '<p class="thm-tip">只換講記文字的字型；字型記在這台裝置上。</p>';
+  menu.innerHTML = '<p class="thm-tt">字型</p>' + FONTS.map(f => `<button role="menuitemradio" data-f="${f[0]}"><span class="ff-n"${f[3] ? ` style='font-family:${f[3]}'` : ''}>${f[1]}</span><small>${f[2]}</small></button>`).join('') + '<p class="thm-tip">只換講記文字的字型；字型記在這台裝置上。</p>';
   document.body.appendChild(menu);
   const mark = () => menu.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-checked', b.dataset.f === cur));
   const close = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
