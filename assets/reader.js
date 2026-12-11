@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='115',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='116',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -230,7 +230,7 @@ let fmodeR = store.get('xj-follow'); if (!FOLLOW.some(f => f[0] === fmodeR)) fmo
 let fmodeC = store.get('xj-follow-cal'); if (!FOLLOW.some(f => f[0] === fmodeC)) fmodeC = 'hl';
 const fm = () => calOn() ? fmodeC : fmodeR;
 let followShow = () => {};
-let pageOn = store.get('xj-page') === '1';   /* 翻頁模式（12/11）：點一下翻一頁，不用一直滑 */
+let pageOn = store.get('xj-page') !== '0';   /* 翻頁模式（12/11）：點一下翻一頁，不用一直滑。12/11 使用者要求：預設改成「翻頁・一頁」（還沒選過的讀者）；選過的照原本的選擇 */
 let book = null;                              /* 翻頁模式的書（第十八輪）：開著時 book.active() 為真 */
 document.body.dataset.follow = fmodeR;
 function inView(el) { if (book && book.active()) return book.inView(el); const r = el.getBoundingClientRect(), top = stick(); return r.bottom > top + 8 && r.top < innerHeight - 8; }
@@ -1371,7 +1371,7 @@ window.onYouTubeIframeAPIReady = () => {
   };
   onVols();
   /* 一頁／兩頁（記在這台裝置上）；兩頁只在畫面夠寬時才並排 */
-  let pp = store.get('xj-pp') === '1' ? 1 : 2;
+  let pp = store.get('xj-pp') === '2' ? 2 : 1;   /* 預設一頁；選過兩頁的照舊 */
   let on = false, per = 1, P = 22, G = 44, pw = 300, IW = 300, H = 400, step = 344, cols = 1, spreads = 1, s = 0;
   let pool = null, poolT = 0, anim = null, animEnd = null, sig = '', rq = 0, curA = null;
   const show = () => { b.setAttribute('aria-pressed', pageOn ? 'true' : 'false'); document.body.classList.toggle('pg-on', pageOn); };
@@ -1635,6 +1635,8 @@ window.onYouTubeIframeAPIReady = () => {
   new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-font'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) relayout(); });
   show(); sync();
+  /* 預設就是翻頁：第一次來的讀者提示一次怎麼翻、怎麼改回捲動 */
+  if (pageOn && store.get('xj-page') === null && !store.get('xj-pg-tip') && !calOn()) { store.set('xj-pg-tip', '1'); setTimeout(() => toast('<span>現在是翻頁模式：點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。想上下捲動、點句子跳影片，可按工具列的翻頁鍵改成「捲動閱讀」。</span><button type="button" class="rt-x" data-x aria-label="關閉">✕</button>', 8000), 900); }
 }
 /* 12/11 使用者要求：每句書籤和筆記——點一句（或讀到哪裡），按工具列的書籤鍵就能加書籤、寫筆記；
    清單點一下跳回那句。只記在這台裝置上（xj-bm），首頁「書籤與筆記」列出所有卷的書籤 */
