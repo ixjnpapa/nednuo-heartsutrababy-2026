@@ -370,9 +370,9 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
 /* 12/11 使用者要求：電腦版和平板一樣——每顆鍵都是一樣大的方塊、只放圖示、順序相同。
    左右排版的左欄較窄，鍵排成整齊的方格（一排放不下就換第二排）；上下排版一排排開，「校」靠最右邊 */
 @media(min-width:900px) and (min-height:541px){
-  .bar>.homeb,.bar>#thb,.bar>#ffb,.bar>#fzb,.bar>#twb,.bar>#lhb,.bar>#flb,.bar>#rateb,.bar>#pgb,.bar>#layb,.bar>#colb,.bar>#fsb,.bar>#calb{flex:none;width:52px;height:52px;min-width:0;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>.homeb,.bar>#thb,.bar>#ffb,.bar>#fzb,.bar>#twb,.bar>#lhb,.bar>#flb,.bar>#rateb,.bar>#pgb,.bar>#layb,.bar>#colb,.bar>#fsb,.bar>#bmb,.bar>#calb{flex:none;width:52px;height:52px;min-width:0;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
-  .bar>.homeb>svg,.bar>#thb>svg,.bar>#twb>svg,.bar>#lhb>svg,.bar>#flb>svg,.bar>#pgb>svg,.bar>#layb>svg,.bar>#colb>svg,.bar>#fsb>svg{width:26px;height:26px}
+  .bar>.homeb>svg,.bar>#thb>svg,.bar>#twb>svg,.bar>#lhb>svg,.bar>#flb>svg,.bar>#pgb>svg,.bar>#layb>svg,.bar>#colb>svg,.bar>#fsb>svg,.bar>#bmb>svg{width:26px;height:26px}
   .bar>#fzb .fz-ic{font-size:22px}
   .bar>#ffb .ff-ic{font-size:24px}
   .bar>#rateb,.bar>#calb{font-size:18px}
@@ -380,7 +380,7 @@ html[data-theme][data-hlc="lav"]{--hl:#ddd2f1}html:is([data-theme="black"],[data
   body.lay-top .bar>#calb{margin-left:auto}
   body:not(.lay-top) .side .bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
   body:not(.lay-top) .side .bar::after{display:none}
-  body:not(.lay-top) .side .bar>.homeb,body:not(.lay-top) .side .bar>#thb,body:not(.lay-top) .side .bar>#ffb,body:not(.lay-top) .side .bar>#fzb,body:not(.lay-top) .side .bar>#twb,body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#flb,body:not(.lay-top) .side .bar>#rateb,body:not(.lay-top) .side .bar>#pgb,body:not(.lay-top) .side .bar>#layb,body:not(.lay-top) .side .bar>#colb,body:not(.lay-top) .side .bar>#fsb,body:not(.lay-top) .side .bar>#calb{width:auto!important;height:auto!important;max-height:56px;aspect-ratio:1/1;padding:0!important;justify-self:stretch}
+  body:not(.lay-top) .side .bar>.homeb,body:not(.lay-top) .side .bar>#thb,body:not(.lay-top) .side .bar>#ffb,body:not(.lay-top) .side .bar>#fzb,body:not(.lay-top) .side .bar>#twb,body:not(.lay-top) .side .bar>#lhb,body:not(.lay-top) .side .bar>#flb,body:not(.lay-top) .side .bar>#rateb,body:not(.lay-top) .side .bar>#pgb,body:not(.lay-top) .side .bar>#layb,body:not(.lay-top) .side .bar>#colb,body:not(.lay-top) .side .bar>#fsb,body:not(.lay-top) .side .bar>#bmb,body:not(.lay-top) .side .bar>#calb{width:auto!important;height:auto!important;max-height:56px;aspect-ratio:1/1;padding:0!important;justify-self:stretch}
   body:not(.lay-top) .side .bar>.stp{display:none}
   .tl .now.now-tl{font-size:16px}
   .now.now-tl .tot{color:var(--mute)}
@@ -515,11 +515,11 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
    一排放得下時每顆最大 54px，螢幕窄就一起等比例縮小。「校對」鍵不在此列（內部用） */
 @media(max-width:899px),(max-height:540px){
   .bar{gap:6px;flex-wrap:nowrap}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#immb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#bmb,.bar>#immb{flex:1 1 0;width:auto;min-width:0;max-width:54px;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:12px}
   .bar>#fsb[hidden]{display:none}
   .bar>#calb{flex:none;margin-left:auto}
   .bar>.flb-bar span{display:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#immb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#bmb>svg,.bar>#immb>svg{width:clamp(20px,6.2vw,27px);height:clamp(20px,6.2vw,27px)}
   .bar>#fzb .fz-ic{font-size:clamp(17px,5.2vw,23px)}
   .bar>#ffb .ff-ic{font-size:clamp(19px,5.8vw,25px)}
   .bar>#rateb{font-size:clamp(14px,4.3vw,18px)}
@@ -555,16 +555,16 @@ a.vn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   /* 兩邊留白縮小（有瀏海的手機照瀏海留），進度列才夠長 */
   .wrap{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
   .side{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left),env(safe-area-inset-right)));padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
-  .tl #vhb{font-size:0;gap:0;width:40px;min-width:40px;padding:0;justify-content:center}
+  .tl #vhb{font-size:0;gap:0;width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
   .tl #vhb svg{width:18px;height:18px}
   .bar{gap:5px}
   .side>.bar{flex:0 1 auto;padding-top:6px}
   .vid{aspect-ratio:auto;height:min(56.25vw,34vh)}
   .vid iframe,.vid #yt{left:50%;right:auto;width:min(100%,calc(min(56.25vw,34vh) * 16 / 9));transform:translateX(-50%)}
-  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#immb{flex:0 0 40px;width:40px;height:40px;max-width:none}
-  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#immb>svg{width:22px;height:22px}
+  .bar>.homeb,.bar>#flb,.bar>#fsb,.bar>#fzb,.bar>#lhb,.bar>#ffb,.bar>#twb,.bar>#thb,.bar>#rateb,.bar>#pgb,.bar>#bmb,.bar>#immb{flex:0 0 44px;width:44px;height:44px;max-width:none}
+  .bar>.homeb>svg,.bar>#flb>svg,.bar>#fsb>svg,.bar>#lhb>svg,.bar>#twb>svg,.bar>#thb>svg,.bar>#pgb>svg,.bar>#bmb>svg,.bar>#immb>svg{width:23px;height:23px}
   .bar>#fzb .fz-ic{font-size:19px}.bar>#ffb .ff-ic{font-size:21px}.bar>#rateb{font-size:15px}
-  .bar>#calb{min-height:40px;height:40px}
+  .bar>#calb{min-height:44px;height:44px}
   /* 翻頁模式：影片再矮一點，書頁才放得下更多行 */
   body.pg-on:not(.calmode):not(.novid) .vid{height:min(56.25vw,24vh)}
   body.pg-on:not(.calmode):not(.novid) .vid iframe,body.pg-on:not(.calmode):not(.novid) .vid #yt{width:min(100%,calc(min(56.25vw,24vh) * 16 / 9))}
@@ -627,3 +627,17 @@ body.fcs:not(.calmode) .txt p{transition:opacity .4s}
 .bmm .bm-l button[aria-current="true"]{background:var(--tint)}
 .bmm .bm-nt{font-size:14px;color:var(--mute)}
 @media print{.seg.bm,.seg.bm-n{background:none;text-decoration:none}}
+
+/* 12/11 使用者要求：字級鍵「A＋」一律排在同一行，不會上下擠成兩行 */
+.fz-ic{white-space:nowrap;display:inline-block}
+/* 12/11 使用者要求：手機直放（平板也一樣）按鈕一排擠不下時分成兩排，每顆鍵加大、好按。
+   順序不變，由左到右再換下一排；「收起工具列」一律在最後一排最右邊。分不分兩排由 reader.js 的 arrange() 依寬度決定 */
+@media(max-width:899px),(max-height:540px){
+  .bar.two{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px}
+  .bar.two>.homeb,.bar.two>#thb,.bar.two>#ffb,.bar.two>#fzb,.bar.two>#twb,.bar.two>#lhb,.bar.two>#flb,.bar.two>#rateb,.bar.two>#pgb,.bar.two>#bmb,.bar.two>#layb,.bar.two>#colb,.bar.two>#fsb,.bar.two>#calb,.bar.two>#immb{width:auto;min-width:0;max-width:none;height:48px;min-height:48px;aspect-ratio:auto;margin:0;padding:0;flex:none}
+  .bar.two>#immb{grid-column:-2/-1}
+  .bar.two>.homeb>svg,.bar.two>#thb>svg,.bar.two>#twb>svg,.bar.two>#lhb>svg,.bar.two>#flb>svg,.bar.two>#pgb>svg,.bar.two>#bmb>svg,.bar.two>#fsb>svg,.bar.two>#immb>svg{width:25px;height:25px}
+  .bar.two>#fzb .fz-ic{font-size:22px}
+  .bar.two>#ffb .ff-ic{font-size:24px}
+  .bar.two>#rateb{font-size:18px}
+}

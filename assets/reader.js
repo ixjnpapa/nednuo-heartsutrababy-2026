@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='121',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='122',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -345,11 +345,19 @@ const seek = $('seek'), tip = $('tip'); let seeking = false, tipT = 0;
     ORDER.forEach(e => { if (e && e.parentElement) bar.appendChild(e); });
     /* 手機一排放不下（例如 Android 多了全螢幕鍵）就讓反白鍵只留圖示（本來就只有圖示，保留這個保險） */
     fb.classList.remove('ico');
+    /* 12/11 使用者要求：手機按鈕太小太擠就分成兩排（每顆至少約 50px 寬、48px 高）；橫放的手機一排還放得下，維持一排 */
+    bar.classList.remove('two'); bar.style.removeProperty('--cols');
+    if (mq.matches && !matchMedia('(orientation:landscape) and (max-height:540px)').matches) {
+      const vis = [...bar.children].filter(e => e.offsetWidth), n = vis.length;
+      if (n > 1 && n * 50 + (n - 1) * 6 > bar.clientWidth) { bar.classList.add('two'); bar.style.setProperty('--cols', Math.ceil(n / 2)); return; }
+    }
     if (mq.matches) { const it = [...bar.children].filter(e => e.offsetWidth); if (new Set(it.map(e => Math.round(e.getBoundingClientRect().bottom / 8))).size > 1) fb.classList.add('ico'); }
   };
   setTimeout(arrange, 0);              /* 等工具列其他按鈕都建好再排 */
   mq.addEventListener ? mq.addEventListener('change', arrange) : mq.addListener(arrange);
   addEventListener('resize', () => { if (mq.matches) arrange(); });
+  /* 工具列從收起變回顯示、或寬度改變時重排一次（只看寬度，分兩排造成的高度改變不會再觸發） */
+  if (window.ResizeObserver) { const bar0 = document.querySelector('.bar'); let lw = -1; if (bar0) new ResizeObserver(() => { const w = bar0.clientWidth; if (w && w !== lw) { lw = w; arrange(); } }).observe(bar0); }
   window.__arrangeTl = arrange;
 }
 const paint = () => { const m = +seek.max || 1; seek.style.setProperty('--p', (100 * seek.value / m) + '%'); };
