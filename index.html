@@ -68,11 +68,17 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .sspw[hidden]{display:none}
 .ssh{font-family:var(--sans);font-size:15px;color:var(--mute);margin:0 2px 10px}
 .ssh b{color:var(--gold);font-weight:600}
-.ssp{display:flex;flex-wrap:wrap;gap:8px}
-.ssp label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:16px;cursor:pointer;user-select:none}
-.ssp label:has(input:checked){background:var(--foil);border-color:var(--foil);color:#2b1d05}
-.ssp input{width:18px;height:18px;margin:0;accent-color:#7a2f3b}
-.ssp .ssall{font-weight:700}
+/* 12/11 使用者要求：搜尋範圍排整齊——「全部」自成一排，系列依心經／金剛經／請法分組，每組同寬格子對齊；顏色改柔和 */
+.ssp{display:flex;flex-direction:column;gap:12px}
+.ssg{display:flex;flex-direction:column;gap:6px}
+.ssgt{margin:0 2px;font-family:var(--sans);font-size:13px;letter-spacing:.08em;color:var(--mute)}
+.ssgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
+.ssp label{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--mute);font-size:16px;line-height:1.3;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s,border-color .15s,color .15s}
+.ssp label:has(input:checked){background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:color-mix(in srgb,var(--gold) 55%,var(--line));color:var(--ink)}
+.ssp label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.ssp input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--gold)}
+.ssp .ssall{align-self:flex-start;min-width:136px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ssp label{transition:none}}
 .shist{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px 0;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 14px 34px rgb(0 0 0 / .28)}
 .shist[hidden]{display:none}
 .shist .shh{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 6px;font-family:var(--sans);font-size:14px;color:var(--mute)}
@@ -473,7 +479,9 @@ let qT = 0, RG = [], RS = [], openK = -1, lastRaw = '';
 /* 搜尋範圍：勾選要搜尋的系列，預設全部（不記住，下次打開又是全部） */
 const SSER = C.series.filter(s => s.vols.length), SEL = new Set(SSER.map(s => s.id));
 function ssLabel() { const t = SEL.size === SSER.length ? '全部系列' : !SEL.size ? '未選系列' : SEL.size === 1 ? SSER.find(s => SEL.has(s.id)).name : `${SEL.size} 個系列`; $('ssl').textContent = t; $('ssb').setAttribute('aria-label', '搜尋範圍：' + t); $('ssb').classList.toggle('on', SEL.size !== SSER.length); }
-$('ssp').innerHTML = `<label class="ssall"><input type="checkbox" id="ssall" checked>全部</label>` + SSER.map(s => `<label><input type="checkbox" data-sid="${esc(s.id)}" checked>${esc(s.name)}</label>`).join('');
+{ const gk = n => /^心經/.test(n) ? '心經' : /金剛/.test(n) ? '金剛經' : /請法/.test(n) ? '請法' : '其他', G = [];
+  SSER.forEach(s => { const k = gk(s.name); let g = G.find(x => x.k === k); if (!g) G.push(g = { k, a: [] }); g.a.push(s); });
+  $('ssp').innerHTML = `<label class="ssall"><input type="checkbox" id="ssall" checked>全部</label>` + G.map(g => `<div class="ssg" role="group" aria-label="${esc(g.k)}"><p class="ssgt">${esc(g.k)}</p><div class="ssgr">` + g.a.map(s => `<label><input type="checkbox" data-sid="${esc(s.id)}" checked>${esc(s.name)}</label>`).join('') + '</div></div>').join(''); }
 $('ssb').addEventListener('click', () => { const o = $('sspw').hidden; $('sspw').hidden = !o; $('ssb').setAttribute('aria-expanded', o); if (o) hideHist(); });
 /* 最近七筆搜尋紀錄（記在這台裝置上）：搜尋欄空白時點一下就列出來，點了重新搜尋，× 刪掉一筆 */
 const HK = 'xj-shist', HN = 7;
