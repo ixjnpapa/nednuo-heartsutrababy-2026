@@ -28,16 +28,16 @@ function setPrefs(c) {
 }
 function check(fr, t) {
   const w = fr.contentWindow, d = fr.contentDocument;
-  const bookOn = w.eval('!!(book && book.active())');
-  const h = w.eval(`head[${t.i}] ?? ${t.i}`), g = w.eval(`group(${h})`);
+  const bookOn = d.body.classList.contains('bk-on');
   let tx = '', at = [];
-  for (const k of g) { const el = d.querySelector(`.seg[data-i="${k}"]`); const tw = d.createTreeWalker(el, 4); let n; while ((n = tw.nextNode())) for (let j = 0; j < n.length; j++) if (!/\s/.test(n.data[j])) { at.push([n, j]); tx += n.data[j]; } }
+  const all = [...d.querySelectorAll('.seg')], k0 = all.findIndex(e => +e.dataset.i === t.i);
+  for (const el of all.slice(k0, k0 + 40)) { const tw = d.createTreeWalker(el, 4); let n; while ((n = tw.nextNode())) for (let j = 0; j < n.length; j++) if (!/\s/.test(n.data[j])) { at.push([n, j]); tx += n.data[j]; } }
   const p = tx.indexOf(t.q); if (p < 0) return { ok: false, why: 'phrase not found' };
   const r = d.createRange(); r.setStart(at[p][0], at[p][1]); r.setEnd(at[p + t.q.length - 1][0], at[p + t.q.length - 1][1] + 1);
   const rs = [...r.getClientRects()].filter(x => x.width > 1);
   let A;
   if (bookOn) { const b = d.querySelector('.bk-vp').getBoundingClientRect(); A = { l: b.left, r: b.right, t: Math.max(b.top, 0), b: Math.min(b.bottom, w.innerHeight) }; }
-  else A = { l: 0, r: w.innerWidth, t: w.eval('stick()'), b: w.innerHeight };
+  else A = { l: 0, r: w.innerWidth, t: parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--stick')) || 0, b: w.innerHeight };
   const vis = rs.filter(x => x.left >= A.l - 2 && x.right <= A.r + 2 && x.top >= A.t - 2 && x.bottom <= A.b + 2);
   const pg = bookOn ? (d.querySelector('.bk-ft .bk-n, .bk-ft [class*=num]') || {}).textContent : '';
   const hl = !!(w.CSS && w.CSS.highlights && w.CSS.highlights.has('xj-hit'));
