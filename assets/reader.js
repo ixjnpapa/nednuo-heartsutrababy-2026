@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='161',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='162',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -417,13 +417,14 @@ seek.addEventListener('change', () => {
   const LAY_RS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h7M2.5 12h7M2.5 17h7"/><rect x="12.5" y="5" width="9" height="14" rx="1.6" fill="currentColor" fill-opacity=".28"/></svg>';
   /* 12/11 使用者要求：排版三選一（上下、左右＝影片在左、右左＝文字在左），影片放大／縮小也改成圖示 */
   const LAYS = [['top', '上下排版', '影片在上、文字在下', LAY_TOP], ['side', '左右排版', '影片在左、文字在右', LAY_SIDE], ['rside', '右左排版', '文字在左、影片在右', LAY_RS]];
-  const lay = () => { const v = store.get('xj-layout'); return LAYS.some(l => l[0] === v) ? v : 'side'; };
+  const lay = () => { if (D.bio) return 'top';   /* 生平簡介頁沒有影片：一律上下排版 */
+    const v = store.get('xj-layout'); return LAYS.some(l => l[0] === v) ? v : 'side'; };
   const VS = sign => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="11.5" rx="1.8"/><path d="M8.3 7.4v5.2l4.2-2.6z" fill="currentColor" stroke="none"/><circle cx="18" cy="17.6" r="4.8" style="fill:var(--bg)"/><path d="M15.7 17.6h4.6${sign ? 'M18 15.3v4.6' : ''}"/></svg>`;
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
   const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
   $('fsm').before(lb, cb, twb);
   const wide = matchMedia(WIDE);
-  const isTop = () => store.get('xj-layout') === 'top';
+  const isTop = () => D.bio || store.get('xj-layout') === 'top';
   const key = () => !wide.matches ? 'xj-tw-n' : isTop() ? 'xj-tw-top' : 'xj-tw-side';
   const dflt = () => !wide.matches ? FULL : isTop() ? 1100 : 920;
   const getTw = () => { const r = store.get(key()); const v = r == null ? NaN : +r; return v === FULL || TW.includes(v) ? v : dflt(); };
@@ -1559,7 +1560,7 @@ if (D.video || D.bio) {
     const a = s * per + 1, z = Math.min(cols, a + per - 1);
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
-    nx.setAttribute('aria-label', s >= spreads - 1 ? '這一卷讀完了' : '下一頁');
+    nx.setAttribute('aria-label', s >= spreads - 1 ? (D.bio ? '已經是最後一頁' : '這一卷讀完了') : '下一頁');
     curA = first(); curP = posTop();
     posToast();
   };
@@ -1723,7 +1724,7 @@ if (D.video || D.bio) {
   b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
   const IC1 = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="1.6"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>';
   const ICS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 9.5h14M5 14h14M5 18.5h9"/></svg>';
-  const PGS = [['off', '捲動閱讀', '上下捲動，點句子可跳影片', ICS], ['1', '翻頁・一頁', '一次看一頁', IC1], ['2', '翻頁・兩頁', '像打開的書，左右兩頁', BOOK]];
+  const PGS = [['off', '捲動閱讀', D.video ? '上下捲動，點句子可跳影片' : '上下捲動', ICS], ['1', '翻頁・一頁', '一次看一頁', IC1], ['2', '翻頁・兩頁', '像打開的書，左右兩頁', BOOK]];
   const pm = document.createElement('div'); pm.className = 'thm laym pgm'; pm.hidden = true; pm.setAttribute('role', 'menu'); pm.setAttribute('aria-label', '閱讀方式');
   document.body.appendChild(pm);
   const fits2 = () => { const { fs } = metrics(), w = (on ? bk.clientWidth : txt.clientWidth) - 2 * P; return w >= 2 * 16 * fs + 2 * P; };
@@ -1744,7 +1745,7 @@ if (D.video || D.bio) {
     const k = c.dataset.p, was = pageOn; pclose();
     if (k === 'off') pageOn = false; else { pageOn = true; pp = +k; store.set('xj-pp', k); }
     store.set('xj-page', pageOn ? '1' : '0'); show(); sync(); if (on) relayout();
-    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。點書頁正中間可以收起或叫出工具列。想聽講經，按進度條旁的 ▶ 鍵，會從這一頁第一句開始播，講到下一頁會自動翻過去。</span>', 7000);
+    if (pageOn && !was) toast('<span>翻頁模式：像書一樣一頁一頁讀。點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。點書頁正中間可以收起或叫出工具列。' + (D.video ? '想聽講經，按進度條旁的 ▶ 鍵，會從這一頁第一句開始播，講到下一頁會自動翻過去。' : '') + '</span>', 7000);
   };
   addEventListener('scroll', () => { if (!pm.hidden) pclose(); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pm.hidden) { pclose(); b.focus(); } });
@@ -1799,7 +1800,7 @@ if (D.video || D.bio) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) relayout(); });
   show(); sync();
   /* 預設就是翻頁：第一次來的讀者提示一次怎麼翻、怎麼改回捲動 */
-  if (pageOn && store.get('xj-page') === null && !store.get('xj-pg-tip') && !calOn()) { store.set('xj-pg-tip', '1'); setTimeout(() => toast('<span>現在是翻頁模式：點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。想聽講經，按進度條旁的 ▶ 鍵，會從這一頁第一句開始播。想上下捲動，可按翻頁鍵改成「捲動閱讀」。</span>', 8000), 900); }
+  if (pageOn && store.get('xj-page') === null && !store.get('xj-pg-tip') && !calOn()) { store.set('xj-pg-tip', '1'); setTimeout(() => toast('<span>現在是翻頁模式：點右邊或往左滑翻下一頁，點左邊或往右滑翻上一頁。' + (D.video ? '想聽講經，按進度條旁的 ▶ 鍵，會從這一頁第一句開始播。' : '') + '想上下捲動，可按翻頁鍵改成「捲動閱讀」。</span>', 8000), 900); }
 }
 /* 12/11 使用者要求：每句書籤和筆記——點一句（或讀到哪裡），按工具列的書籤鍵就能加書籤、寫筆記；
    清單點一下跳回那句。只記在這台裝置上（xj-bm），首頁「書籤與筆記」列出所有卷的書籤 */
