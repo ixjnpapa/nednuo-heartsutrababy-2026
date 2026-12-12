@@ -300,8 +300,8 @@ body.searching .results{margin-top:22px}
 /* 12/11 使用者要求：「完校」和底色鍵都放在「系列」這一整行的最右邊 */
 /* 12/12 使用者要求：勾選框文字「完校」改成「校對進度」（卷的狀態圖例仍叫「完校／校對中／未校對」） */
 .sctl{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
-.sctl .only{gap:6px;font-size:15px;white-space:nowrap}
-@media(max-width:420px){.sec-ttl{gap:10px}.tagl{padding-left:10px;font-size:14px}.sctl{gap:8px}}
+.sctl .only{gap:6px;font-size:15px;white-space:nowrap;font-family:inherit}   /* 12/12 使用者要求：字形、大小跟左邊「影片與文字稿同步」一樣 */
+@media(max-width:420px){.sec-ttl{gap:10px}.tagl{padding-left:10px;font-size:14px}.sctl .only .l2{font-size:14px}.sctl{gap:8px}}
 .tagl{display:flex;flex-direction:column;margin:0;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--gold) 70%,transparent);font-size:15px;line-height:1.5;color:var(--mute);letter-spacing:.04em}
 /* 12/12 右邊勾選框文字有四個字寬：小手機上稍微縮小副標、字距與間隔，讓這一行不會被擠到下一行 */
 /* 12/12 使用者要求：勾選框文字改成「逐字幕／校對進度」上下兩行（兩行互相置中），字級、行高、字距跟左邊兩行副標一樣 */
