@@ -298,6 +298,7 @@ body.searching .results{margin-top:22px}
 /* 12/11 使用者要求：底色鍵放在「系列」這一整行的最右邊 */
 .sec-ttl{flex-wrap:wrap}
 /* 12/11 使用者要求：「完校」和底色鍵都放在「系列」這一整行的最右邊 */
+/* 12/12 使用者要求：勾選框文字「完校」改成「校對進度」（卷的狀態圖例仍叫「完校／校對中／未校對」） */
 .sctl{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
 .sctl .only{gap:6px;font-size:15px;white-space:nowrap}
 @media(max-width:420px){.sec-ttl{gap:10px}.tagl{padding-left:10px;font-size:14px}.sctl{gap:8px}}
@@ -371,7 +372,7 @@ a.tile.nv{align-content:center;gap:2px;line-height:1.1}
 .soonrow .chip small{color:var(--mute);font-family:var(--sans);font-size:12px;margin-left:6px}
 </style>
   <section aria-labelledby="sh">
-    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p><span class="sctl"><label class="only"><input type="checkbox" id="showcal"> 完校</label><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span></div></div>
+    <div class="sec-h"><div class="sec-ttl"><h2 id="sh">系列</h2><p class="tagl"><span>影片與逐字稿同步</span><span>聽到哪裡，讀到哪裡</span></p><span class="sctl"><label class="only"><input type="checkbox" id="showcal"> 校對進度</label><button type="button" class="rb sthm" id="hthb" title="底色" aria-label="底色" aria-haspopup="true" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></span></div></div>
     <div class="grid" id="grid"></div>
     <div class="soonrow" id="soon" hidden></div>
   </section>
