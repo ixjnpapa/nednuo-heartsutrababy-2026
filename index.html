@@ -340,16 +340,16 @@ a.tile{background:var(--tilebg);color:var(--tilefg);border:1px solid var(--tileb
 a.tile:hover{background:#2c4bd1;border-color:#2c4bd1;color:#fff}
 a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 span.tile{color:var(--mute);border:1px dotted var(--line);opacity:.45;font-weight:400}
-/* 時間校對：實線＝完校；虛線＝自動推估；虛線＋底下金線＝校對中（金線長度＝進度） */
-a.tile.cal-done{border:1.5px solid var(--tilefg)}
-a.tile.cal-part,a.tile.cal-none{border:1.5px dashed color-mix(in srgb,var(--tilefg) 70%,transparent)}
-a.tile.cal-part{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:8px calc(100% - 7px);background-size:calc((100% - 16px) * var(--f,0)) 3px}
+/* 時間校對：實線＝完校；虛線＝自動推估；虛線＋底下粉紅線＝校對中（線長度＝進度）。12/12 使用者要求：勾選校對進度時，框框和進度線都用柔和粉紅（跟完校進度條同色），不跟金色的閱讀記號混在一起 */
+a.tile.cal-done{border:1.5px solid var(--pink)}
+a.tile.cal-part,a.tile.cal-none{border:1.5px dashed color-mix(in srgb,var(--pink) 75%,transparent)}
+a.tile.cal-part{background-image:linear-gradient(var(--pink),var(--pink));background-repeat:no-repeat;background-position:8px calc(100% - 7px);background-size:calc((100% - 16px) * var(--f,0)) 3px}
 .legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-family:var(--sans);font-size:13px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--tilebg)}
-.legend i.done{border:1.5px solid var(--tilefg)}
-.legend i.part,.legend i.none{border:1.5px dashed color-mix(in srgb,var(--tilefg) 70%,transparent)}
-.legend i.part{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:3px calc(100% - 3px);background-size:6px 2px}
+.legend i.done{border:1.5px solid var(--pink)}
+.legend i.part,.legend i.none{border:1.5px dashed color-mix(in srgb,var(--pink) 75%,transparent)}
+.legend i.part{background-image:linear-gradient(var(--pink),var(--pink));background-repeat:no-repeat;background-position:3px calc(100% - 3px);background-size:6px 2px}
 .tile .rd,.rdleg .rd{position:absolute;top:5px;right:5px;width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--gold);background:conic-gradient(var(--gold) calc(var(--r,0) * 1turn),transparent 0)}
 .tile .rd.rd-done,.rdleg .rd-done{width:17px;height:17px;top:4px;right:4px;border:0;background:var(--gold)}
 .tile .rd-done::after,.rdleg .rd-done::after{content:"";position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid #2a1f06;border-width:0 2px 2px 0;transform:rotate(45deg)}
