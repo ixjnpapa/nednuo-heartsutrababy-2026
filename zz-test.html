@@ -50,6 +50,8 @@ async function runOne(c, t, slot) {
   document.getElementById('f').append(fr);
   await new Promise(r => fr.onload = r); await sleep(WAIT);
   let res; try { res = check(fr, t); } catch (e) { res = { ok: false, why: 'ERR ' + e.message }; }
+  /* 再模擬「開關影片」這類版面重排：框子變寬再變回來，搜到的字的底色要還在 */
+  try { fr.style.width = (c.w + 40) + 'px'; fr.width = c.w + 40; await sleep(700); fr.style.width = c.w + 'px'; fr.width = c.w; await sleep(900); res.hl2 = !!fr.contentDocument.querySelector('mark.xj-hit'); if (res.hl && !res.hl2) { res.ok = false; res.why = 'highlight lost after relayout'; } } catch (e) {}
   fr.remove(); return res;
 }
 (async () => {
@@ -60,7 +62,7 @@ async function runOne(c, t, slot) {
     const R = [];
     for (let k = 0; k < T.length; k += PAR) { const part = T.slice(k, k + PAR); R.push(...await Promise.all(part.map(t => runOne(c, t)))); }
     R.forEach((r, k) => { r.ok ? pass++ : fail++; if (!r.ok || r.part) lines.push(`${r.ok ? 'PART' : 'FAIL'} ${c.w}x${c.h} m=${c.m} l=${c.l} ${T[k].v} #${T[k].i} 「${T[k].q}」 book=${r.bookOn} ${r.pg || ''} ${r.why || ''}`); });
-    const ok = R.filter(r => r.ok).length, hl = R.filter(r => r.hl).length;
+    const ok = R.filter(r => r.ok).length, hl = R.filter(r => r.hl && r.hl2).length;
     lines.push(`${c.w}x${c.h} ${c.m === 's' ? '捲動' : '翻頁' + c.m + '頁'} ${c.l}: ${ok}/${R.length} ok, highlight ${hl}/${R.length}`);
     out.textContent = lines.join('\n') + '\n…';
   }
