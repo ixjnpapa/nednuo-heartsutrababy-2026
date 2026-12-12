@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='162',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='163',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1177,8 +1177,16 @@ function landHit() {
       if (segs[i]) {
         let qs = null; try { const q = new URLSearchParams(m[3].slice(1)).get('q'); if (q) qs = q.split(',').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }).filter(Boolean); } catch (e) {}
         jumpTo = { s: i }; hitI = i; hitQs = qs; hitT0 = Date.now(); lastUser = hitT0;   /* 先擋住「跟著讀」的自動捲動，免得又捲回句首 */
+        /* 12/12 使用者說點進來會「頓一下」：以前先用暫時的字型排好、翻到那頁，等正式字型載入後整頁重排、再翻一次，畫面會跳。
+           現在文字區先不顯示，等字型和版面都排好、翻到搜到的字那頁，再淡入（最多等 1.5 秒） */
+        const R = document.documentElement; R.classList.add('xj-land');
+        let shown = false;
+        const reveal = () => { if (shown) return; shown = true; landHit(); R.classList.remove('xj-land'); R.classList.add('xj-in'); setTimeout(() => R.classList.remove('xj-in'), 400); };
+        const settle = () => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(reveal)), 30);
+        if (document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') document.fonts.ready.then(settle); else settle();
+        setTimeout(reveal, 1500);
         setCur(i); landHit();
-        group(i).forEach(k => segs[k].classList.add('sel')); setTimeout(() => { if (ed.hidden) group(i).forEach(k => segs[k].classList.remove('sel')); }, 6000);
+        if (!hitMarks().length) { group(i).forEach(k => segs[k].classList.add('sel')); setTimeout(() => { if (ed.hidden) group(i).forEach(k => segs[k].classList.remove('sel')); }, 6000); }   /* 搜到的字已經標成金色時，句子就不再加底色 */
         /* 版面還會變（翻頁模式啟動、字型載入、影片框和工具列排好），變了就再對準一次；讀者自己動了就不再管 */
         requestAnimationFrame(() => requestAnimationFrame(landHit));
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(landHit));

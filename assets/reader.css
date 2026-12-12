@@ -100,7 +100,8 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .ed-chk input{width:20px;height:20px;flex:none}
 .seg.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 /* 12/12：從搜尋結果跳過來，搜到的字用醒目的黃底標出來（約 20 秒）——跟首頁搜尋結果的標示一樣 */
-mark.xj-hit{background:color-mix(in srgb,#f0bf45 72%,transparent);color:inherit;border-radius:.18em;padding:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html.xj-land #txt{opacity:0}html.xj-in #txt{animation:xjin .22s ease-out}@keyframes xjin{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){html.xj-in #txt{animation:none}}
+mark.xj-hit{background:none;color:light-dark(#946200,#f2c14e);border-radius:0;padding:0}
 .cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.4em}
 body.calmode .seg.jn::before{display:none}
 .ed-cut{margin-top:8px;max-height:26vh;overflow:auto;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:2}
