@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='177',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='178',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1303,7 +1303,9 @@ function saveLast(i, reading) {
   addEventListener('pagehide', saveNow);
   document.addEventListener('click', e => { if (e.target.closest('a.vn,a.bk-vol')) saveNow(); }, true);
   const m = (() => { try { return JSON.parse(store.get(POSK) || '{}')[PAGE]; } catch (e) { return null; } })();
-  if (!location.hash && m && m.i > 2 && segs[m.i]) {
+  /* 12/12：照片頁加上去以前、以及修好以前記下的生平簡介位置，會把人帶到第二頁——那些舊紀錄不用 */
+  if (D.bio && m && !(m.at > Date.parse('2026-12-12T05:25:00Z'))) { try { const M = JSON.parse(store.get(POSK) || '{}'); delete M[PAGE]; store.set(POSK, JSON.stringify(M)); } catch (e) {} }
+  else if (!location.hash && m && m.i > 2 && segs[m.i]) {
     const i = head[m.i] ?? m.i;
     parked = i;
     const go = () => { if (book && book.active()) { if (book.showPos({ i: m.i, o: m.o || 0 })) return; return book.show(segs[i], true); } const r = segs[i].getBoundingClientRect(), top = stick(); window.scrollTo(0, Math.max(0, scrollY + r.top - top - Math.min(120, (innerHeight - top) * 0.2))); };
@@ -1673,6 +1675,7 @@ window.onYouTubeIframeAPIReady = () => {
   const moved = () => {};
   const afterTurn = () => {
     if (playing()) return;
+    if (s === 0) { savePos(0); return; }   /* 12/12 使用者要求：停在第一頁（生平簡介的德相照片頁）就是「從頭」，下次打開仍是第一頁 */
     const p = curP || posTop(); if (!p) return; const i = head[p.i] ?? p.i; savePos(p.i, p.o); if (i > 0) saveLast(i, true);
   };
   /* how：'flip' 翻書、'fade' 淡入（跳很多頁時）、其他＝直接換 */
@@ -1727,7 +1730,7 @@ window.onYouTubeIframeAPIReady = () => {
     relayout,
     go: n => go(n, 'fade'),
     top: () => on ? ((curA && curA.el.isConnected) ? curA : first()) : null,
-    pos: () => on ? (curP || posTop()) : null,
+    pos: () => on ? (s === 0 ? { i: 0, o: 0 } : (curP || posTop())) : null,   /* 第一頁＝從頭（照片頁上沒有字，不要記成下一頁的第一句） */
     startIdx,
     showPos: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; go(Math.floor(n / per), 'none'); return true; },
     pin: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; pin = p; go(Math.floor(n / per), 'none', true); return true; },
