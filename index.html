@@ -431,6 +431,20 @@ html[data-theme="sepia"]{--note:#7a4b00}
 .verse{margin:0;font-size:var(--vf);line-height:1.9;letter-spacing:.12em;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .4)}
 .shic{display:inline-block;vertical-align:-.12em;margin:0 .1em}
 </style>
+<style>
+/* 12/12 使用者要求：放上「開心法師生平簡介」（書上第一九六至一九八頁），首頁在系列下面放一張卡片點進去看全文 */
+.mst-a{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--edge);background:var(--card);color:var(--ink);text-decoration:none}
+.mst-a:hover{border-color:var(--gold)}
+.mst-a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mst-t{flex:1;min-width:0}
+.mst-t b{display:block;font-weight:400;font-size:20px;line-height:1.35}
+.mst-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:16px;line-height:1.6;color:var(--mute)}
+.mst-a .go{flex:none;font-size:22px;color:var(--mute)}
+</style>
+  <section class="fold mst" aria-labelledby="msh">
+    <div class="fold-h"><h2 id="msh">法師生平</h2></div>
+    <a class="mst-a" href="about.html"><span class="mst-t"><b>開心法師生平簡介</b><span>開心法師俗姓林，名登科，民國六年農曆五月十四日生於台南鹽水……</span></span><span class="go" aria-hidden="true">›</span></a>
+  </section>
   <section class="fold rlog" id="rlog" hidden aria-labelledby="rlh">
     <div class="fold-h"><h2 id="rlh">閱讀日誌</h2><span class="fold-n" id="rln"></span><button type="button" class="rb fold-b" aria-expanded="true" aria-controls="rlb" data-fold="log"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>收起</span></button></div>
     <div class="fold-c" id="rlb"><p class="rl-empty" id="rle" hidden>還沒有閱讀紀錄。打開任何一卷開始讀，這裡就會記下最近讀過哪幾卷、各讀到多少。</p><ol class="rl-gs" id="rll"></ol><p class="rl-ft"><span>只記在這個瀏覽器裡，不會傳到任何地方。Safari、Chrome、加到主畫面的捷徑、別支手機，各記各的，不會互通。</span><button type="button" class="rl-clr" id="rlclr">清除日誌</button></p></div>
