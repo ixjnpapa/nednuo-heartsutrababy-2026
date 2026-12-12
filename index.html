@@ -25,7 +25,7 @@
    COLOUR after the printed 心經要釋: royal-blue ground with pale lotus pattern, a wine title panel with gold-foil lettering, gold marks
    TYPE   楷書 (標楷體) for names and titles, a clean sans for numbers and small labels
    LAYOUT hero across the top; continue card overlapping its edge; series cards in a grid that open in place */
-:root{--maroon:#7a3445;--chev:light-dark(#2c4bd1,#e9c25a);--tilebg:light-dark(#eef2ff,#18214d);--tilebd:light-dark(rgb(44 75 209 / .32),rgb(233 194 90 / .4));--tilefg:light-dark(#2238a8,#f1d6a0);--gold:light-dark(#94650c,#e9c25a);--card:light-dark(#ffffff,#141a36);--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--edge:light-dark(rgb(30 40 90 / .12),rgb(255 255 255 / .09))}
+:root{--maroon:#7a3445;--chev:light-dark(#2c4bd1,#e9c25a);--tilebg:light-dark(#eef2ff,#18214d);--tilebd:light-dark(rgb(44 75 209 / .32),rgb(233 194 90 / .4));--tilefg:light-dark(#2238a8,#f1d6a0);--gold:light-dark(#94650c,#e9c25a);--pink:light-dark(#c4577d,#f0a3bf);--card:light-dark(#ffffff,#141a36);--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--edge:light-dark(rgb(30 40 90 / .12),rgb(255 255 255 / .09))}
 body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .sans{font-family:var(--sans)}
 </style>
@@ -325,7 +325,11 @@ body.searching .results{margin-top:22px}
 .card .mt b{color:var(--ink);font-variant-numeric:tabular-nums}
 .card .mt{flex-wrap:wrap;row-gap:2px}.card .mt .soonl{flex-basis:100%;font-size:12.5px;color:var(--mute);opacity:.8;letter-spacing:.02em}
 .card .mt>span:not(.pbar){white-space:nowrap}
-.card .mt .calc{color:var(--gold)}.card .mt .calc b{color:inherit}
+.card .mt .calc{color:var(--pink)}.card .mt .calc b{color:inherit}
+/* 12/12 使用者要求：勾選校對進度時，閱讀、完校各一條進度條，上下兩行對齊；完校用柔和粉紅 */
+.card .mt .prow{flex-basis:100%;display:flex;align-items:center;gap:10px;min-width:0}
+.card .mt .prow .pl{flex:none;min-width:8.6em;white-space:nowrap}
+.card .mt .prow.calc .pbar i{background:linear-gradient(90deg,var(--pink),color-mix(in srgb,var(--pink) 55%,#fff))}
 .pbar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 60%,#fff))}
 .pill{font-family:var(--sans);font-size:13px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--mute);white-space:nowrap}
@@ -642,8 +646,13 @@ function render() {
     const nc = calBox.checked ? s.vols.filter(v => !v.nv && calib(v) >= .9).length : -1;
     /* 12/11 使用者要求：卡片上寫「閱讀 N / M 卷」（原本「已讀」，12/11 改）。進度條改成讀者自己的閱讀進度（已讀＝在這台裝置上打開讀過的卷）；還沒全部上線的系列，另外小字標「陸續上線中」 */
     const rd = s.vols.filter(v => READ.has(v.p)).length, rp = n ? Math.round(100 * rd / n) : 0;
-    const meta = n ? `<span>閱讀 <b>${rd}</b> / ${n} 卷</span>${nc >= 0 ? `<span class="calc">完校 <b>${nc}</b> 卷</span>` : ''}<span class="pbar" aria-hidden="true"><i style="width:${rd ? Math.max(rp, 3) : 0}%"></i></span>${n < s.total ? `<span class="soonl">陸續上線中・已上線 ${n} / ${s.total} 卷</span>` : ''}`
-                   : `<span class="pill">預告</span><span>共 ${s.total} 卷・整理中</span>`;
+    /* 12/12 使用者要求：勾「逐字幕校對進度」時分成兩條進度條：閱讀（金色）、完校（粉紅色，完校卷數／已上線卷數），顏色＝意思，不會搞混 */
+    const cp = n && nc > 0 ? Math.max(Math.round(100 * nc / n), 3) : 0;
+    const rbar = `<span class="pbar" aria-hidden="true"><i style="width:${rd ? Math.max(rp, 3) : 0}%"></i></span>`;
+    const soon = n < s.total ? `<span class="soonl">陸續上線中・已上線 ${n} / ${s.total} 卷</span>` : '';
+    const meta = !n ? `<span class="pill">預告</span><span>共 ${s.total} 卷・整理中</span>`
+               : nc >= 0 ? `<span class="prow"><span class="pl">閱讀 <b>${rd}</b> / ${n} 卷</span>${rbar}</span><span class="prow calc"><span class="pl">完校 <b>${nc}</b> / ${n} 卷</span><span class="pbar" aria-hidden="true"><i style="width:${cp}%"></i></span></span>${soon}`
+               : `<span>閱讀 <b>${rd}</b> / ${n} 卷</span>${rbar}${soon}`;
     const dt = s.slots.some(x => typeof x !== 'number');
     return `<article class="card${isOpen ? ' open' : ''}${n ? '' : ' soon'}" data-id="${esc(s.id)}">
       <button class="card-h" type="button" aria-expanded="${isOpen}" aria-controls="t-${esc(s.id)}">
