@@ -710,13 +710,7 @@ body.novid #layb,body.novid #flb{display:none!important}
 
 /* 12/12 生平簡介頁最上面的德相照片：整張放在同一頁、不切開；翻頁時高度不超過一頁 */
 .dx{margin:0 0 1.4em;text-align:center;break-inside:avoid;-webkit-column-break-inside:avoid}
-.dx img{display:block;max-width:100%;width:auto;height:auto;max-height:72vh;margin:0 auto;border-radius:4px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.dx img{display:block;max-width:100%;width:auto;height:auto;max-height:82vh;margin:0 auto;border-radius:4px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
 .book .bk-body .dx img{max-height:calc(var(--bh) - 4.5em)}
 .dx figcaption{margin-top:.3em;font-size:1.05em;font-weight:700;color:var(--acc);letter-spacing:.12em;line-height:1.6}
 .dx figcaption sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
-.dx img{cursor:zoom-in}
-html.lb-open{overflow:hidden}
-.lbx{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(44px,calc(env(safe-area-inset-bottom) + 30px));cursor:zoom-out;-webkit-tap-highlight-color:transparent}
-.lbx img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
-.lbx-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.65);color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0}
-.lbx-tip{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:14px;letter-spacing:.15em;pointer-events:none}
