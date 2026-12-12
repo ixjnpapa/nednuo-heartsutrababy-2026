@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>test</title>
+<style>body{font:13px monospace;margin:8px}iframe{border:1px solid #888;display:block}#log{white-space:pre-wrap}</style>
+<div id="st">running</div><div id="fw"></div><div id="log"></div>
+<script>
+const P=new URLSearchParams(location.search);
+const SIZES=(P.get('sizes')||'390x844,844x390,820x1180,1180x820,1366x768,1920x992').split(',').map(s=>s.split('x').map(Number));
+const MODES=[['scroll',{'xj-page':'0'}],['1頁',{'xj-page':'1','xj-pp':'1'}],['2頁',{'xj-page':'1','xj-pp':'2'}]];
+const LAYS=(P.get('lays')||'side,top,rside').split(',');
+const RET=['目錄鍵','返回'];
+const QS=['五蘊皆空','觀自在','色即是空'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let pass=0,fail=0,n=0; const log=m=>{document.getElementById('log').textContent+=m+'\n'};
+async function until(f,ms=15000){const t=Date.now();while(Date.now()-t<ms){try{const v=f();if(v)return v}catch(e){}await sleep(100)}return null}
+function frame(w,h){const fw=document.getElementById('fw');fw.innerHTML='';const f=document.createElement('iframe');f.width=w;f.height=h;fw.appendChild(f);return f}
+async function nav(f,url){await new Promise(r=>{f.onload=()=>r();f.src=url})}
+async function run(w,h,mode,lay,ret,qi){
+  n++; const tag=`${w}x${h} ${mode[0]} ${lay} ${ret} q=${QS[qi]}`;
+  try{
+    sessionStorage.clear(); for(const [k,v] of Object.entries(mode[1])) localStorage.setItem(k,v); localStorage.setItem('xj-layout',lay);
+    const f=frame(w,h); await nav(f,'./?t='+Date.now());
+    let W=f.contentWindow,D=W.document;
+    const q=await until(()=>D.getElementById('q')); q.value=QS[qi]; q.dispatchEvent(new W.Event('input'));
+    await until(()=>D.querySelector('.rcard'));
+    const cards=[...D.querySelectorAll('.rcard')]; const card=cards[(n*7)%cards.length];
+    if(!card.classList.contains('open')) card.querySelector('.rcard-h').click();
+    await sleep(150);
+    const lis=[...card.querySelectorAll('.hits li[data-sk]')]; const li=lis[Math.min(1,lis.length-1)]; const sk=li.dataset.sk;
+    li.scrollIntoView({block:'center'});
+    const loaded=new Promise(r=>{f.onload=()=>r()}); li.querySelector('a').click(); await loaded;
+    W=f.contentWindow;D=W.document;
+    const hb=await until(()=>D.querySelector('.homeb')); await sleep(1800);
+    const hit=!!D.querySelector('mark.xj-hit');
+    if(ret==='目錄鍵'){const l2=new Promise(r=>{f.onload=()=>r()}); hb.click(); await l2;} else {const l2=new Promise(r=>{f.onload=()=>r()}); W.history.back(); await Promise.race([l2,sleep(4000)]);}
+    W=f.contentWindow;D=W.document;
+    const last=await until(()=>D.querySelector('.rcard .hits li.last'),12000); await sleep(900);
+    const qv=D.getElementById('q')&&D.getElementById('q').value, vis=D.getElementById('results')&&!D.getElementById('results').hidden;
+    const r=last&&last.getBoundingClientRect(); const inView=r&&r.top>=0&&r.bottom<=W.innerHeight;
+    const ok=qv===QS[qi]&&vis&&last&&last.dataset.sk===sk&&last.classList.contains('seen')&&inView&&hit&&!D.getElementById('qx').hidden;
+    ok?pass++:fail++;
+    if(!ok) log(`FAIL ${tag}: q=${qv} vis=${vis} last=${last&&last.dataset.sk} want=${sk} inView=${inView} ${r&&Math.round(r.top)+'/'+W.innerHeight} hit=${hit}`);
+    else if(n%12==0) log(`ok ${tag}`);
+  }catch(e){fail++;log(`ERR ${tag}: ${e}`)}
+  document.getElementById('st').textContent=`running ${n} pass ${pass} fail ${fail}`;
+}
+(async()=>{
+  let qi=0;
+  for(const [w,h] of SIZES) for(const m of MODES) for(const l of LAYS) for(const ret of RET){ await run(w,h,m,l,ret,qi); qi=(qi+1)%QS.length; }
+  // clear test: ✕ clears
+  sessionStorage.clear(); const f=frame(390,844); await nav(f,'./'); let D=f.contentWindow.document; const q=D.getElementById('q'); q.value='觀自在'; q.dispatchEvent(new f.contentWindow.Event('input')); await until(()=>D.querySelector('.rcard'));
+  D.getElementById('qx').click(); await sleep(300); await nav(f,'./?c='+Date.now()); D=f.contentWindow.document; await sleep(1500);
+  const clr=D.getElementById('q').value===''&&D.getElementById('results').hidden&&!sessionStorage.getItem('xj-srch'); clr?pass++:fail++; log('clear test '+(clr?'ok':'FAIL'));
+  document.getElementById('st').textContent=`DONE pass ${pass} fail ${fail}`; document.title=`DONE pass ${pass} fail ${fail}`;
+})();
+</script>
