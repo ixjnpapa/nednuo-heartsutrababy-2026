@@ -711,6 +711,7 @@ body.novid #layb,body.novid #flb{display:none!important}
 /* 12/12 生平簡介頁最上面的德相照片：整張放在同一頁、不切開；翻頁時高度不超過一頁 */
 .dx{margin:0 0 1.4em;text-align:center;break-inside:avoid;-webkit-column-break-inside:avoid}
 .dx img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;-webkit-user-drag:auto;display:block;max-width:100%;width:auto;height:auto;max-height:82vh;margin:0 auto;border-radius:4px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
-.book .bk-body .dx img{max-height:calc(var(--bh) - 3.2em)}
+.book .bk-body .dx{height:var(--bh);margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;break-after:column;-webkit-column-break-after:always}
+.book .bk-body .dx img{flex:none;max-height:calc(var(--bh) - 3.2em)}
 .dx figcaption{margin-top:.3em;font-size:1.05em;font-weight:700;color:var(--acc);letter-spacing:.12em;line-height:1.6}
 .dx figcaption sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}

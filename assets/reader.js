@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='178',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='179',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -44,7 +44,7 @@ for (const b of D.blocks) {
   }
   if (b.t === 'hr') { html += '<hr class="sep">'; continue; }
   if (b.t === 'sig') { html += `<p class="sig">${b.lines.map(x => `<span>${esc(x)}</span>`).join('')}</p>`; continue; }   /* 12/12 生平簡介文末的署名：靠右（直排時靠下） */
-  if (b.t === 'img') { html += `<figure class="dx"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}"${b.w ? ` width="${b.w}" height="${b.h}"` : ''}>${b.cap ? `<figcaption>${esc(b.cap).replace(/\^(.)\^/g, '<sup>$1</sup>')}</figcaption>` : ''}</figure>`; continue; }   /* 12/12 生平簡介頁最上面的德相照片（只顯示，點了不放大）；說明裡 ^上^ 會變成小字上標 */
+  if (b.t === 'img') { html += `<figure class="dx"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}" decoding="sync"${b.w ? ` width="${b.w}" height="${b.h}"` : ''}>${b.cap ? `<figcaption>${esc(b.cap).replace(/\^(.)\^/g, '<sup>$1</sup>')}</figcaption>` : ''}</figure>`; continue; }   /* 12/12 生平簡介頁最上面的德相照片（只顯示，點了不放大）；說明裡 ^上^ 會變成小字上標 */
   if (b.t === 'v') { html += `<p class="para verse">${spans(b.segs)}</p>`; continue; }   /* 12/12 略傳裡的詩：每句一行、內縮 */
   if (b.t === 'note') { html += `<p class="enote">${esc(b.text)}</p>`; continue; }   /* 編者說明（例如語音檔重複段落）：只顯示、不計時 */          /* Word 裡的「————」分隔線 */
   if (b.t === 'h') {                                                    /* 分名，例如【持經功德分第十五】，也放進上方的快速跳轉 */
@@ -1564,8 +1564,9 @@ window.onYouTubeIframeAPIReady = () => {
     for (let j = r + 1; j < segs.length; j++) if (segs[j].getClientRects().length) return { i: j, o: 0 };
     return r >= 0 ? { i: r, o: 0 } : null;
   };
-  const colOfPos = p => p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
+  const colOfPos = p => p && p.start ? 0 : p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
   let curP = null;
+  const START = { i: 0, o: 0, start: true };   /* 12/12：第一頁（照片頁）＝從頭，排版再變也留在第一頁 */
   let pin = null;   /* 12/12：從搜尋跳過來時釘住「搜到的字」，排版再變（字型載入、轉方向）也回到有這個字的那一頁；讀者自己翻頁就放掉 */
   let lk = 1;   /* 為了填滿整頁而微調的行距倍數（原本的行距 × lk） */
   const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20, l = parseFloat(cs.lineHeight); return { fs, lh: l ? Math.round(l / (on ? lk : 1) * 4) / 4 : fs * 1.95, ff: cs.fontFamily }; };
@@ -1575,8 +1576,13 @@ window.onYouTubeIframeAPIReady = () => {
     num.textContent = (z > a ? `${a}–${z}` : `${a}`) + ` / ${cols} 頁`;
     pv.disabled = s <= 0; fb.disabled = s <= 0; lb2.disabled = s >= spreads - 1; nx.disabled = false; nx.classList.toggle('end', s >= spreads - 1);
     nx.setAttribute('aria-label', s >= spreads - 1 ? (D.bio ? '已經是最後一頁' : '這一卷讀完了') : '下一頁');
-    curA = first(); curP = posTop();
-    posToast();
+    curA = first(); curP = s === 0 ? START : posTop();
+    posToast(); nudgeImg();
+  };
+  /* 12/12 使用者回報：iPhone 翻回第一頁，德相照片只畫出上面一小條——換頁後請瀏覽器把這頁的照片重畫一次 */
+  const nudgeImg = () => {
+    const ims = body.querySelectorAll('.dx img'); if (!ims.length) return;
+    requestAnimationFrame(() => { ims.forEach(im => { if (Math.floor(colOf(im) / per) === s) im.style.opacity = '.995'; }); requestAnimationFrame(() => ims.forEach(im => { im.style.opacity = ''; })); });
   };
   const align = () => { const dy = bk.getBoundingClientRect().top - stick() - 8; if (Math.abs(dy) > 2) window.scrollTo(0, Math.max(0, scrollY + dy)); };
   const dropPool = () => { clearTimeout(poolT); if (pool) { if (pool.A) pool.A.remove(); pool.leaf.remove(); } pool = null; };
@@ -1712,7 +1718,7 @@ window.onYouTubeIframeAPIReady = () => {
     const a = topSeg();
     body.before(bk); vp.append(body); bk.append(vp); bk.after(ft);
     body.classList.add('bk-body'); on = true; document.body.classList.add('bk-on');
-    layout(); s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
+    layout(); s = a && a.i > 0 ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
   };
   const disable = () => {
     const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curP = null; pin = null;
