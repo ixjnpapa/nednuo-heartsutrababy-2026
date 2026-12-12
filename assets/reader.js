@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='154',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='155',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -1336,13 +1336,12 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   const rl = r => (r === 1 ? '1' : String(r)) + '×';
   const b = document.createElement('button'); b.className = 'btn rt-b'; b.id = 'rateb'; b.type = 'button'; b.title = '播放速度、定時停止'; b.setAttribute('aria-label', '播放速度、定時停止'); b.setAttribute('aria-haspopup', 'true');
   ($('thb') || $('calb')).after(b);
-  /* 12/11 使用者要求：翻頁模式、沒在播放時，這顆鍵變成 ▶ 播放鍵——按下去從這一頁第一句開始播（速度用記住的，沒改過就是 1×）。
-     開始播放後變回速度鍵，選單最上面有「暫停」；暫停後又變回 ▶。捲動閱讀、校對模式照舊是速度鍵 */
+  /* 12/12 使用者要求：這顆鍵只調影片速度（和定時停止），不再變成 ▶ 播放鍵，選單也不放「暫停」——
+     播放／暫停只用進度條旁的 ▶ 鍵（#ppb），兩顆不重複。位置不變 */
   const MOON = '<svg class="rt-m" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
   const PLAY = '<svg class="rt-p" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a.9.9 0 0 0 1.4.75l10.3-6.7a.9.9 0 0 0 0-1.5L9.4 4.55A.9.9 0 0 0 8 5.3z"/></svg>';
   let starting = 0;
   const going = () => { try { const st = ready && player.getPlayerState(); return st === 1 || st === 3; } catch (e) { return false; } };   /* 播放中或緩衝中都算在播 */
-  const playMode = () => !!(D.video && book && book.active() && !going() && Date.now() - starting > 2500);
   /* 12/11 使用者要求：進度條右端、時間左邊放一顆「播放／暫停」鍵，一眼看得到、直接按。
      播放中顯示兩條槓（暫停），停著時顯示 ▶；翻頁模式按 ▶ 從這一頁第一句開始，捲動閱讀就從影片停的地方接著播 */
   const PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>';
@@ -1355,10 +1354,7 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   };
   const show = () => {
     showPP();
-    const pm = playMode(), lab = pm ? '從這一頁第一句開始播放' : '播放速度、暫停、定時停止';
-    b.classList.toggle('rt-play', pm); b.title = lab; b.setAttribute('aria-label', lab);
-    if (pm) { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); } else b.setAttribute('aria-haspopup', 'true');
-    b.innerHTML = pm ? PLAY + (sleepAt ? MOON : '') : `<span class="rt-v">${rl(rate)}</span>${sleepAt ? MOON : ''}`;
+    b.innerHTML = `<span class="rt-v">${rl(rate)}</span>${sleepAt ? MOON : ''}`;
   };
   const menu = document.createElement('div'); menu.className = 'thm rtm'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', '播放速度、定時停止');
   document.body.appendChild(menu);
@@ -1366,14 +1362,13 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   const paint = () => {
     let avail = RATES;
     try { const a = ready && player.getAvailablePlaybackRates && player.getAvailablePlaybackRates(); if (a && a.length) { const f = RATES.filter(r => a.includes(r)); if (f.length >= 3) avail = f; } } catch (e) {}
-    menu.innerHTML = (going() ? '<div class="rt-g rt-g1"><button type="button" data-pause><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>暫停</button></div>' : '') + '<p class="thm-tt">播放速度</p><div class="rt-g' + (avail.length % 4 === 0 ? ' rt-g4' : '') + '">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
+    menu.innerHTML = '<p class="thm-tt">播放速度</p><div class="rt-g' + (avail.length % 4 === 0 ? ' rt-g4' : '') + '">' + avail.map(r => `<button role="menuitemradio" data-r="${r}" aria-checked="${r === rate}">${rl(r)}</button>`).join('') + '</div>'
       + '<p class="thm-tt">定時停止播放</p><div class="rt-g">' + SLEEP.map(m => `<button role="menuitemradio" data-s="${m}" aria-checked="${m ? 'false' : String(!sleepAt)}">${m ? m + '分' : '不定時'}</button>`).join('') + '</div>'
-      + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。${book && book.active() && playing() ? '暫停後這個鍵會變回 ▶，再按就從當時那一頁的第一句開始播。' : ''}</p>`;
+      + `<p class="thm-tip">${sleepAt ? `還有約 ${left()} 分鐘就會自動暫停。` : '睡前聽經時可以設定，時間到會自動暫停。'}放慢一點，台語比較聽得清楚。</p>`;
   };
   const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
   b.onclick = e => {
     e.stopPropagation();
-    if (menu.hidden && playMode()) { startPage(); return; }
     if (!menu.hidden) return close();
     paint(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
     const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
@@ -1405,8 +1400,7 @@ const onRate = e => { const r = +e.data; if (r > 0 && Math.abs(r - rate) > 0.001
   }
   menu.onclick = e => {
     const x = e.target.closest('button'); if (!x) return;
-    if (x.dataset.pause != null) { if (going()) player.pauseVideo(); starting = 0; }
-    else if (x.dataset.r) { rate = +x.dataset.r; store.set('xj-rate', rate); applyRate(); }
+    if (x.dataset.r) { rate = +x.dataset.r; store.set('xj-rate', rate); applyRate(); }
     else if (x.dataset.s != null) { const m = +x.dataset.s; sleepAt = m ? Date.now() + m * 60000 : 0; if (m) toast(`<span>${m} 分鐘後自動暫停播放</span>`, 3500); }
     show(); close();
   };
