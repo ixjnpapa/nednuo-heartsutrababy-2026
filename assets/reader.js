@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='171',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='172',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -44,6 +44,7 @@ for (const b of D.blocks) {
   }
   if (b.t === 'hr') { html += '<hr class="sep">'; continue; }
   if (b.t === 'sig') { html += `<p class="sig">${b.lines.map(x => `<span>${esc(x)}</span>`).join('')}</p>`; continue; }   /* 12/12 生平簡介文末的署名：靠右（直排時靠下） */
+  if (b.t === 'img') { html += `<figure class="dx"><a href="${esc(b.src)}" target="_blank" rel="noopener" title="點開看大圖"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}"${b.w ? ` width="${b.w}" height="${b.h}"` : ''}></a>${b.cap ? `<figcaption>${esc(b.cap).replace(/\^(.)\^/g, '<sup>$1</sup>')}</figcaption>` : ''}</figure>`; continue; }   /* 12/12 生平簡介頁最上面的德相照片：點一下看大圖；說明裡 ^上^ 會變成小字上標 */
   if (b.t === 'v') { html += `<p class="para verse">${spans(b.segs)}</p>`; continue; }   /* 12/12 略傳裡的詩：每句一行、內縮 */
   if (b.t === 'note') { html += `<p class="enote">${esc(b.text)}</p>`; continue; }   /* 編者說明（例如語音檔重複段落）：只顯示、不計時 */          /* Word 裡的「————」分隔線 */
   if (b.t === 'h') {                                                    /* 分名，例如【持經功德分第十五】，也放進上方的快速跳轉 */
