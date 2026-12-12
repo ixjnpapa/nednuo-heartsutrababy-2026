@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex"><title>搜尋跳頁測試</title>
+<style>body{font:13px/1.4 monospace;margin:8px}#f{display:flex;flex-wrap:wrap;gap:4px}iframe{border:1px solid #888;transform-origin:0 0}pre{white-space:pre-wrap}</style>
+<body><pre id="o">running…</pre><div id="f"></div>
+<script>
+/* 暫時的測試頁（測完會刪掉）：在不同大小的框裡打開某卷 #s=句&q=字，檢查搜到的字有沒有在畫面上（翻頁時要在目前這一頁／這一攤） */
+const P = new URLSearchParams(location.search);
+const vols = (P.get('v') || '46/02,70/03,77/05').split(',');
+const SZ = (P.get('sz') || '390x844,844x390,820x1180,1180x820,1366x768,1920x992').split(',').map(s => s.split('x').map(Number));
+const MODES = (P.get('m') || 's,1,2').split(',');
+const LAYS = (P.get('l') || 'side,top,rside').split(',');
+const NT = +(P.get('n') || 6), WAIT = +(P.get('w') || 4500), PAR = +(P.get('par') || 4), useQ = P.get('q') !== '0';
+const out = document.getElementById('o'), lines = [];
+const KEYS = ['xj-page', 'xj-pp', 'xj-layout', 'xj-pos', 'xj-follow', 'xj-pg-tip', 'xj-imm', 'xj-vhide'];
+const saved = Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]));
+const ser = p => ({ '46': '46', '70': '70qa', '71': '71', '77': '77', '38': '38' }[p.split('/')[0]] || p.split('/')[0]);
+async function targets(v) {
+  const j = await (await fetch(`search/${ser(v)}.json`)).json(); const vo = j.vols.find(x => x.p === v + '.html'); if (!vo) return [];
+  const L = vo.s.filter(x => x[1].length > 30), n = L.length, T = [];
+  /* 開頭、中間、結尾，各取「句尾的字」（長句的句尾最容易落到下一頁）和「句首的字」 */
+  const pick = [2, Math.floor(n * .25), Math.floor(n * .5), Math.floor(n * .75), n - 3, n - 1].slice(0, NT);
+  pick.forEach((k, z) => { const [i, t] = L[Math.max(0, Math.min(n - 1, k))]; const runs = t.split(/[\s，。、；：！？「」『』（）《》〈〉…─—,.!?;:()"'·]+/).filter(x => x.length >= 4); if (!runs.length) return; const q = z % 3 === 2 ? runs[0].slice(0, 4) : runs[runs.length - 1].slice(-4); T.push({ v, i, q }); });
+  return T;
+}
+function cfgs() { const C = []; for (const [w, h] of SZ) { const wide = w >= 900 && h >= 541; for (const m of MODES) for (const l of (wide ? LAYS : ['side'])) C.push({ w, h, m, l }); } return C; }
+function setPrefs(c) {
+  localStorage.setItem('xj-page', c.m === 's' ? '0' : '1'); if (c.m !== 's') localStorage.setItem('xj-pp', c.m);
+  localStorage.setItem('xj-layout', c.l); localStorage.setItem('xj-pg-tip', '1'); localStorage.removeItem('xj-imm'); localStorage.setItem('xj-vhide', '0'); localStorage.setItem('xj-follow', 'scroll');
+}
+function check(fr, t) {
+  const w = fr.contentWindow, d = fr.contentDocument;
+  const bookOn = d.body.classList.contains('bk-on');
+  let tx = '', at = [];
+  const all = [...d.querySelectorAll('.seg')].filter(e => !e.querySelector('.seg') && +e.dataset.i >= t.i).sort((a, b) => a.dataset.i - b.dataset.i);
+  for (const el of all.slice(0, 40)) { const tw = d.createTreeWalker(el, 4); let n; while ((n = tw.nextNode())) for (let j = 0; j < n.length; j++) if (!/\s/.test(n.data[j])) { at.push([n, j]); tx += n.data[j]; } }
+  const p = tx.indexOf(t.q); if (p < 0) return { ok: false, why: 'phrase not found' };
+  const r = d.createRange(); r.setStart(at[p][0], at[p][1]); r.setEnd(at[p + t.q.length - 1][0], at[p + t.q.length - 1][1] + 1);
+  const rs = [...r.getClientRects()].filter(x => x.width > 1);
+  let A;
+  if (bookOn) { const b = d.querySelector('.bk-vp').getBoundingClientRect(); A = { l: b.left, r: b.right, t: Math.max(b.top, 0), b: Math.min(b.bottom, w.innerHeight) }; }
+  else A = { l: 0, r: w.innerWidth, t: parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--stick')) || 0, b: w.innerHeight };
+  const vis = rs.filter(x => x.left >= A.l - 2 && x.right <= A.r + 2 && x.top >= A.t - 2 && x.bottom <= A.b + 2);
+  const pg = bookOn ? (d.querySelector('.bk-ft .bk-n, .bk-ft [class*=num]') || {}).textContent : '';
+  const hl = !!d.querySelector('mark.xj-hit'); const shown = !d.documentElement.classList.contains('xj-land') && w.getComputedStyle(d.getElementById('txt')).opacity === '1';
+  if (!shown) return { ok: false, why: 'text still hidden' };
+  return { ok: vis.length > 0, part: vis.length && vis.length < rs.length, bookOn, pg, hl, why: vis.length ? '' : `phrase at ${rs.map(x => Math.round(x.left) + ',' + Math.round(x.top)).join(' ')} area ${Math.round(A.l)}-${Math.round(A.r)} x ${Math.round(A.t)}-${Math.round(A.b)}` };
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function runOne(c, t, slot) {
+  const fr = document.createElement('iframe'); fr.width = c.w; fr.height = c.h; fr.style.transform = 'scale(.2)'; fr.style.width = c.w + 'px'; fr.style.height = c.h + 'px'; fr.style.marginRight = -(c.w * .8) + 'px'; fr.style.marginBottom = -(c.h * .8) + 'px';
+  fr.src = `${t.v}.html#s=${t.i}${useQ ? '&q=' + encodeURIComponent(t.q) : ''}`;
+  document.getElementById('f').append(fr);
+  await new Promise(r => fr.onload = r); await sleep(WAIT);
+  let res; try { res = check(fr, t); } catch (e) { res = { ok: false, why: 'ERR ' + e.message }; }
+  /* 再模擬「開關影片」這類版面重排：框子變寬再變回來，搜到的字的底色要還在 */
+  try { fr.style.width = (c.w + 40) + 'px'; fr.width = c.w + 40; await sleep(700); fr.style.width = c.w + 'px'; fr.width = c.w; await sleep(900); res.hl2 = !!fr.contentDocument.querySelector('mark.xj-hit'); if (res.hl && !res.hl2) { res.ok = false; res.why = 'highlight lost after relayout'; } } catch (e) {}
+  fr.remove(); return res;
+}
+(async () => {
+  const T = []; for (const v of vols) T.push(...await targets(v));
+  const C = cfgs(); let pass = 0, fail = 0;
+  for (const c of C) {
+    setPrefs(c);
+    const R = [];
+    for (let k = 0; k < T.length; k += PAR) { const part = T.slice(k, k + PAR); R.push(...await Promise.all(part.map(t => runOne(c, t)))); }
+    R.forEach((r, k) => { r.ok ? pass++ : fail++; if (!r.ok || r.part) lines.push(`${r.ok ? 'PART' : 'FAIL'} ${c.w}x${c.h} m=${c.m} l=${c.l} ${T[k].v} #${T[k].i} 「${T[k].q}」 book=${r.bookOn} ${r.pg || ''} ${r.why || ''}`); });
+    const ok = R.filter(r => r.ok).length, hl = R.filter(r => r.hl && r.hl2).length;
+    lines.push(`${c.w}x${c.h} ${c.m === 's' ? '捲動' : '翻頁' + c.m + '頁'} ${c.l}: ${ok}/${R.length} ok, highlight ${hl}/${R.length}`);
+    out.textContent = lines.join('\n') + '\n…';
+  }
+  KEYS.forEach(k => saved[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, saved[k]));
+  out.textContent = lines.join('\n') + `\nDONE pass ${pass} fail ${fail}`;
+})();
+</script></body></html>
