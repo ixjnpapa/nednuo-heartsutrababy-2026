@@ -10,8 +10,9 @@ localStorage.setItem('xj-page', M === 's' ? '0' : '1'); if (M !== 's') localStor
 localStorage.setItem('xj-layout', L); localStorage.setItem('xj-pg-tip', '1'); localStorage.removeItem('xj-imm');
 const o = document.getElementById('o'), log = [];
 const fr = document.createElement('iframe'); fr.width = W; fr.height = H; fr.style.width = W + 'px'; fr.style.height = H + 'px';
-const t0 = performance.now(); let last = '';
-fr.src = U; document.getElementById('f').append(fr);
+let t0 = performance.now(); let last = '';
+setTimeout(() => { t0r(); fr.src = U; document.getElementById('f').append(fr); requestAnimationFrame(snap); }, 2500);
+function t0r() { t0 = performance.now(); }
 function snap() {
   const t = Math.round(performance.now() - t0);
   let s = '';
@@ -22,12 +23,11 @@ function snap() {
       const mk = d.querySelector('mark.xj-hit'), r = mk && mk.getBoundingClientRect();
       const body = d.querySelector('.bk-body'); const tr = body ? body.style.transform : '';
       const txt = d.getElementById('txt'); const op = txt ? w.getComputedStyle(txt).opacity : '';
-      const sel = d.querySelectorAll('.seg.sel').length;
-      s = `rs=${d.readyState} bk=${bk ? 1 : 0} pg=${num || '-'} sy=${Math.round(w.scrollY)} tr=${tr.replace(/translate3d\((-?[\d.]+)px.*/, '$1')} mk=${r ? Math.round(r.left) + ',' + Math.round(r.top) : '-'} op=${op} sel=${sel} fonts=${d.fonts ? d.fonts.status : ''}`;
+      const sel = d.querySelectorAll('.seg.sel').length, cl = d.documentElement.className.match(/xj-(land|in)/g) || [];
+      s = `rs=${d.readyState} bk=${bk ? 1 : 0} pg=${num || '-'} sy=${Math.round(w.scrollY)} tr=${tr.replace(/translate3d\((-?[\d.]+)px.*/, '$1')} mk=${r ? Math.round(r.left) + ',' + Math.round(r.top) : '-'} op=${op} sel=${sel} cls=${cl.join('+')} fonts=${d.fonts ? d.fonts.status : ''}`;
     } else s = 'blank';
   } catch (e) { s = 'ERR ' + e.message; }
   if (s !== last) { log.push(`${String(t).padStart(5)}ms ${s}`); last = s; o.textContent = log.join('\n'); }
-  if (performance.now() - t0 < T) requestAnimationFrame(snap); else o.textContent = log.join('\n') + '\nDONE';
+  if (performance.now() - t0 < T) requestAnimationFrame(snap); else { fr.remove(); o.textContent = log.join('\n') + '\nDONE'; }
 }
-requestAnimationFrame(snap);
 </script></body></html>
