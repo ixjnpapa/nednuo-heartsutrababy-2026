@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='152',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='153',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -497,6 +497,8 @@ setInterval(() => {
   if (jumpTo) {                       /* 從首頁或搜尋帶來的位置：等影片長度確定後再跳 */
     if (!(dur > 0)) return;
     const target = jumpTo.s != null ? S[jumpTo.s] : jumpTo.t;
+    /* 12/12 修正：搜尋跳過來時影片先停在這句前 0.9 秒，以前反白會因此退到前一句、翻頁模式就跟著翻回前一頁。現在反白停在搜到的那句，按 ▶ 也從這句開始 */
+    if (jumpTo.s != null) { hold = { i: jumpTo.s, t: target }; parked = jumpTo.s; }
     jumpTo = null; lastUser = 0; player.seekTo(Math.max(0, target - PRE), true);
     return;
   }
@@ -1114,10 +1116,60 @@ $('fsp').onclick = () => { fs = FS.find(x => x > fs) ?? FS[FS.length - 1]; apply
 applyFs(); compute();
 const PAGE = location.pathname.split('/').slice(-2).join('/');
 let lastSaved = 0, jumpTo = null;
+/* ---------- 從搜尋結果跳過來：找到搜到的字、翻到那一頁（或捲到那一行）、標出來 ---------- */
+let hitI = -1, hitQs = null, hitT0 = 0, hitStop = false, hitHL = 0;
+['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, e => { if (hitI >= 0 && e.isTrusted && Date.now() - hitT0 > 300) hitStop = true; }, { capture: true, passive: true }));
+/* 這一句（含併在一起的小段）裡每一處搜到的字：{ r: Range, k: 第幾小段, o: 在那小段的第幾個字 }，依出現順序 */
+function hitRanges(h, qs) {
+  const at = [], k0 = []; let tx = '';
+  for (const k of group(h)) {
+    const w = document.createTreeWalker(segs[k], NodeFilter.SHOW_TEXT); let n, off = 0;
+    while ((n = w.nextNode())) { for (let j = 0; j < n.length; j++) { if (!/\s/.test(n.data[j])) { at.push([n, j, k, off + j]); tx += n.data[j]; } } off += n.length; }
+  }
+  const out = [];
+  for (const q0 of qs || []) {
+    const q = String(q0).replace(/\s+/g, ''); if (!q) continue;
+    for (let p = tx.indexOf(q); p >= 0; p = tx.indexOf(q, p + q.length)) {
+      const a = at[p], b = at[p + q.length - 1];
+      try { const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); out.push({ r, k: a[2], o: a[3] }); } catch (e) {}
+    }
+  }
+  return out.sort((x, y) => x.r.compareBoundaryPoints(Range.START_TO_START, y.r));
+}
+function landHit() {
+  if (hitI < 0 || hitStop || Date.now() - hitT0 > 9000 || !segs[hitI]) return;
+  const hs = hitQs ? hitRanges(hitI, hitQs) : [], f = hs[0];
+  /* 把搜到的字標出來（瀏覽器支援時；不支援就只有整句淡淡的底色） */
+  try { if (hs.length && window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.set('xj-hit', new Highlight(...hs.map(x => x.r))); clearTimeout(hitHL); hitHL = setTimeout(() => CSS.highlights.delete('xj-hit'), 20000); } } catch (e) {}
+  if (book && book.active()) {                 /* 翻頁：翻到搜到的字那一頁（兩頁時是有那個字的那一攤） */
+    if (!(f && book.pin({ i: f.k, o: f.o }))) book.show(segs[hitI], true);
+    return;
+  }
+  /* 捲動：搜到的字放在可視區上方約 30% 處；句子很長、字在後半段時也看得到 */
+  const top = stick(), r = f ? f.r.getBoundingClientRect() : segs[hitI].getBoundingClientRect();
+  if (!r.height && !r.width) return;
+  const want = top + Math.max(12, (innerHeight - top) * 0.3);
+  window.scrollTo(0, Math.max(0, scrollY + r.top - want));
+}
 {
-  const m = location.hash.match(/^#(s|t)=(\d+(?:\.\d+)?)$/);
+  /* 12/12 修正：搜尋結果帶來 #s=句號&q=搜到的字（q 可有好幾個，用逗號分開）。以前只跳到「這句的開頭」，
+     而且在翻頁模式還沒排好版、字型還沒載入時就跳，排好版後常停在前一頁。現在等版面排好再跳到「搜到的字」那一頁／那一行，並把那幾個字標出來 */
+  const m = location.hash.match(/^#(s|t)=(\d+(?:\.\d+)?)((?:&[a-z]+=[^&]*)*)$/);
   if (m) {
-    if (m[1] === 's') { const i = head[+m[2]] ?? +m[2]; if (segs[i]) { jumpTo = { s: i }; setCur(i); follow(segs[i], true); group(i).forEach(k => segs[k].classList.add('sel')); setTimeout(() => group(i).forEach(k => segs[k].classList.remove('sel')), 4000); } }
+    if (m[1] === 's') {
+      const i = head[+m[2]] ?? +m[2];
+      if (segs[i]) {
+        let qs = null; try { const q = new URLSearchParams(m[3].slice(1)).get('q'); if (q) qs = q.split(',').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }).filter(Boolean); } catch (e) {}
+        jumpTo = { s: i }; hitI = i; hitQs = qs; hitT0 = Date.now(); lastUser = hitT0;   /* 先擋住「跟著讀」的自動捲動，免得又捲回句首 */
+        setCur(i); landHit();
+        group(i).forEach(k => segs[k].classList.add('sel')); setTimeout(() => { if (ed.hidden) group(i).forEach(k => segs[k].classList.remove('sel')); }, 6000);
+        /* 版面還會變（翻頁模式啟動、字型載入、影片框和工具列排好），變了就再對準一次；讀者自己動了就不再管 */
+        requestAnimationFrame(() => requestAnimationFrame(landHit));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(landHit));
+        addEventListener('load', () => requestAnimationFrame(landHit));
+        [400, 1000, 2000, 3500].forEach(t => setTimeout(landHit, t));
+      }
+    }
     else jumpTo = { t: +m[2] };
   }
   try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
@@ -1483,6 +1535,7 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const colOfPos = p => p && segs[p.i] && segs[p.i].isConnected ? (p.o > 0 ? colOfK(segs[p.i], p.o) : colOf(segs[p.i])) : -1;
   let curP = null;
+  let pin = null;   /* 12/12：從搜尋跳過來時釘住「搜到的字」，排版再變（字型載入、轉方向）也回到有這個字的那一頁；讀者自己翻頁就放掉 */
   let lk = 1;   /* 為了填滿整頁而微調的行距倍數（原本的行距 × lk） */
   const metrics = () => { const cs = getComputedStyle(body), fs = parseFloat(cs.fontSize) || 20, l = parseFloat(cs.lineHeight); return { fs, lh: l ? Math.round(l / (on ? lk : 1) * 4) / 4 : fs * 1.95, ff: cs.fontFamily }; };
   const place = () => {
@@ -1594,8 +1647,8 @@ window.onYouTubeIframeAPIReady = () => {
     const p = curP || posTop(); if (!p) return; const i = head[p.i] ?? p.i; savePos(p.i, p.o); if (i > 0) saveLast(i, true);
   };
   /* how：'flip' 翻書、'fade' 淡入（跳很多頁時）、其他＝直接換 */
-  const go = (n, how) => {
-    if (!on) return; n = Math.max(0, Math.min(spreads - 1, n));
+  const go = (n, how, keep) => {
+    if (!on) return; if (!keep) pin = null; n = Math.max(0, Math.min(spreads - 1, n));
     cancelAnim();
     if (n === s) { place(); align(); return; }
     const from = s, d = n > from ? 1 : -1; s = n;
@@ -1616,11 +1669,11 @@ window.onYouTubeIframeAPIReady = () => {
   };
   const relayout = a => {
     if (!on) return; cancelAnim();
-    const p = a ? null : curP;
+    const p = a ? null : (pin || curP);
     a = a || (curA && curA.el.isConnected ? curA : null) || first(); layout();
     const n = p ? colOfPos(p) : -1;
     s = n >= 0 ? Math.min(spreads - 1, Math.floor(n / per)) : a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : Math.min(s, spreads - 1);
-    place(); if (n >= 0) curP = p;   /* 只換畫面大小時，記號還是原來那頁的第一個字，換來換去都回到同一頁 */
+    place(); if (n >= 0 && p !== pin) curP = p;   /* 只換畫面大小時，記號還是原來那頁的第一個字，換來換去都回到同一頁 */
     align();
   };
   const enable = () => {
@@ -1630,7 +1683,7 @@ window.onYouTubeIframeAPIReady = () => {
     layout(); s = a ? Math.min(spreads - 1, Math.floor(colOf(a.el) / per)) : 0; place(); align();
   };
   const disable = () => {
-    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curP = null;
+    const a = (curA && curA.el.isConnected) ? curA : first(); cancelAnim(); dropPool(); on = false; curA = null; curP = null; pin = null;
     bk.before(body); bk.remove(); ft.remove(); body.classList.remove('bk-body'); body.style.transform = '';
     document.body.classList.remove('bk-on');
     if (a) window.scrollTo(0, Math.max(0, scrollY + a.el.getBoundingClientRect().top - stick() - 12));
@@ -1648,6 +1701,7 @@ window.onYouTubeIframeAPIReady = () => {
     pos: () => on ? (curP || posTop()) : null,
     startIdx,
     showPos: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; go(Math.floor(n / per), 'none'); return true; },
+    pin: p => { if (!on) return false; const n = colOfPos(p); if (n < 0) return false; pin = p; go(Math.floor(n / per), 'none', true); return true; },
   };
   /* 12/11 使用者要求：翻頁可選一頁或兩頁——翻頁鍵改成選單：捲動閱讀／翻頁・一頁／翻頁・兩頁 */
   b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');

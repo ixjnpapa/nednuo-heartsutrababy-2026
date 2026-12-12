@@ -98,6 +98,8 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .ed-chk{display:flex;gap:6px;align-items:center;font-size:15px;min-height:40px}
 .ed-chk input{width:20px;height:20px;flex:none}
 .seg.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+/* 12/12：從搜尋結果跳過來，搜到的字用醒目的黃底標出來（約 20 秒）——跟首頁搜尋結果的標示一樣 */
+::highlight(xj-hit){background-color:#ffd447;color:#1b1407}
 .cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.4em}
 body.calmode .seg.jn::before{display:none}
 .ed-cut{margin-top:8px;max-height:26vh;overflow:auto;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:2}
