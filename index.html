@@ -304,8 +304,8 @@ body.searching .results{margin-top:22px}
 @media(max-width:420px){.sec-ttl{gap:10px}.tagl{padding-left:10px;font-size:14px}.sctl{gap:8px}}
 .tagl{display:flex;flex-direction:column;margin:0;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--gold) 70%,transparent);font-size:15px;line-height:1.5;color:var(--mute);letter-spacing:.04em}
 /* 12/12 右邊勾選框文字有四個字寬：小手機上稍微縮小副標、字距與間隔，讓這一行不會被擠到下一行 */
-/* 12/12 使用者要求：勾選框文字改成「逐字幕／校對進度」上下兩行，字級、行高、字距跟左邊兩行副標一樣 */
-.sctl .only .l2{display:flex;flex-direction:column;font-size:15px;line-height:1.5;letter-spacing:.04em}
+/* 12/12 使用者要求：勾選框文字改成「逐字幕／校對進度」上下兩行（兩行互相置中），字級、行高、字距跟左邊兩行副標一樣 */
+.sctl .only .l2{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:15px;line-height:1.5;letter-spacing:.04em}
 @media(max-width:400px){.tagl,.sctl .only .l2{font-size:13px;letter-spacing:0}.sctl .only{gap:4px}.sec-ttl{gap:8px}.sctl{gap:6px}}
 @media(max-width:365px){.sec-h h2{font-size:24px}}
 .only{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:15px;color:var(--mute);min-height:44px;cursor:pointer}
