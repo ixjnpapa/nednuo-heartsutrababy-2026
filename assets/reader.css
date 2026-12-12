@@ -99,7 +99,7 @@ body.calmode .seg.anc::before{color:var(--bg);background:var(--acc);border:1px s
 .ed-chk input{width:20px;height:20px;flex:none}
 .seg.sel{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 /* 12/12：從搜尋結果跳過來，搜到的字用醒目的黃底標出來（約 20 秒）——跟首頁搜尋結果的標示一樣 */
-::highlight(xj-hit){background-color:#ffd447;color:#1b1407}
+mark.xj-hit{background:color-mix(in srgb,#e9b949 52%,transparent);color:inherit;border-radius:.18em;padding:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:1.4em}
 body.calmode .seg.jn::before{display:none}
 .ed-cut{margin-top:8px;max-height:26vh;overflow:auto;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:16px;line-height:2}
@@ -687,3 +687,8 @@ body.fcs .txt .bk-face :is(p,.gl){transition:none}
 html[data-theme="sepia"]{--note:#7a4b00}
 .bm-nt{display:flex!important;align-items:flex-start;gap:7px;margin-top:5px;padding:2px 0!important;border-left:0!important;color:var(--note)!important;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
 .bm-nt::before{content:"";flex:none;width:1em;height:1em;margin-top:.25em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* 12/12：沒在播放影片時（校對模式除外），目前這句不反白、不畫底線；「反白、底線、跟著捲動」只在播放時才有，免得蓋住搜到的字 */
+body:not(.pl):not(.calmode) span.seg.cur,body:not(.pl):not(.calmode) div.seg.cur{background:none;text-decoration:none}
+body:not(.pl):not(.calmode) .seg.bm.cur{background:color-mix(in srgb,var(--gold,#c9a227) 18%,transparent);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body:not(.pl):not(.calmode) .seg.bm-n.cur{text-decoration:underline dotted color-mix(in srgb,var(--gold,#c9a227) 80%,var(--ink));text-decoration-thickness:.08em;text-underline-offset:.3em}

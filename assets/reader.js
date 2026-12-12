@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='153',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='154',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -816,7 +816,7 @@ if (D.doc && $('calx')) {
 }
 /* 12/11 使用者要求：「校對」鍵只寫一個「校」字 */
 $('calb').textContent = '校'; $('calb').setAttribute('aria-label', '校對');
-$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); followShow();
+$('calb').onclick = () => { const on = !calOn(); if (!on) closeEd(); if (on) unmarkHits(); document.body.classList.toggle('calmode', on); $('cal').hidden = !on; $('calx').hidden = !on; $('calb').setAttribute('aria-pressed', on); followShow();
   if (on && ed.hidden) { const c = cur >= 0 ? (head[cur] ?? cur) : 0; openEd(c); } };
 $('nextb').onclick = () => {
   if (!ready) return flash('影片還沒載入');
@@ -1117,11 +1117,11 @@ applyFs(); compute();
 const PAGE = location.pathname.split('/').slice(-2).join('/');
 let lastSaved = 0, jumpTo = null;
 /* ---------- 從搜尋結果跳過來：找到搜到的字、翻到那一頁（或捲到那一行）、標出來 ---------- */
-let hitI = -1, hitQs = null, hitT0 = 0, hitStop = false, hitHL = 0;
+let hitI = -1, hitQs = null, hitT0 = 0, hitStop = false, hitAt = null;
 ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, e => { if (hitI >= 0 && e.isTrusted && Date.now() - hitT0 > 300) hitStop = true; }, { capture: true, passive: true }));
-/* 這一句（含併在一起的小段）裡每一處搜到的字：{ r: Range, k: 第幾小段, o: 在那小段的第幾個字 }，依出現順序 */
-function hitRanges(h, qs) {
-  const at = [], k0 = []; let tx = '';
+/* 這一句（含併在一起的小段）裡每一處搜到的字：{ k: 第幾小段, o: 在那小段的第幾個字, parts: [[文字節點, 起, 迄], …] }，依出現順序 */
+function hitFind(h, qs) {
+  const at = []; let tx = '';
   for (const k of group(h)) {
     const w = document.createTreeWalker(segs[k], NodeFilter.SHOW_TEXT); let n, off = 0;
     while ((n = w.nextNode())) { for (let j = 0; j < n.length; j++) { if (!/\s/.test(n.data[j])) { at.push([n, j, k, off + j]); tx += n.data[j]; } } off += n.length; }
@@ -1130,23 +1130,37 @@ function hitRanges(h, qs) {
   for (const q0 of qs || []) {
     const q = String(q0).replace(/\s+/g, ''); if (!q) continue;
     for (let p = tx.indexOf(q); p >= 0; p = tx.indexOf(q, p + q.length)) {
-      const a = at[p], b = at[p + q.length - 1];
-      try { const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); out.push({ r, k: a[2], o: a[3] }); } catch (e) {}
+      const parts = [];
+      for (let z = p; z < p + q.length; z++) { const [n, j] = at[z], L = parts[parts.length - 1]; if (L && L[0] === n && L[2] === j) L[2] = j + 1; else parts.push([n, j, j + 1]); }
+      out.push({ k: at[p][2], o: at[p][3], parts, p });
     }
   }
-  return out.sort((x, y) => x.r.compareBoundaryPoints(Range.START_TO_START, y.r));
+  return out.sort((x, y) => x.p - y.p);
+}
+/* 12/12 第二版：搜到的字用 <mark> 包起來上金黃底色，一直留著（直到離開這一頁或重新搜尋）。
+   第一版用瀏覽器的「Highlight」功能畫底色，iPhone 的 Safari 在畫面重畫時（例如句子的淡底色拿掉、開關影片）會把它畫歪或整個弄丟 */
+const hitMarks = () => [...document.querySelectorAll('mark.xj-hit')];
+function unmarkHits() { hitMarks().forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); p.normalize(); }); }
+function markHits(hs) {
+  const all = hs.flatMap(h => h.parts);
+  /* 從後面往前包，前面的位置才不會跑掉 */
+  all.sort((x, y) => x[0] === y[0] ? y[1] - x[1] : (x[0].compareDocumentPosition(y[0]) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1));
+  for (const [n, a, b] of all) { try { const t = a ? n.splitText(a) : n; if (b - a < t.length) t.splitText(b - a); const m = document.createElement('mark'); m.className = 'xj-hit'; t.parentNode.insertBefore(m, t); m.append(t); } catch (e) {} }
 }
 function landHit() {
-  if (hitI < 0 || hitStop || Date.now() - hitT0 > 9000 || !segs[hitI]) return;
-  const hs = hitQs ? hitRanges(hitI, hitQs) : [], f = hs[0];
-  /* 把搜到的字標出來（瀏覽器支援時；不支援就只有整句淡淡的底色） */
-  try { if (hs.length && window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.set('xj-hit', new Highlight(...hs.map(x => x.r))); clearTimeout(hitHL); hitHL = setTimeout(() => CSS.highlights.delete('xj-hit'), 20000); } } catch (e) {}
+  if (hitI < 0 || !segs[hitI]) return;
+  if (hitQs && !hitMarks().length) {          /* 第一次（或那一句被改寫過）才找字、包起來 */
+    const hs = hitFind(hitI, hitQs);
+    if (hs.length) { hitAt = { i: hs[0].k, o: hs[0].o }; markHits(hs); group(hitI).forEach(k => segs[k].classList.remove('sel')); }
+  }
+  if (hitStop || Date.now() - hitT0 > 9000) return;   /* 讀者自己翻頁、捲動之後就不再把畫面拉回來 */
+  const f = hitMarks()[0];
   if (book && book.active()) {                 /* 翻頁：翻到搜到的字那一頁（兩頁時是有那個字的那一攤） */
-    if (!(f && book.pin({ i: f.k, o: f.o }))) book.show(segs[hitI], true);
+    if (!(f && hitAt && book.pin(hitAt))) book.show(segs[hitI], true);
     return;
   }
   /* 捲動：搜到的字放在可視區上方約 30% 處；句子很長、字在後半段時也看得到 */
-  const top = stick(), r = f ? f.r.getBoundingClientRect() : segs[hitI].getBoundingClientRect();
+  const top = stick(), r = (f || segs[hitI]).getBoundingClientRect();
   if (!r.height && !r.width) return;
   const want = top + Math.max(12, (innerHeight - top) * 0.3);
   window.scrollTo(0, Math.max(0, scrollY + r.top - want));

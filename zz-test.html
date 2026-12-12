@@ -40,7 +40,7 @@ function check(fr, t) {
   else A = { l: 0, r: w.innerWidth, t: parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--stick')) || 0, b: w.innerHeight };
   const vis = rs.filter(x => x.left >= A.l - 2 && x.right <= A.r + 2 && x.top >= A.t - 2 && x.bottom <= A.b + 2);
   const pg = bookOn ? (d.querySelector('.bk-ft .bk-n, .bk-ft [class*=num]') || {}).textContent : '';
-  const hl = !!(w.CSS && w.CSS.highlights && w.CSS.highlights.has('xj-hit'));
+  const hl = !!d.querySelector('mark.xj-hit');
   return { ok: vis.length > 0, part: vis.length && vis.length < rs.length, bookOn, pg, hl, why: vis.length ? '' : `phrase at ${rs.map(x => Math.round(x.left) + ',' + Math.round(x.top)).join(' ')} area ${Math.round(A.l)}-${Math.round(A.r)} x ${Math.round(A.t)}-${Math.round(A.b)}` };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
