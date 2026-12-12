@@ -1304,7 +1304,7 @@ function saveLast(i, reading) {
   document.addEventListener('click', e => { if (e.target.closest('a.vn,a.bk-vol')) saveNow(); }, true);
   const m = (() => { try { return JSON.parse(store.get(POSK) || '{}')[PAGE]; } catch (e) { return null; } })();
   /* 12/12：照片頁加上去以前、以及修好以前記下的生平簡介位置，會把人帶到第二頁——那些舊紀錄不用 */
-  if (D.bio && m && !(m.at > Date.parse('2026-12-12T05:25:00Z'))) { try { const M = JSON.parse(store.get(POSK) || '{}'); delete M[PAGE]; store.set(POSK, JSON.stringify(M)); } catch (e) {} }
+  if (D.bio && m && !(m.at > Date.parse('2026-12-12T05:18:00Z'))) { try { const M = JSON.parse(store.get(POSK) || '{}'); delete M[PAGE]; store.set(POSK, JSON.stringify(M)); } catch (e) {} }
   else if (!location.hash && m && m.i > 2 && segs[m.i]) {
     const i = head[m.i] ?? m.i;
     parked = i;
