@@ -54,7 +54,8 @@ body.home{background:light-dark(#f3f5fb,#0a0e20)}
 .hpw .hl.r{transform:translateX(var(--sp4))}
 /* 12/11（第八次）使用者要求：「心經講記」牌匾拉寬一點、字不要那麼擠（字距 .45em），遮住部分蓮花沒關係；左邊內距多加一個字距，字才會置中 */
 .hrow2{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;margin:var(--kg) 0 0}
-.hpanel{display:inline-block;flex:none;position:relative;z-index:1;margin:0;font-size:var(--fs);line-height:1.15;letter-spacing:.45em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .65em .3em 1.1em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
+/* 12/12 使用者要求：「心經講記」框內左右空白縮小一點（左右看起來一樣寬，右邊含字距） */
+.hpanel{display:inline-block;flex:none;position:relative;z-index:1;margin:0;font-size:var(--fs);line-height:1.15;letter-spacing:.45em;font-weight:700;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .45),0 0 16px rgb(243 207 107 / .28);padding:.3em .32em .3em .77em;border-radius:20px;background:radial-gradient(30% 45% at 20% 25%,rgb(255 255 255 / .10),transparent 70%),radial-gradient(28% 50% at 78% 70%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(180deg,#7d3a4c,#5a2434);box-shadow:0 14px 32px rgb(0 0 0 / .32)}
 .hpanel::before{content:"";position:absolute;inset:8px;border:2px dotted rgb(255 255 255 / .75);border-radius:13px;pointer-events:none}
 .kicker{margin:0;font-size:var(--kf);line-height:1.35;color:var(--foil);text-shadow:0 1px 0 rgb(0 0 0 / .35)}
 .kicker sup{font-size:.55em;vertical-align:.7em;margin-inline:1px}
