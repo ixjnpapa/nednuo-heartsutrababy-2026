@@ -702,7 +702,7 @@ body.bio .vid,body.bio #flb,body.bio #layb,body.bio .ft,body.bio .est{display:no
 .verse{padding-inline-start:2em}
 .verse .seg{display:block}
 .rare{font-family:'Noto Serif TC',serif}
-.yin{font-size:.72em;opacity:.75;letter-spacing:0}
+.yin{font-size:.8em;opacity:.8;letter-spacing:0}
 .sig+.sec,.bio .txt>.sig:first-child{margin-top:.4em}
 
 /* 12/12 沒有影片的講記頁：一律上下排版，不需要排版鍵和影片反白鍵 */
