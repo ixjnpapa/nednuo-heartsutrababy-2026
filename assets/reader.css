@@ -68,7 +68,7 @@ body:not(.calmode) .calonly{display:none}
 .q{margin-bottom:.15em}           /* 問與它的答緊接在一起，一組問答之間才留空 */
 .a{margin-bottom:1.5em}
 .q,.a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .5em}
-.q{font-weight:700}
+.q{font-weight:400}              /* 12/12 使用者要求：提問段落用一般字，只有「問」字保留粗體 */
 .q .seg{color:var(--ink)}
 .lb{font-weight:700;color:var(--acc)}
 .a .lb{color:var(--mute)}
