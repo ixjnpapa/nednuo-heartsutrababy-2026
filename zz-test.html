@@ -4,7 +4,7 @@
 <script>
 /* 暫時的測試頁（測完會刪掉）：在不同大小的框裡打開某卷 #s=句&q=字，檢查搜到的字有沒有在畫面上（翻頁時要在目前這一頁／這一攤） */
 const P = new URLSearchParams(location.search);
-const vols = (P.get('v') || '46/02,70/03,77/30').split(',');
+const vols = (P.get('v') || '46/02,70/03,77/05').split(',');
 const SZ = (P.get('sz') || '390x844,844x390,820x1180,1180x820,1366x768,1920x992').split(',').map(s => s.split('x').map(Number));
 const MODES = (P.get('m') || 's,1,2').split(',');
 const LAYS = (P.get('l') || 'side,top,rside').split(',');
@@ -18,7 +18,7 @@ async function targets(v) {
   const L = vo.s.filter(x => x[1].length > 30), n = L.length, T = [];
   /* 開頭、中間、結尾，各取「句尾的字」（長句的句尾最容易落到下一頁）和「句首的字」 */
   const pick = [2, Math.floor(n * .25), Math.floor(n * .5), Math.floor(n * .75), n - 3, n - 1].slice(0, NT);
-  pick.forEach((k, z) => { const [i, t] = L[Math.max(0, Math.min(n - 1, k))]; const cs = [...t].filter(c => !/[\s，。、；：！？「」『』（）《》〈〉…─—,.!?;:()"'·]/.test(c)); const q = z % 3 === 2 ? cs.slice(0, 4).join('') : cs.slice(-4).join(''); T.push({ v, i, q }); });
+  pick.forEach((k, z) => { const [i, t] = L[Math.max(0, Math.min(n - 1, k))]; const runs = t.split(/[\s，。、；：！？「」『』（）《》〈〉…─—,.!?;:()"'·]+/).filter(x => x.length >= 4); if (!runs.length) return; const q = z % 3 === 2 ? runs[0].slice(0, 4) : runs[runs.length - 1].slice(-4); T.push({ v, i, q }); });
   return T;
 }
 function cfgs() { const C = []; for (const [w, h] of SZ) { const wide = w >= 900 && h >= 541; for (const m of MODES) for (const l of (wide ? LAYS : ['side'])) C.push({ w, h, m, l }); } return C; }
