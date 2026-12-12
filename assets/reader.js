@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='164',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='165',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -417,14 +417,14 @@ seek.addEventListener('change', () => {
   const LAY_RS = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h7M2.5 12h7M2.5 17h7"/><rect x="12.5" y="5" width="9" height="14" rx="1.6" fill="currentColor" fill-opacity=".28"/></svg>';
   /* 12/11 使用者要求：排版三選一（上下、左右＝影片在左、右左＝文字在左），影片放大／縮小也改成圖示 */
   const LAYS = [['top', '上下排版', '影片在上、文字在下', LAY_TOP], ['side', '左右排版', '影片在左、文字在右', LAY_SIDE], ['rside', '右左排版', '文字在左、影片在右', LAY_RS]];
-  const lay = () => { if (D.bio) return 'top';   /* 生平簡介頁沒有影片：一律上下排版 */
+  const lay = () => { if (!D.video) return 'top';   /* 沒有影片的頁（生平簡介、台北請法等）：一律上下排版 */
     const v = store.get('xj-layout'); return LAYS.some(l => l[0] === v) ? v : 'side'; };
   const VS = sign => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="11.5" rx="1.8"/><path d="M8.3 7.4v5.2l4.2-2.6z" fill="currentColor" stroke="none"/><circle cx="18" cy="17.6" r="4.8" style="fill:var(--bg)"/><path d="M15.7 17.6h4.6${sign ? 'M18 15.3v4.6' : ''}"/></svg>`;
   const ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18M21 3v18"/><path d="M7 6.5h10M9 4.5l-2 2 2 2M15 4.5l2 2-2 2"/><path d="M7 12h10M7 16h10M7 20h10"/></svg>';
   const twb = mk('twb', 'lh-b tw-b', ICON, '文字欄寬'); twb.setAttribute('aria-haspopup', 'true'); twb.setAttribute('aria-expanded', 'false');
   $('fsm').before(lb, cb, twb);
   const wide = matchMedia(WIDE);
-  const isTop = () => D.bio || store.get('xj-layout') === 'top';
+  const isTop = () => !D.video || store.get('xj-layout') === 'top';
   const key = () => !wide.matches ? 'xj-tw-n' : isTop() ? 'xj-tw-top' : 'xj-tw-side';
   const dflt = () => !wide.matches ? FULL : isTop() ? 1100 : 920;
   const getTw = () => { const r = store.get(key()); const v = r == null ? NaN : +r; return v === FULL || TW.includes(v) ? v : dflt(); };
