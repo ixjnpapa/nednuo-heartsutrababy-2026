@@ -61,6 +61,7 @@ body:not(.calmode) .calonly{display:none}
 .ben-h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:15px;color:var(--acc);font-weight:700;margin-bottom:6px}
 .ben-h .src{color:var(--ink);font-weight:400}
 .ben-h .src sup{font-size:.55em;vertical-align:.7em;margin-inline:1px;line-height:0}   /* 12/12 上斌下宗：和頁首「上開下心」同樣的上下小字 */
+.ben-h .src .gap{display:inline-block;width:.6em}   /* 12/12 Lester：照書封面，「法師」和「述」中間空一點 */
 .ben-h span{color:var(--mute);font-weight:400}
 .ben p{margin:0;font-size:.92em;line-height:1.75}
 .para,.q,.a{margin:0 0 1.1em}
