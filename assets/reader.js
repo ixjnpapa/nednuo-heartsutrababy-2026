@@ -1,10 +1,12 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='167',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='168',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fn = s => (D.notes && D.notes.length) ? esc(s).replace(/[①②③④⑤⑥⑦⑧⑨]/g, m => `<a class="fn" href="#n${'①②③④⑤⑥⑦⑧⑨'.indexOf(m)+1}">${m}</a>`) : esc(s);
+const fn0 = s => (D.notes && D.notes.length) ? esc(s).replace(/[①②③④⑤⑥⑦⑧⑨]/g, m => `<a class="fn" href="#n${'①②③④⑤⑥⑦⑧⑨'.indexOf(m)+1}">${m}</a>`) : esc(s);
+/* 12/12 生平簡介：罕用字（例如「㠭」）改用備用字型，免得手機顯示成方框；「（音展）」這類注音用小一點、淡一點的字 */
+const fn = s => D.bio ? fn0(s).replace(/[\u3400-\u4DBF]/g, m => `<span class="rare">${m}</span>`).replace(/（音[^）]{1,12}）/g, m => `<small class="yin">${m}</small>`) : fn0(s);
 const fmt = t => { if (!isFinite(t)) return '--:--'; t = Math.max(0, Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`; };
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,6 +44,7 @@ for (const b of D.blocks) {
   }
   if (b.t === 'hr') { html += '<hr class="sep">'; continue; }
   if (b.t === 'sig') { html += `<p class="sig">${b.lines.map(x => `<span>${esc(x)}</span>`).join('')}</p>`; continue; }   /* 12/12 生平簡介文末的署名：靠右（直排時靠下） */
+  if (b.t === 'v') { html += `<p class="para verse">${spans(b.segs)}</p>`; continue; }   /* 12/12 略傳裡的詩：每句一行、內縮 */
   if (b.t === 'note') { html += `<p class="enote">${esc(b.text)}</p>`; continue; }   /* 編者說明（例如語音檔重複段落）：只顯示、不計時 */          /* Word 裡的「————」分隔線 */
   if (b.t === 'h') {                                                    /* 分名，例如【持經功德分第十五】，也放進上方的快速跳轉 */
     const id = 'sec' + (toc.length + 1); toc.push([id, b.segs.join('').replace(/[【】]/g, '')]);
