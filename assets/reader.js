@@ -1,5 +1,5 @@
 /* 12/11：網站有新版時，手機上的舊頁面自動換成新版（不用清快取）。版本號要和 version.txt 一樣。 */
-(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='159',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
+(function(){var XJU;try{XJU=new URL('../version.txt',document.currentScript&&document.currentScript.src||location.href)}catch(e){return}var V='160',k=0;function ck(){if(document.hidden||!window.fetch)return;var n=Date.now();if(n-k<3e5)return;k=n;fetch(XJU,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!t||t===V||document.body.classList.contains('calmode')||document.body.classList.contains('xj-pl'))return;var g='xj-upd-'+t;try{if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,'1')}catch(e){return}fetch(location.href.split('#')[0],{cache:'reload'}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}addEventListener('pageshow',function(e){if(e.persisted)k=0;ck()});document.addEventListener('visibilitychange',function(){if(!document.hidden){k=0;ck()}})})();
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
@@ -41,6 +41,7 @@ for (const b of D.blocks) {
     continue;
   }
   if (b.t === 'hr') { html += '<hr class="sep">'; continue; }
+  if (b.t === 'sig') { html += `<p class="sig">${b.lines.map(x => `<span>${esc(x)}</span>`).join('')}</p>`; continue; }   /* 12/12 生平簡介文末的署名：靠右（直排時靠下） */
   if (b.t === 'note') { html += `<p class="enote">${esc(b.text)}</p>`; continue; }   /* 編者說明（例如語音檔重複段落）：只顯示、不計時 */          /* Word 裡的「————」分隔線 */
   if (b.t === 'h') {                                                    /* 分名，例如【持經功德分第十五】，也放進上方的快速跳轉 */
     const id = 'sec' + (toc.length + 1); toc.push([id, b.segs.join('').replace(/[【】]/g, '')]);
@@ -1186,7 +1187,7 @@ function landHit() {
     }
     else jumpTo = { t: +m[2] };
   }
-  try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
+  if (!D.bio) try { const seen = new Set(JSON.parse(store.get('xj-seen') || '[]')); seen.add(PAGE); store.set('xj-seen', JSON.stringify([...seen])); } catch (e) {}
   setTimeout(() => { try { const o = jobj('xj-log')[PAGE]; logRead(o ? o.i : 0); } catch (e) {} }, 0);
 }
 
@@ -1247,6 +1248,7 @@ function savePos(i, o) {
 }
 /* 12/11 使用者要求：首頁的「閱讀日誌」——記每一卷最後讀的時間、讀到第幾句、最遠讀到哪裡（只記在這台裝置上） */
 function logRead(i) {
+  if (D.bio) return;                 /* 生平簡介頁不記進閱讀日誌 */
   try {
     const L = jobj('xj-log'), o = (L[PAGE] && typeof L[PAGE] === 'object') ? L[PAGE] : {}, h = Math.max(0, i || 0);
     L[PAGE] = { at: Date.now(), i: h, n: N, mx: Math.max(o.mx || 0, h) };
@@ -1255,6 +1257,7 @@ function logRead(i) {
   } catch (e) {}
 }
 function saveLast(i, reading) {
+  if (D.bio) return;                 /* 12/12 生平簡介頁不算「上次讀到」的講記 */
   const h = head[i] ?? i, tx = group(h).map(k => segs[k].textContent).join('');
   const o = { p: PAGE, n: `${D.series || ''} ${D.volName || `第${D.vol || ''}卷`}`, t: Math.floor(S[h] || 0), s: tx.slice(0, 40), at: Date.now() };
   if (reading) o.r = 1;
@@ -1304,7 +1307,7 @@ function saveLast(i, reading) {
 let nextVol = null, prevVol = null, onVols = () => {};
 {
   const vname = n => typeof n === 'number' ? `第${n}卷` : n;
-  fetch('../', { credentials: 'same-origin' }).then(r => r.ok ? r.text() : '').then(html => {
+  if (!D.bio) fetch('../', { credentials: 'same-origin' }).then(r => r.ok ? r.text() : '').then(html => {
     const m = html.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/); if (!m) return;
     const C = JSON.parse(m[1]);
     for (const s of C.series) {
@@ -1452,6 +1455,7 @@ document.addEventListener('click', e => {
 /* ---------- YouTube ---------- */
 if (!D.video) {                     /* 這一場沒有影片：只顯示文字稿 */
   document.body.classList.add('novid');
+  if (D.bio) document.body.classList.add('bio');   /* 12/12 生平簡介頁：沒有影片框、反白設定和頁尾說明 */
   document.body.classList.remove('v-hide', 'v-small');
   $('vmsg').innerHTML = '這一場目前沒有影片，可以直接閱讀文字稿。';
   ['calb', 'now'].forEach(id => { if ($(id)) $(id).hidden = true; });
@@ -1669,7 +1673,7 @@ window.onYouTubeIframeAPIReady = () => {
     if (!on) return; lastUser = Date.now();
     if (d > 0 && s >= spreads - 1) {             /* 最後一頁再往後：提醒用右下角的「下一卷」 */
       if (nextVol) { nvol.classList.remove('pulse'); void nvol.offsetWidth; nvol.classList.add('pulse'); }
-      toast(`<span>${nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」鍵。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span>`, 6000);
+      toast(`<span>${D.bio ? '已經是最後一頁了。' : nextVol ? '這一卷讀完了。要繼續讀，請按右下角的「下一卷」鍵。' : '這一卷讀完了，這是這個系列的最後一卷。'}</span>`, 6000);
       return;
     }
     if (d < 0 && s <= 0) { align(); return; }

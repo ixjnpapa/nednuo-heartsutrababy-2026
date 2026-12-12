@@ -693,3 +693,8 @@ html[data-theme="sepia"]{--note:#7a4b00}
 body:not(.pl):not(.calmode) span.seg.cur,body:not(.pl):not(.calmode) div.seg.cur{background:none;text-decoration:none}
 body:not(.pl):not(.calmode) .seg.bm.cur{background:color-mix(in srgb,var(--gold,#c9a227) 18%,transparent);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 body:not(.pl):not(.calmode) .seg.bm-n.cur{text-decoration:underline dotted color-mix(in srgb,var(--gold,#c9a227) 80%,var(--ink));text-decoration-thickness:.08em;text-underline-offset:.3em}
+/* 12/12 使用者要求：開心法師生平簡介頁也用講記的閱讀工具；沒有影片，所以不顯示影片框、反白設定和頁尾的影片說明 */
+body.bio .vid,body.bio #flb,body.bio .ft,body.bio .est{display:none!important}
+.hd h1 .gap{display:inline-block;width:.5em}
+.sig{margin:1.6em 0 0;text-align:end;text-align-last:end;line-height:1.9}
+.sig span{display:block}
